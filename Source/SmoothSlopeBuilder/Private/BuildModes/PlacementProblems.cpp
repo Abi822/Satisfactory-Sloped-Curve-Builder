@@ -22,12 +22,22 @@ UBridgeStartNotAimedDisqualifier::UBridgeStartNotAimedDisqualifier()
 
 UBridgeEndNotAimedDisqualifier::UBridgeEndNotAimedDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeEndNotAimed", "Aim at the top of a foundation, ramp or slope in line with the first one, across the gap");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeEndNotAimed", "Aim at the top of a foundation, ramp or slope across the gap, lined up with the grid of the first one");
 }
 
 UBridgeTooSharpDisqualifier::UBridgeTooSharpDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeTooSharp", "Can't bridge this gap smoothly: the ends are too far apart in angle or height");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeTooSharp", "Can't bridge this gap smoothly: the ends are too far apart in angle, height or sideways for this length");
+}
+
+UBridgeBendNotLevelDisqualifier::UBridgeBendNotLevelDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeBendNotLevel", "To bend sideways, both ends must be flat and at the same height");
+}
+
+UTurnTooTightDisqualifier::UTurnTooTightDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TurnTooTight", "Too tight for this width: aim further out");
 }
 
 TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlopeProblem Problem)
@@ -46,6 +56,10 @@ TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlope
 		return UBridgeEndNotAimedDisqualifier::StaticClass();
 	case ESlopeProblem::BridgeTooSharp:
 		return UBridgeTooSharpDisqualifier::StaticClass();
+	case ESlopeProblem::BridgeBendNotLevel:
+		return UBridgeBendNotLevelDisqualifier::StaticClass();
+	case ESlopeProblem::TurnTooTight:
+		return UTurnTooTightDisqualifier::StaticClass();
 	default:
 		return nullptr;
 	}

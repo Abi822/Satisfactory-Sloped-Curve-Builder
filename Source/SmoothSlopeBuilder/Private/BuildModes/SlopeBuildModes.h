@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BuildModes/BuildKind.h"
 #include "Hologram/FGHologramBuildModeDescriptor.h"
 #include "SlopeBuildModes.generated.h"
 
@@ -13,13 +14,13 @@ class USlopeBuilderBuildMode : public UFGHologramBuildModeDescriptor
 
 public:
 	int32 LaneCount = 1;
-	bool bBuildsBridge = false;
+	EBuildKind Kind = EBuildKind::SmoothSlope;
 
 	static const TArray<TSubclassOf<USlopeBuilderBuildMode>>& All();
 	static const USlopeBuilderBuildMode* ActiveOn(const AFGHologram& Hologram);
 
 protected:
-	void Configure(int32 InLaneCount, bool bInBuildsBridge, const FText& DisplayName);
+	void Configure(int32 InLaneCount, EBuildKind InKind, const FText& DisplayName);
 };
 
 UCLASS()
@@ -56,6 +57,42 @@ class USmoothSlope4WideBuildMode : public USlopeBuilderBuildMode
 
 public:
 	USmoothSlope4WideBuildMode();
+};
+
+UCLASS()
+class USmoothTurnBuildMode : public USlopeBuilderBuildMode
+{
+	GENERATED_BODY()
+
+public:
+	USmoothTurnBuildMode();
+};
+
+UCLASS()
+class USmoothTurn2WideBuildMode : public USlopeBuilderBuildMode
+{
+	GENERATED_BODY()
+
+public:
+	USmoothTurn2WideBuildMode();
+};
+
+UCLASS()
+class USmoothTurn3WideBuildMode : public USlopeBuilderBuildMode
+{
+	GENERATED_BODY()
+
+public:
+	USmoothTurn3WideBuildMode();
+};
+
+UCLASS()
+class USmoothTurn4WideBuildMode : public USlopeBuilderBuildMode
+{
+	GENERATED_BODY()
+
+public:
+	USmoothTurn4WideBuildMode();
 };
 
 UCLASS()

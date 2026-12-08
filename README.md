@@ -1,9 +1,11 @@
 # Smooth Slope Builder
 
-A Satisfactory mod that adds two build modes to square foundations:
+A Satisfactory mod that adds three build modes to square foundations:
 
 - **Smooth Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
-- **Smooth Bridge** fills the gap between two foundations, ramps or slopes that line up.
+- **Smooth Turn** bends a level road 90° into a J curve.
+- **Smooth Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation
+  off to one side.
 
 Everything it builds is a normal vanilla foundation. There is nothing to unlock, and the foundations stay if you remove the mod.
 
@@ -40,15 +42,43 @@ the steepest angle, then ease back. Every joint is closed, with no gaps above or
 Limits: up to 128 foundations long and 200 m up or down. A slope that changes height needs at least 4 foundations.
 The steepest tilt is 40°. If the slope does not fit, the hologram turns red and says why.
 
+## Smooth Turn
+
+Modes: **Smooth Turn**, **Smooth Turn (2 wide)**, **(3 wide)** and **(4 wide)**.
+
+1. Pick a square foundation and switch build mode (**R**) until a Smooth Turn mode shows.
+2. Place the start foundation, the same way as for Smooth Slope.
+3. Click. The turn leaves through the side of the start foundation that faces your aim.
+4. Aim where the end foundation should go, ahead and off to the left or right. The road bends toward that side, and
+   the end foundation sits a quarter turn round on the grid.
+5. Click to build. Right-click goes back to step 2.
+
+The bend is as big as the shorter of the two distances, ahead or across. The rest is straight foundations before or
+after it. The joints turn a little more each step through the middle of the bend, then ease back.
+
+The turn stays level. The foundations in the bend are stretched so the outside edge is closed all the way round. They
+overlap on the inside, and the tops can flicker where they overlap. Wide modes need more room: if the turn is too tight
+for the width, the hologram turns red and says so. Limits: up to 64 foundations ahead and 64 across.
+
 ## Smooth Bridge
 
 1. Pick a square foundation and switch to **Smooth Bridge**.
 2. Aim at the top of the foundation, ramp or slope on one side of the gap and click.
-3. Aim at the one on the other side. It must be straight ahead along a side of the first one.
+3. Aim at the one on the other side. It must line up with the grid of the first one.
 4. Click to build. Right-click picks a different first foundation.
 
 The bridge foundations are stretched or shortened to fill the gap exactly, down to a third of their length, and ease
 from the angle of one end to the angle of the other.
+
+When the far end is straight ahead, the bridge runs straight. When it is off to one side, the bridge bends sideways
+and goes into the far foundation through the side that faces the first one:
+
+- If that is the far foundation's back, the bridge shifts over in an S.
+- If it is one of its sides, the bridge turns the corner into it.
+
+To bend sideways, both ends must be flat and at the same height. A short gap can only shift a little: a gap of
+three foundations shifts less than half a foundation, while six can shift two. The hologram turns red when the bend
+is too sharp.
 
 ## Multiplayer and saves
 

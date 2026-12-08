@@ -128,5 +128,5 @@ void FFoundationHologramHooks::Install()
 			}
 		});
 
-	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope and Smooth Bridge build modes added to foundations"));
+	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope, Smooth Turn and Smooth Bridge build modes added to foundations"));
 }

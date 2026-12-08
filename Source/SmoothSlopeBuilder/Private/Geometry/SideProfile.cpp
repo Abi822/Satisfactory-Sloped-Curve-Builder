@@ -36,7 +36,17 @@ FSideProfile::FSideProfile(TConstArrayView<double> Tilts, const FSideViewGap& Ga
 	for (int32 Index = 0; Index + 1 < Pieces.Num(); ++Index)
 	{
 		const double Bend = Pieces[Index].Tilt - Pieces[Index + 1].Tilt;
-		if (Bend > SmallestTuckAngle)
+		if (Bend <= SmallestTuckAngle)
+		{
+			continue;
+		}
+		if (Gap.bSharesSagOverlap)
+		{
+			const double SharedTuck = Gap.TuckLength(0.5 * Bend);
+			Pieces[Index].TuckedForward += SharedTuck;
+			Pieces[Index + 1].TuckedBack += SharedTuck;
+		}
+		else
 		{
 			Pieces[Index].TuckedForward += Gap.TuckLength(Bend);
 		}

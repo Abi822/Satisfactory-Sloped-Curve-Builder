@@ -5,6 +5,7 @@
 #include "Placement/FoundationTypes.h"
 #include "Placement/SmoothBridgeSession.h"
 #include "Placement/SmoothSlopeSession.h"
+#include "Placement/SmoothTurnSession.h"
 
 FSessionRegistry::FRegistryState& FSessionRegistry::State()
 {
@@ -72,8 +73,7 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 	{
 		EndAndForget(Hologram);
 	}
-	const EBuildKind Kind = BuildMode->bBuildsBridge ? EBuildKind::SmoothBridge : EBuildKind::SmoothSlope;
-	TUniquePtr<FBuildModeSession>& Session = State().Sessions.Add(&Hologram, CreateSession(Kind, *EligibleHologram, BuildMode, EndHeightSteps));
+	TUniquePtr<FBuildModeSession>& Session = State().Sessions.Add(&Hologram, CreateSession(BuildMode->Kind, *EligibleHologram, BuildMode, EndHeightSteps));
 	return Session.Get();
 }
 
@@ -94,6 +94,8 @@ TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildKind Kind, A
 		return MakeUnique<FSmoothSlopeSession>(Hologram, BuildMode, EndHeightSteps);
 	case EBuildKind::SmoothBridge:
 		return MakeUnique<FSmoothBridgeSession>(Hologram, BuildMode, EndHeightSteps);
+	case EBuildKind::SmoothTurn:
+		return MakeUnique<FSmoothTurnSession>(Hologram, BuildMode, EndHeightSteps);
 	default:
 		return nullptr;
 	}

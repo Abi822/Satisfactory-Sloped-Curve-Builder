@@ -3,7 +3,7 @@
 #include "Geometry/LevelDirections.h"
 #include "Geometry/SlopeLimits.h"
 
-namespace
+namespace BridgeRequestChecks
 {
 	bool IsUsableAngle(double Degrees)
 	{
@@ -15,8 +15,14 @@ bool FBridgeEnd::IsWithinLimits() const
 {
 	return !TopEdge.ContainsNaN()
 		&& TopEdge.GetAbsMax() < FSlopeLimits::MaxCoordinate
-		&& IsUsableAngle(TiltDegrees)
-		&& IsUsableAngle(FaceLeanDegrees);
+		&& BridgeRequestChecks::IsUsableAngle(TiltDegrees)
+		&& BridgeRequestChecks::IsUsableAngle(FaceLeanDegrees);
+}
+
+bool FBridgeEnd::IsLevel() const
+{
+	return FMath::Abs(TiltDegrees) <= FSlopeLimits::BridgeLevelTiltDegrees
+		&& FMath::Abs(FaceLeanDegrees) <= FSlopeLimits::BridgeLevelTiltDegrees;
 }
 
 bool FBridgeEnd::operator==(const FBridgeEnd& Other) const
@@ -44,6 +50,8 @@ bool FBridgeRequest::IsWithinLimits() const
 	return FMath::IsFinite(YawDegrees)
 		&& Start.IsWithinLimits()
 		&& End.IsWithinLimits()
+		&& EndQuarterTurns >= -1 && EndQuarterTurns <= 1
+		&& (bBendsSideways || EndQuarterTurns == 0)
 		&& FVector::Dist(Start.TopEdge, End.TopEdge) <= FSlopeLimits::MaxLengthInFoundations * Foundation.Size;
 }
 
@@ -52,6 +60,8 @@ bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
 	return FMath::IsNearlyEqual(YawDegrees, Other.YawDegrees, 0.001)
 		&& Start == Other.Start
 		&& End == Other.End
+		&& bBendsSideways == Other.bBendsSideways
+		&& EndQuarterTurns == Other.EndQuarterTurns
 		&& Foundation == Other.Foundation;
 }
 
@@ -60,5 +70,7 @@ FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request)
 	Archive << Request.YawDegrees;
 	Archive << Request.Start;
 	Archive << Request.End;
+	Archive << Request.bBendsSideways;
+	Archive << Request.EndQuarterTurns;
 	return Archive;
 }

@@ -28,6 +28,8 @@ private:
 	bool CanPickAimedFoundation() const;
 	void UpdatePlanToAimedFoundation();
 	static FBridgeEnd RoundedBridgeEnd(const FFoundationEdge& Edge);
+	static TOptional<FVector> EntryDirectionInto(const FAimedFoundation& EndFoundation, const FVector& Direction, const FVector& StartEdge);
+	static int32 QuarterTurnsBetween(const FVector& Direction, const FVector& EntryDirection);
 
 	TOptional<FAimedFoundation> AimedFoundation;
 	TOptional<FAimedFoundation> PickedFoundation;

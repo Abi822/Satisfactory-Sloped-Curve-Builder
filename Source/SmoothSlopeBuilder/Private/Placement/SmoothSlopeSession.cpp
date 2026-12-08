@@ -1,7 +1,5 @@
 #include "Placement/SmoothSlopeSession.h"
 
-#include "BuildModes/PlacementProblems.h"
-#include "BuildModes/SlopeBuildModes.h"
 #include "Geometry/LevelDirections.h"
 #include "Geometry/Rounding.h"
 #include "Geometry/SlopeLanes.h"
@@ -10,25 +8,9 @@
 #include "Placement/AimedFoundation.h"
 #include "Placement/HologramAccess.h"
 
-FSmoothSlopeSession::FSmoothSlopeSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps)
-	: TPlannedBuildModeSession(InHologram, InBuildMode, InEndHeightSteps)
-	, LaneCount(InBuildMode ? InBuildMode->LaneCount : 1)
-{
-}
-
-bool FSmoothSlopeSession::PinHologramForCurrentStep()
-{
-	if (Step == ESessionStep::ChoosingStart)
-	{
-		return false;
-	}
-	UpdatePlan(RequestTowardsAim());
-	PinHologramAt(StartTransform);
-	return true;
-}
-
 FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 {
+	const FTransform& StartTransform = Start.GetTransform();
 	const FVector StartPivot = StartTransform.GetLocation();
 	const double StartYaw = StartTransform.Rotator().Yaw;
 	const FVector LevelChord(AimPoint.X - StartPivot.X, AimPoint.Y - StartPivot.Y, 0.0);
@@ -115,90 +97,10 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	return true;
 }
 
-void FSmoothSlopeSession::CollectPreview(TArray<FTransform>& OutWorldTransforms)
-{
-	if (Step == ESessionStep::ChoosingStart && !IsBuildRequested())
-	{
-		CollectLanesBesideStart(OutWorldTransforms);
-		return;
-	}
-	for (const FPlannedFoundation& PlannedFoundation : Plan.Foundations)
-	{
-		if (!PlannedFoundation.bIsStartFoundation)
-		{
-			OutWorldTransforms.Add(PlannedFoundation.Transform);
-		}
-	}
-}
-
-void FSmoothSlopeSession::CollectLanesBesideStart(TArray<FTransform>& OutWorldTransforms) const
-{
-	const AFGBuildableHologram* Owner = GetHologram();
-	if (!Owner || LaneCount <= 1)
-	{
-		return;
-	}
-	const FTransform HologramTransform = Owner->GetActorTransform();
-	const double Yaw = HologramTransform.Rotator().Yaw;
-	FVector ViewDirection = FLevelDirections::LevelPart(LastHit.TraceEnd - LastHit.TraceStart);
-	if (ViewDirection.IsZero())
-	{
-		ViewDirection = FLevelDirections::FromYaw(Yaw);
-	}
-	const FLevelDirections::FFourDirections Sides = FLevelDirections::GridAround(Yaw);
-	const FVector Right = FLevelDirections::RightOf(Sides[FLevelDirections::IndexOfMostAligned(Sides, ViewDirection)]);
-	for (const double LaneOffset : FSlopeLanes::Offsets(LaneCount, Foundation.Size))
-	{
-		if (!FMath::IsNearlyZero(LaneOffset))
-		{
-			OutWorldTransforms.Add(FTransform(HologramTransform.GetRotation(), HologramTransform.GetLocation() + Right * LaneOffset));
-		}
-	}
-}
-
-bool FSmoothSlopeSession::TryChooseStart()
-{
-	AFGBuildableHologram* Owner = GetHologram();
-	if (!Owner || !Owner->CanConstruct())
-	{
-		return false;
-	}
-	const FTransform HologramTransform = Owner->GetActorTransform();
-	ReturnToStart();
-	StartTransform = FTransform(FRotator(0.0, HologramTransform.Rotator().Yaw, 0.0), HologramTransform.GetLocation());
-	if (Owner->IsHologramLocked())
-	{
-		Owner->LockHologramPosition(false);
-	}
-	return true;
-}
-
 void FSmoothSlopeSession::ScrollWhileChoosingEnd(int32 Delta)
 {
 	const int32 StepChange = Delta > 0 ? -1 : 1;
 	EndHeightSteps = FMath::Clamp(EndHeightSteps + StepChange, -FSlopeLimits::MaxEndHeightSteps, FSlopeLimits::MaxEndHeightSteps);
-}
-
-void FSmoothSlopeSession::ApplyPlacementMessages()
-{
-	AFGBuildableHologram* Owner = GetHologram();
-	if (!Owner || !ShowsWholePlan())
-	{
-		return;
-	}
-	const TSubclassOf<UFGConstructDisqualifier> Problem = FPlacementProblems::DisqualifierFor(Plan.Problem);
-	if (!Problem)
-	{
-		return;
-	}
-	TArray<TSubclassOf<UFGConstructDisqualifier>> ShownProblems;
-	Owner->GetConstructDisqualifiers(ShownProblems);
-	if (ShownProblems.Contains(Problem))
-	{
-		return;
-	}
-	Owner->AddConstructDisqualifier(Problem);
-	Owner->SetPlacementMaterialState(EHologramMaterialState::HMS_ERROR);
 }
 
 FString FSmoothSlopeSession::DescribeBuild() const

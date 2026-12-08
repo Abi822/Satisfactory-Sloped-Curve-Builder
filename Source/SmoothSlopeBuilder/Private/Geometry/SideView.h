@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Geometry/SlopeLimits.h"
 
 struct FSideViewGap
 {
@@ -12,6 +13,10 @@ struct FSideViewGap
 	double EndFaceLean = 0.0;
 	double FoundationLength = 800.0;
 	double FoundationHeight = 100.0;
+	double LowestPeakTilt = -FMath::DegreesToRadians(FSlopeLimits::BridgeMaxTiltDegrees);
+	double HighestPeakTilt = FMath::DegreesToRadians(FSlopeLimits::BridgeMaxTiltDegrees);
+	bool bSharesSagOverlap = false;
+	double LargestAllowedStep = UE_DOUBLE_PI;
 
 	FVector2D EndPoint() const { return FVector2D(Span, Drop); }
 

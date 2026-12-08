@@ -59,6 +59,24 @@ public:
 	UBridgeTooSharpDisqualifier();
 };
 
+UCLASS()
+class UBridgeBendNotLevelDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	UBridgeBendNotLevelDisqualifier();
+};
+
+UCLASS()
+class UTurnTooTightDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	UTurnTooTightDisqualifier();
+};
+
 struct FPlacementProblems
 {
 	static TSubclassOf<UFGConstructDisqualifier> DisqualifierFor(ESlopeProblem Problem);

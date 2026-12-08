@@ -24,8 +24,8 @@ TOptional<FBridgeShape> FSmoothBridgeSolver::SolvePeakTilt(int32 PieceCount, int
 		return FMath::Atan2(Reach.Y, Reach.X) - TargetAngle;
 	};
 
-	double Low = -FMath::DegreesToRadians(FSlopeLimits::BridgeMaxTiltDegrees);
-	double High = FMath::DegreesToRadians(FSlopeLimits::BridgeMaxTiltDegrees);
+	double Low = Gap.LowestPeakTilt;
+	double High = Gap.HighestPeakTilt;
 	if (AimErrorAt(Low) > 0.0 || AimErrorAt(High) < 0.0)
 	{
 		return {};

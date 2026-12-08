@@ -10,6 +10,7 @@ struct FBridgeEnd
 	double FaceLeanDegrees = 0.0;
 
 	bool IsWithinLimits() const;
+	bool IsLevel() const;
 
 	bool operator==(const FBridgeEnd& Other) const;
 	friend FArchive& operator<<(FArchive& Archive, FBridgeEnd& End);
@@ -20,6 +21,8 @@ struct FBridgeRequest
 	double YawDegrees = 0.0;
 	FBridgeEnd Start;
 	FBridgeEnd End;
+	bool bBendsSideways = false;
+	int32 EndQuarterTurns = 0;
 	FFoundationDimensions Foundation;
 
 	FVector Direction() const;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BuildModes/BuildKind.h"
 #include "Engine/HitResult.h"
 #include "Engine/TimerHandle.h"
 #include "Geometry/FoundationDimensions.h"
@@ -11,13 +12,6 @@ class AFGBuildableHologram;
 class AFGHologram;
 class USlopeBuilderBuildMode;
 struct FNetConstructionID;
-
-enum class EBuildKind : uint8
-{
-	None,
-	SmoothSlope,
-	SmoothBridge,
-};
 
 enum class ESessionStep : uint8
 {

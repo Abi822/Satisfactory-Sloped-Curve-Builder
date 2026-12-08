@@ -11,4 +11,6 @@ enum class ESlopeProblem : uint8
 	BridgeStartNotAimed,
 	BridgeEndNotAimed,
 	BridgeTooSharp,
+	BridgeBendNotLevel,
+	TurnTooTight,
 };

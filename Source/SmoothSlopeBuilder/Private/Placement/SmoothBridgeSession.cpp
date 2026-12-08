@@ -3,6 +3,7 @@
 #include "BuildModes/PlacementProblems.h"
 #include "Geometry/LevelDirections.h"
 #include "Geometry/Rounding.h"
+#include "Geometry/SlopeLimits.h"
 #include "Hologram/FGBuildableHologram.h"
 
 void FSmoothBridgeSession::End()
@@ -51,6 +52,30 @@ FBridgeEnd FSmoothBridgeSession::RoundedBridgeEnd(const FFoundationEdge& Edge)
 	return End;
 }
 
+TOptional<FVector> FSmoothBridgeSession::EntryDirectionInto(const FAimedFoundation& EndFoundation, const FVector& Direction, const FVector& StartEdge)
+{
+	const FLevelDirections::FFourDirections EndSides = EndFoundation.LevelAxes();
+	const FVector SideFacingStart = EndSides[FLevelDirections::IndexOfMostAligned(EndSides, StartEdge - EndFoundation.GetLocation())];
+	const FVector EntryDirection = -SideFacingStart;
+	const bool bEntersStraight = FVector::DotProduct(EntryDirection, Direction) > 0.999;
+	const bool bEntersAcross = FMath::Abs(FVector::DotProduct(EntryDirection, FLevelDirections::RightOf(Direction))) > 0.999;
+	if (bEntersStraight || bEntersAcross)
+	{
+		return EntryDirection;
+	}
+	return {};
+}
+
+int32 FSmoothBridgeSession::QuarterTurnsBetween(const FVector& Direction, const FVector& EntryDirection)
+{
+	const double Sideways = FVector::DotProduct(EntryDirection, FLevelDirections::RightOf(Direction));
+	if (Sideways > 0.5)
+	{
+		return 1;
+	}
+	return Sideways < -0.5 ? -1 : 0;
+}
+
 void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 {
 	if (!AimedFoundation || AimedFoundation->GetLocation().Equals(PickedFoundation->GetLocation(), 1.0))
@@ -62,16 +87,18 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	const FVector ToEnd = AimedFoundation->GetLocation() - PickedFoundation->GetLocation();
 	const FLevelDirections::FFourDirections Axes = PickedFoundation->LevelAxes();
 	const FVector Direction = Axes[FLevelDirections::IndexOfMostAligned(Axes, ToEnd)];
-	const double EndOffAxis = FVector::DotProduct(ToEnd, FLevelDirections::RightOf(Direction));
-	if (Direction.IsNearlyZero() || FMath::Abs(EndOffAxis) > 50.0)
+	const TOptional<FFoundationEdge> StartEdge = Direction.IsNearlyZero() ? TOptional<FFoundationEdge>() : PickedFoundation->EdgeFacing(Direction, true);
+	if (!StartEdge)
 	{
 		ResetPlan(ESlopeProblem::BridgeEndNotAimed);
 		return;
 	}
 
-	const TOptional<FFoundationEdge> StartEdge = PickedFoundation->EdgeFacing(Direction, true);
-	const TOptional<FFoundationEdge> EndEdge = AimedFoundation->EdgeFacing(Direction, false);
-	if (!StartEdge || !EndEdge)
+	const double EndOffAxis = FVector::DotProduct(ToEnd, FLevelDirections::RightOf(Direction));
+	const bool bBendsSideways = FMath::Abs(EndOffAxis) > FSlopeLimits::BridgeInLineTolerance;
+	const TOptional<FVector> EntryDirection = bBendsSideways ? EntryDirectionInto(*AimedFoundation, Direction, StartEdge->TopEdge) : Direction;
+	const TOptional<FFoundationEdge> EndEdge = EntryDirection ? AimedFoundation->EdgeFacing(*EntryDirection, false) : TOptional<FFoundationEdge>();
+	if (!EndEdge)
 	{
 		ResetPlan(ESlopeProblem::BridgeEndNotAimed);
 		return;
@@ -81,6 +108,8 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	Request.YawDegrees = FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));
 	Request.Start = RoundedBridgeEnd(*StartEdge);
 	Request.End = RoundedBridgeEnd(*EndEdge);
+	Request.bBendsSideways = bBendsSideways;
+	Request.EndQuarterTurns = QuarterTurnsBetween(Direction, *EntryDirection);
 	Request.Foundation = Foundation;
 	if (!Request.IsWithinLimits())
 	{
@@ -171,11 +200,14 @@ FString FSmoothBridgeSession::DescribeBuild() const
 {
 	const FShapeSummary& Shape = Plan.Summary;
 	const FBridgeRequest& Request = PlannedRequest;
+	const FVector Between = Request.End.TopEdge - Request.Start.TopEdge;
+	const TCHAR* BendDescription = !Request.bBendsSideways ? TEXT("straight")
+		: Request.EndQuarterTurns != 0 ? TEXT("turns a corner") : TEXT("shifts sideways");
 	return FString::Printf(
-		TEXT("Smooth Bridge: built %d foundations of %s (%.1f cm along, %.1f cm down, %.2f to %.2f deg; %d/%d/%d, largest step %.3f deg, steepest %.3f deg, %.3f to %.3f long)"),
-		Plan.Foundations.Num(), *BuildClassName(),
-		FVector::DotProduct(Request.End.TopEdge - Request.Start.TopEdge, Request.Direction()),
-		Request.Start.TopEdge.Z - Request.End.TopEdge.Z, Request.Start.TiltDegrees, Request.End.TiltDegrees,
+		TEXT("Smooth Bridge: built %d foundations of %s (%s, %.1f cm along, %.1f cm aside, %.1f cm down, %.2f to %.2f deg; %d/%d/%d, largest step %.3f deg, steepest %.3f deg, %.3f to %.3f long)"),
+		Plan.Foundations.Num(), *BuildClassName(), BendDescription,
+		FVector::DotProduct(Between, Request.Direction()), FVector::DotProduct(Between, FLevelDirections::RightOf(Request.Direction())),
+		-Between.Z, Request.Start.TiltDegrees, Request.End.TiltDegrees,
 		Shape.EaseInSteps, Shape.MiddleCount, Shape.EaseOutSteps,
 		Shape.LargestStepDegrees, Shape.PeakTiltDegrees, Shape.ShortestScale, Shape.LongestScale);
 }
