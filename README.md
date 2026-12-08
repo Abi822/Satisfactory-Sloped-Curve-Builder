@@ -7,6 +7,20 @@ A Satisfactory mod that adds two build modes to square foundations:
 
 Everything it builds is a normal vanilla foundation. There is nothing to unlock, and the foundations stay if you remove the mod.
 
+## Install
+
+1. Install SML 3.12.1 or newer. Satisfactory Mod Manager (<https://smm.ficsit.app>) installs it with any mod, or
+   download it from <https://ficsit.app/mod/SML>.
+2. Download [SmoothSlopeBuilder.zip](https://github.com/Abi822/Satisfactory-Sloped-Curve-Builder/releases/latest/download/SmoothSlopeBuilder.zip)
+   from the latest release.
+3. Unzip it into `<game folder>\FactoryGame\Mods`. You should end up with
+   `FactoryGame\Mods\SmoothSlopeBuilder\SmoothSlopeBuilder.uplugin`.
+4. Start the game.
+
+The download works on the Windows game from Steam and from Epic. It has no dedicated server build.
+
+To remove the mod, delete the `SmoothSlopeBuilder` folder.
+
 ## Smooth Slope
 
 Modes: **Smooth Slope**, **Smooth Slope (2 wide)**, **(3 wide)** and **(4 wide)**.
@@ -38,8 +52,8 @@ from the angle of one end to the angle of the other.
 
 ## Multiplayer and saves
 
-Every player and the server need the mod. The client sends the slope it planned, and the server checks it and plans it
-again before building.
+Every player needs the mod, including the host. The client sends the slope it planned, and the host checks it and
+plans it again before building.
 
 The mod stores nothing in the save. Bridge foundations keep their stretch in their normal transform.
 
@@ -57,9 +71,20 @@ Visual Studio 2022 with MSVC v14.38, Unreal Engine 5.6.1-CSS, Wwise and the SML 
    set PROJECT=D:\SF\SatisfactoryModLoader\FactoryGame.uproject
    set GAME=D:\SteamLibrary\steamapps\common\Satisfactory
    set PACKAGE=D:\SF\Satisfactory Smooth Slope Builder\Package Build
-   "%UE%\Engine\Build\BatchFiles\RunUAT.bat" -ScriptsForProject="%PROJECT%" PackagePlugin -project="%PROJECT%" -clientconfig=Shipping -serverconfig=Shipping -utf8output -DLCName=SmoothSlopeBuilder -build -platform=Win64 -nocompileeditor -installed -CopyToGameDirectory_Windows="%GAME%"
-   robocopy "%GAME%\FactoryGame\Mods\SmoothSlopeBuilder" "%PACKAGE%" /MIR
+   "%UE%\Engine\Build\BatchFiles\RunUAT.bat" -ScriptsForProject="%PROJECT%" PackagePlugin -project="%PROJECT%" -clientconfig=Shipping -serverconfig=Shipping -utf8output -DLCName=SmoothSlopeBuilder -build -platform=Win64 -nocompileeditor -installed -Target=FactoryGameSteam -Target=FactoryGameEGS -CopyToGameDirectory_Windows="%GAME%"
+   robocopy "%GAME%\FactoryGame\Mods\SmoothSlopeBuilder" "%PACKAGE%\SmoothSlopeBuilder" /MIR
+   "%SystemRoot%\System32\tar.exe" -a -c -f "%PACKAGE%\SmoothSlopeBuilder.zip" -C "%PACKAGE%" SmoothSlopeBuilder
    ```
 
    The packaged mod goes to `<game folder>\FactoryGame\Mods\SmoothSlopeBuilder`, and a copy goes to
-   `D:\SF\Satisfactory Smooth Slope Builder\Package Build`.
+   `D:\SF\Satisfactory Smooth Slope Builder\Package Build`: the `SmoothSlopeBuilder` folder and
+   `SmoothSlopeBuilder.zip`. The zip works on Steam and Epic.
+
+## Releasing on GitHub
+
+1. Package as above. For a later version, first raise `VersionName` and `SemVersion` in `SmoothSlopeBuilder.uplugin`.
+2. On the GitHub page, open **Releases** and choose **Draft a new release**.
+3. Create a tag such as `v1.0.0`, attach `Package Build\SmoothSlopeBuilder.zip` and choose **Publish release**.
+
+Keep the file name `SmoothSlopeBuilder.zip`. The download link under Install always points at the latest release's
+copy of it.
