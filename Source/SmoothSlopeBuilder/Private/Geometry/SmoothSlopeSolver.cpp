@@ -72,7 +72,7 @@ bool FSmoothSlopeSolver::SolvePeakTilt(FSlopeShape& Shape) const
 	};
 
 	double Low = 0.0;
-	double High = FMath::DegreesToRadians(FSlopeLimits::MaxPeakTiltDegrees);
+	double High = Gap.HighestPeakTilt;
 	double MissLow = MissAt(Low);
 	double MissHigh = MissAt(High);
 	if ((MissLow > 0.0) == (MissHigh > 0.0))

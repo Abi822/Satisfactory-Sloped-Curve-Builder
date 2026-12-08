@@ -2,12 +2,12 @@
 
 USlopeTooSteepDisqualifier::USlopeTooSteepDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TooSteep", "Too steep for this length: aim further, or scroll to change the height");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TooSteep", "Too steep for this length. Aim further away or scroll to change the height");
 }
 
 URampTooSharpDisqualifier::URampTooSharpDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.RampTooSharp", "Can't ease into this ramp here: aim at a later ramp, at least as far past the bend as you start before it");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.RampTooSharp", "Can't ease into this ramp from here. Aim at a ramp further past the bend");
 }
 
 URampSlopesWrongWayDisqualifier::URampSlopesWrongWayDisqualifier()
@@ -27,7 +27,7 @@ UBridgeEndNotAimedDisqualifier::UBridgeEndNotAimedDisqualifier()
 
 UBridgeTooSharpDisqualifier::UBridgeTooSharpDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeTooSharp", "Can't bridge this gap smoothly: the ends are too far apart in angle, height or sideways for this length");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.BridgeTooSharp", "The two ends differ too much in angle, height or sideways offset to bridge over this length");
 }
 
 UBridgeBendNotLevelDisqualifier::UBridgeBendNotLevelDisqualifier()
@@ -37,12 +37,22 @@ UBridgeBendNotLevelDisqualifier::UBridgeBendNotLevelDisqualifier()
 
 UTurnTooTightDisqualifier::UTurnTooTightDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TurnTooTight", "Too tight for this width: aim further out");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TurnTooTight", "Too tight for this many lanes. Aim further away");
 }
 
 UJCurveTooShortDisqualifier::UJCurveTooShortDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.JCurveTooShort", "Not enough height for this bend: aim higher or lower, or make the bend smaller");
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.JCurveTooShort", "Not enough height for this bend. Aim higher or lower, or make the bend smaller");
+}
+
+USidewaysCurveTooShortDisqualifier::USidewaysCurveTooShortDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.SidewaysCurveTooShort", "Not enough room to the side for this bend. Aim further out or make the bend smaller");
+}
+
+UArchTooNarrowDisqualifier::UArchTooNarrowDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.ArchTooNarrow", "Not enough room for this bend. Aim further away or make the bend smaller");
 }
 
 TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlopeProblem Problem)
@@ -67,6 +77,10 @@ TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlope
 		return UTurnTooTightDisqualifier::StaticClass();
 	case ESlopeProblem::JCurveTooShort:
 		return UJCurveTooShortDisqualifier::StaticClass();
+	case ESlopeProblem::SidewaysCurveTooShort:
+		return USidewaysCurveTooShortDisqualifier::StaticClass();
+	case ESlopeProblem::ArchTooNarrow:
+		return UArchTooNarrowDisqualifier::StaticClass();
 	default:
 		return nullptr;
 	}

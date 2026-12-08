@@ -7,4 +7,8 @@
 struct FJCurvePlanner
 {
 	static FSlopePlan Plan(const FJCurveRequest& Request);
+	static FTransform StartPiece(const FJCurveRequest& Request);
+
+private:
+	static FTransform MirroredAcrossLevelAt(const FTransform& Transform, double MirrorHeight);
 };

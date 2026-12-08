@@ -13,27 +13,27 @@ FSlopePlan FSmoothBridgePlanner::Plan(const FBridgeRequest& Request)
 FSlopePlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest& Request)
 {
 	const FVector Direction = Request.Direction();
-	const double FoundationLength = Request.Foundation.ClampedSize();
+	const double PieceLength = Request.PieceSize.ClampedLength();
 
 	FSideViewGap Gap;
-	Gap.FoundationLength = FoundationLength;
-	Gap.FoundationHeight = Request.Foundation.ClampedHeight();
+	Gap.FoundationLength = PieceLength;
+	Gap.FoundationHeight = Request.PieceSize.ClampedThickness();
 	Gap.Span = FVector::DotProduct(Request.End.TopEdge - Request.Start.TopEdge, Direction);
 	Gap.Drop = Request.Start.TopEdge.Z - Request.End.TopEdge.Z;
 	Gap.StartTilt = FMath::DegreesToRadians(Request.Start.TiltDegrees);
 	Gap.StartFaceLean = FMath::DegreesToRadians(Request.Start.FaceLeanDegrees);
 	Gap.EndTilt = FMath::DegreesToRadians(Request.End.TiltDegrees);
 	Gap.EndFaceLean = FMath::DegreesToRadians(Request.End.FaceLeanDegrees);
-	if (Gap.Span < 1.0 || Gap.Span > FSlopeLimits::MaxLengthInFoundations * FoundationLength)
+	if (Gap.Span < 1.0 || Gap.Span > FSlopeLimits::MaxLengthInFoundations * PieceLength)
 	{
 		return FSlopePlan::Failed(ESlopeProblem::BridgeEndNotAimed);
 	}
 
 	const FQuat Heading = FRotator(0.0, Request.YawDegrees, 0.0).Quaternion();
 	const FVector& Origin = Request.Start.TopEdge;
-	return LayAcross(Gap, [&Origin, &Direction, &Heading, FoundationLength](const FSidePose& Pose)
+	return LayAcross(Gap, [&Origin, &Direction, &Heading, PieceLength](const FSidePose& Pose)
 	{
-		return Pose.ToWorld(Origin, Direction, Heading, FoundationLength);
+		return Pose.ToWorld(Origin, Direction, Heading, PieceLength);
 	});
 }
 
@@ -49,15 +49,15 @@ FSlopePlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
 
 	const FVector Direction = Request.Direction();
 	const FVector Right = FLevelDirections::RightOf(Direction);
-	const double FoundationLength = Request.Foundation.ClampedSize();
+	const double PieceLength = Request.PieceSize.ClampedLength();
 	const double Aside = FVector::DotProduct(Between, Right);
 	const bool bTurnsCorner = Request.EndQuarterTurns != 0;
 	const double TurnSign = bTurnsCorner ? static_cast<double>(Request.EndQuarterTurns) : (Aside >= 0.0 ? 1.0 : -1.0);
-	const double CornerReach = bTurnsCorner ? 0.5 * FoundationLength : 0.0;
+	const double CornerReach = bTurnsCorner ? 0.5 * PieceLength : 0.0;
 
 	FSideViewGap Gap;
-	Gap.FoundationLength = FoundationLength;
-	Gap.FoundationHeight = FoundationLength;
+	Gap.FoundationLength = PieceLength;
+	Gap.FoundationHeight = PieceLength;
 	Gap.Span = FVector::DotProduct(Between, Direction) + CornerReach;
 	Gap.Drop = TurnSign * Aside + CornerReach;
 	Gap.bSharesSagOverlap = true;
@@ -72,18 +72,18 @@ FSlopePlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
 	{
 		Gap.LargestAllowedStep = FMath::DegreesToRadians(FSlopeLimits::BridgeSideShiftMaxStepDegrees);
 	}
-	if (Gap.Span < 1.0 || Gap.Drop < 1.0 || Gap.Span > FSlopeLimits::MaxLengthInFoundations * FoundationLength)
+	if (Gap.Span < 1.0 || Gap.Drop < 1.0 || Gap.Span > FSlopeLimits::MaxLengthInFoundations * PieceLength)
 	{
 		return FSlopePlan::Failed(ESlopeProblem::BridgeEndNotAimed);
 	}
 
 	const FVector OuterCorner = Request.Start.TopEdge
-		- Right * (TurnSign * 0.5 * FoundationLength)
-		- FVector::UpVector * (0.5 * Request.Foundation.ClampedHeight());
+		- Right * (TurnSign * 0.5 * PieceLength)
+		- FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
 	const FLevelFrame Frame = FLevelFrame::Turning(OuterCorner, Direction, TurnSign);
-	return LayAcross(Gap, [&Frame, FoundationLength](const FSidePose& Pose)
+	return LayAcross(Gap, [&Frame, PieceLength](const FSidePose& Pose)
 	{
-		return Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, FoundationLength);
+		return Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, PieceLength);
 	});
 }
 

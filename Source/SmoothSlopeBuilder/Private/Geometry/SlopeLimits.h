@@ -9,7 +9,8 @@ struct FSlopeLimits
 	static constexpr int32 MaxLaneCount = 4;
 	static constexpr double EndHeightStep = 100.0;
 	static constexpr int32 MaxEndHeightSteps = 200;
-	static constexpr double MaxPeakTiltDegrees = 40.0;
+	static constexpr double DefaultPeakTiltDegrees = 40.0;
+	static constexpr double SteepestPeakTiltDegrees = 60.0;
 	static constexpr double MiddleDipDegrees = 0.05;
 	static constexpr double MaxRampStepDegrees = 10.0;
 	static constexpr double MaxRampTiltDegrees = 60.0;

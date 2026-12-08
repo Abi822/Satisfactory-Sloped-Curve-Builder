@@ -1,5 +1,6 @@
 #include "Placement/SmoothSlopeSession.h"
 
+#include "Config/BuilderConfig.h"
 #include "Geometry/LevelDirections.h"
 #include "Geometry/Rounding.h"
 #include "Geometry/SlopeLanes.h"
@@ -11,23 +12,14 @@
 
 FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 {
-	const FTransform& StartTransform = Start.GetTransform();
-	const FVector StartPivot = StartTransform.GetLocation();
-	const double StartYaw = StartTransform.Rotator().Yaw;
-	const FVector LevelChord(AimPoint.X - StartPivot.X, AimPoint.Y - StartPivot.Y, 0.0);
-	const FLevelDirections::FFourDirections Sides = FLevelDirections::GridAround(StartYaw);
-	const int32 ExitSide = FLevelDirections::IndexOfMostAligned(Sides, LevelChord);
-	const double AimDistance = FVector::DotProduct(Sides[ExitSide], LevelChord);
-
-	FSlopeRequest Request;
-	Request.StartPivot = StartPivot;
-	Request.YawDegrees = StartYaw;
-	Request.ExitSide = ExitSide;
-	Request.LaneCount = LaneCount();
-	Request.Foundation = Foundation;
+	RememberAimedRamp();
+	FSlopeRequest Request = RequestLeaving(ExitSideTowardAim());
+	Request.MaxTiltDegrees = FBuilderConfig::MaxSlopeTiltDegrees();
+	const double AimDistance = FVector::DotProduct(Request.Direction(), LevelChordToAim());
+	const FPieceSize& Size = Piece.GetSize();
 
 	FSlopeRequest OntoRamp = Request;
-	if (TryEndOnAimedRamp(OntoRamp) && OntoRamp.IsWithinLimits())
+	if (Piece.IsFoundation() && TryEndOnAimedRamp(OntoRamp) && OntoRamp.IsWithinLimits())
 	{
 		return OntoRamp;
 	}
@@ -35,15 +27,25 @@ FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 	const AFGBuildableHologram* Owner = GetHologram();
 	if (Owner && FHologramAccess::IsSnapKeyHeld(*Owner))
 	{
-		const double StartTop = StartPivot.Z + 0.5 * Foundation.Height;
+		const double StartTop = Request.StartPivot.Z + 0.5 * Size.ClampedThickness();
 		const int32 AimedSteps = FMath::RoundToInt((StartTop - AimPoint.Z) / FSlopeLimits::EndHeightStep);
 		EndHeightSteps = FMath::Clamp(AimedSteps, -FSlopeLimits::MaxEndHeightSteps, FSlopeLimits::MaxEndHeightSteps);
 	}
 	const int32 ShortestLength = EndHeightSteps != 0 ? FSlopeLimits::MinTiltedLengthInFoundations : 1;
-	const int32 AimedLength = FMath::RoundToInt(AimDistance / Foundation.Size);
+	const int32 AimedLength = FMath::RoundToInt(AimDistance / Size.ClampedLength());
 	Request.LengthInFoundations = FMath::Clamp(AimedLength, ShortestLength, FSlopeLimits::MaxLengthInFoundations);
 	Request.EndDrop = EndHeightSteps * FSlopeLimits::EndHeightStep;
 	return Request;
+}
+
+void FSmoothSlopeSession::RememberAimedRamp()
+{
+	if (IsHeldInPlace())
+	{
+		return;
+	}
+	const AFGBuildableHologram* Owner = GetHologram();
+	AimedRamp = FAimedFoundation::FromHit(Owner ? Owner->GetWorld() : nullptr, LastHit);
 }
 
 bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
@@ -52,8 +54,7 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	{
 		return false;
 	}
-	const AFGBuildableHologram* Owner = GetHologram();
-	const TOptional<FAimedFoundation> Ramp = FAimedFoundation::FromHit(Owner ? Owner->GetWorld() : nullptr, LastHit);
+	const TOptional<FAimedFoundation>& Ramp = AimedRamp;
 	if (!Ramp || !Ramp->IsRamp())
 	{
 		return false;
@@ -68,9 +69,10 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	}
 
 	const FVector& StartPivot = Request.StartPivot;
+	const FPieceSize& Size = Piece.GetSize();
 	const FVector ToRamp = Ramp->GetLocation() - StartPivot;
 	const double RampAcross = FVector::DotProduct(ToRamp, Right);
-	const bool bRampIsOnALane = FSlopeLanes::Offsets(LaneCount(), Foundation.Size).ContainsByPredicate(
+	const bool bRampIsOnALane = FSlopeLanes::Offsets(LaneCount(), Size.ClampedWidth()).ContainsByPredicate(
 		[RampAcross](double LaneOffset) { return FMath::Abs(RampAcross - LaneOffset) <= 50.0; });
 	if (!bRampIsOnALane)
 	{
@@ -83,7 +85,7 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 		return false;
 	}
 	const double EdgeDistance = FVector::DotProduct(ToRamp, Direction) - 0.5 * Ramp->SizeAlong(Direction);
-	if (EdgeDistance < 1.5 * Foundation.Size - 1.0)
+	if (EdgeDistance < 1.5 * Size.ClampedLength() - 1.0)
 	{
 		return false;
 	}
@@ -93,8 +95,8 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	Request.bEndsOnRamp = true;
 	Request.RampEdgeDistance = FRounding::ToTenths(EdgeDistance);
 	Request.RampTiltDegrees = FRounding::ToThousandths(FMath::RadiansToDegrees(Tilt));
-	Request.EndDrop = FRounding::ToTenths(StartPivot.Z + 0.5 * Foundation.Height - EdgeTop);
-	Request.LengthInFoundations = FMath::RoundToInt(EdgeDistance / Foundation.Size + 0.5);
+	Request.EndDrop = FRounding::ToTenths(StartPivot.Z + 0.5 * Size.ClampedThickness() - EdgeTop);
+	Request.LengthInFoundations = FMath::RoundToInt(EdgeDistance / Size.ClampedLength() + 0.5);
 	return true;
 }
 

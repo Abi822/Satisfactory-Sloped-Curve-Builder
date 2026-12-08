@@ -6,20 +6,16 @@
 class AFGHologram;
 class APlayerController;
 class FBuilderSettings;
+class FBuildPiece;
 
 class FSettingKeys
 {
 public:
-	static const FKey ShapeKey;
-	static const FKey WiderKey;
-	static const FKey NarrowerKey;
-	static const FKey BendKey;
-
 	static FSettingKeys& Local();
 	static APlayerController* LocalControllerOf(const AFGHologram& Hologram);
 	static bool IsBendKeyHeld(const APlayerController& Controller);
 
-	void Poll(const APlayerController& Controller, bool bHologramIsLocked, FBuilderSettings& Settings);
+	void Poll(const APlayerController& Controller, bool bHologramIsLocked, const FBuildPiece& Piece, FBuilderSettings& Settings);
 
 private:
 	static bool IsCapsLockHeldOnKeyboard();
@@ -28,16 +24,16 @@ private:
 	class FPressDetector
 	{
 	public:
-		explicit FPressDetector(const FKey& InKey) : Key(InKey) {}
-		bool WasPressed(const APlayerController& Controller);
+		bool WasPressed(const APlayerController& Controller, const FKey& Key);
 
 	private:
-		FKey Key;
 		bool bWasDown = true;
 	};
 
-	FPressDetector ShapePress{ShapeKey};
-	FPressDetector WiderPress{WiderKey};
-	FPressDetector NarrowerPress{NarrowerKey};
+	FPressDetector ShapePress;
+	FPressDetector WiderPress;
+	FPressDetector NarrowerPress;
+	FPressDetector PlacementPress;
+	FPressDetector FlipPress;
 	uint64 LastPolledFrame = 0;
 };

@@ -1,18 +1,21 @@
 #include "Placement/SettingsPanel.h"
 
 #include "Algo/Compare.h"
+#include "Config/BuilderConfig.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace SettingsPanelTiming
 {
 	constexpr double HideAfterSeconds = 0.25;
-	constexpr int32 ViewportLayer = 5;
+	constexpr int32 ViewportLayer = 1000;
 }
 
 FSettingsPanel& FSettingsPanel::Local()
@@ -21,11 +24,17 @@ FSettingsPanel& FSettingsPanel::Local()
 	return *Panel;
 }
 
-void FSettingsPanel::Show(UWorld& World, TConstArrayView<FSettingRow> Rows)
+void FSettingsPanel::Show(const APlayerController& Controller, TConstArrayView<FSettingRow> Rows)
 {
-	if (AttachedWorld.Get() != &World)
+	UWorld* World = Controller.GetWorld();
+	if (!World)
 	{
-		AttachTo(World);
+		return;
+	}
+	ShowingController = &Controller;
+	if (AttachedWorld.Get() != World)
+	{
+		AttachTo(*World);
 	}
 	if (!Root.IsValid())
 	{
@@ -52,12 +61,22 @@ void FSettingsPanel::AttachTo(UWorld& World)
 	}
 
 	Root = SNew(SBox)
-		.HAlign(HAlign_Left)
-		.VAlign(VAlign_Top)
-		.Padding(FSettingsPanelStyle::PanelPadding)
 		.Visibility(TAttribute<EVisibility>::CreateRaw(this, &FSettingsPanel::CurrentVisibility))
 		[
-			SAssignNew(RowList, SVerticalBox)
+			SNew(SScaleBox)
+			.Stretch(EStretch::ScaleToFitY)
+			.HAlign(HAlign_Left)
+			.VAlign(VAlign_Top)
+			[
+				SNew(SBox)
+				.HeightOverride_Lambda([] { return FOptionalSize(FSettingsPanelStyle::ScreenHeight()); })
+				.HAlign(HAlign_Left)
+				.VAlign(VAlign_Top)
+				.Padding_Static(&FSettingsPanelStyle::PanelPadding)
+				[
+					SAssignNew(RowList, SVerticalBox)
+				]
+			]
 		];
 	AttachedViewport->AddViewportWidgetContent(Root.ToSharedRef(), SettingsPanelTiming::ViewportLayer);
 }
@@ -74,6 +93,7 @@ void FSettingsPanel::ShowRows(TConstArrayView<FSettingRow> Rows)
 	{
 		RowList->AddSlot()
 			.AutoHeight()
+			.HAlign(HAlign_Left)
 			.Padding(FSettingsPanelStyle::RowSlotPadding)
 			[
 				MakeRow(Row)
@@ -115,8 +135,18 @@ TSharedRef<SWidget> FSettingsPanel::MakeRow(const FSettingRow& Row) const
 		];
 }
 
+bool FSettingsPanel::IsMenuOpen() const
+{
+	const APlayerController* Controller = ShowingController.Get();
+	return Controller && Controller->ShouldShowMouseCursor();
+}
+
 EVisibility FSettingsPanel::CurrentVisibility() const
 {
+	if (!FBuilderConfig::ShowsKeyPanel() || IsMenuOpen())
+	{
+		return EVisibility::Collapsed;
+	}
 	const bool bRecentlyShown = LastShownSeconds >= 0.0 && FPlatformTime::Seconds() - LastShownSeconds < SettingsPanelTiming::HideAfterSeconds;
 	return bRecentlyShown ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
 }

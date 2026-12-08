@@ -7,7 +7,7 @@
 
 FSlopePlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 {
-	const double FoundationLength = Request.Foundation.ClampedSize();
+	const double PieceLength = Request.PieceSize.ClampedLength();
 	const int32 AheadCount = FMath::Clamp(Request.AheadCount, 1, FSlopeLimits::MaxTurnSizeInFoundations);
 	const int32 AsideCount = FMath::Clamp(Request.AsideCount, 1, FSlopeLimits::MaxTurnSizeInFoundations);
 	const int32 TurnSize = FMath::Min(AheadCount, AsideCount);
@@ -17,7 +17,8 @@ FSlopePlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 	const FVector Direction = Request.Direction();
 
 	TArray<double, TInlineAllocator<4>> InwardOffsets;
-	for (const double LaneOffset : FSlopeLanes::Offsets(Request.LaneCount, FoundationLength))
+	const FSlopeLanes::FLaneOffsets LaneOffsets = FSlopeLanes::Offsets(Request.LaneCount, PieceLength);
+	for (const double LaneOffset : LaneOffsets)
 	{
 		InwardOffsets.Add(TurnSign * LaneOffset);
 	}
@@ -28,9 +29,9 @@ FSlopePlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 	}
 
 	FTurnGap Gap;
-	Gap.OuterReach = TurnSize * FoundationLength - OutermostOffset;
-	Gap.OuterEdge = OutermostOffset - 0.5 * FoundationLength;
-	Gap.FoundationLength = FoundationLength;
+	Gap.OuterReach = TurnSize * PieceLength - OutermostOffset;
+	Gap.OuterEdge = OutermostOffset - 0.5 * PieceLength;
+	Gap.FoundationLength = PieceLength;
 	for (const double InwardOffset : InwardOffsets)
 	{
 		Gap.LaneDepths.Add(InwardOffset - OutermostOffset);
@@ -45,7 +46,7 @@ FSlopePlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 
 	const FQuat StartRotation = FRotator(0.0, Request.YawDegrees, 0.0).Quaternion();
 	const FLevelFrame StartFrame = FLevelFrame::Turning(Request.StartPivot, Direction, TurnSign);
-	const FLevelFrame TurnFrame = FLevelFrame::Turning(StartFrame.Locate(FVector2D(StraightsBefore * FoundationLength, 0.0)), Direction, TurnSign);
+	const FLevelFrame TurnFrame = FLevelFrame::Turning(StartFrame.Locate(FVector2D(StraightsBefore * PieceLength, 0.0)), Direction, TurnSign);
 	const int32 PlacedLaneIndex = FSlopeLanes::PlacedLaneIndex(Request.LaneCount);
 
 	FSlopePlan Plan;
@@ -57,19 +58,19 @@ FSlopePlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 		const double InwardOffset = InwardOffsets[Lane];
 		for (int32 Straight = 0; Straight <= StraightsBefore; ++Straight)
 		{
-			const FVector Location = StartFrame.Locate(FVector2D(Straight * FoundationLength, InwardOffset));
+			const FVector Location = StartFrame.Locate(FVector2D(Straight * PieceLength, InwardOffset));
 			Plan.Foundations.Add(FPlannedFoundation{FTransform(StartRotation, Location), Lane == PlacedLaneIndex && Straight == 0});
 		}
 		for (const FTurnPiece& Piece : Solver.LayLane(*Shape, Gap.LaneDepths[Lane]))
 		{
-			const FTransform Transform = TurnFrame.Place(Piece.Centre, Piece.Heading, Piece.Length, FoundationLength);
+			const FTransform Transform = TurnFrame.Place(Piece.Centre, Piece.Heading, Piece.Length, PieceLength);
 			Plan.Foundations.Add(FPlannedFoundation{Transform, false});
 			Summary.ShortestScale = FMath::Min(Summary.ShortestScale, Transform.GetScale3D().X);
 			Summary.LongestScale = FMath::Max(Summary.LongestScale, Transform.GetScale3D().X);
 		}
 		for (int32 Straight = 0; Straight <= StraightsAfter; ++Straight)
 		{
-			const FVector2D Centre(TurnSize * FoundationLength - InwardOffset, (TurnSize + Straight) * FoundationLength);
+			const FVector2D Centre(TurnSize * PieceLength - InwardOffset, (TurnSize + Straight) * PieceLength);
 			Plan.Foundations.Add(FPlannedFoundation{FTransform(StartRotation, TurnFrame.Locate(Centre)), false});
 		}
 	}

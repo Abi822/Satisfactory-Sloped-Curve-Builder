@@ -52,7 +52,7 @@ bool FBridgeRequest::IsWithinLimits() const
 		&& End.IsWithinLimits()
 		&& EndQuarterTurns >= -1 && EndQuarterTurns <= 1
 		&& (bBendsSideways || EndQuarterTurns == 0)
-		&& FVector::Dist(Start.TopEdge, End.TopEdge) <= FSlopeLimits::MaxLengthInFoundations * Foundation.Size;
+		&& FVector::Dist(Start.TopEdge, End.TopEdge) <= FSlopeLimits::MaxLengthInFoundations * PieceSize.Length;
 }
 
 bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
@@ -62,7 +62,7 @@ bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
 		&& End == Other.End
 		&& bBendsSideways == Other.bBendsSideways
 		&& EndQuarterTurns == Other.EndQuarterTurns
-		&& Foundation == Other.Foundation;
+		&& PieceSize == Other.PieceSize;
 }
 
 FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request)

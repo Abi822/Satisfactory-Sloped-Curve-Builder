@@ -86,6 +86,24 @@ public:
 	UJCurveTooShortDisqualifier();
 };
 
+UCLASS()
+class USidewaysCurveTooShortDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	USidewaysCurveTooShortDisqualifier();
+};
+
+UCLASS()
+class UArchTooNarrowDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	UArchTooNarrowDisqualifier();
+};
+
 struct FPlacementProblems
 {
 	static TSubclassOf<UFGConstructDisqualifier> DisqualifierFor(ESlopeProblem Problem);

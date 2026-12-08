@@ -4,8 +4,8 @@
 #include "BuildModes/BuildKind.h"
 #include "Engine/HitResult.h"
 #include "Engine/TimerHandle.h"
-#include "Geometry/FoundationDimensions.h"
 #include "Geometry/SlopePlan.h"
+#include "Placement/BuildPiece.h"
 #include "Placement/PlacedStart.h"
 #include "Placement/SettingRow.h"
 
@@ -69,11 +69,11 @@ protected:
 	FString BuildClassName() const;
 	bool ShowsWholePlan() const;
 	bool IsHeldInPlace() const;
-	void PinHologramAt(const FTransform& Transform) const;
+	void PinHologramAt(const FTransform& Transform);
 	void ResetPlan(ESlopeProblem Problem);
 	void ReturnToStart();
 
-	FFoundationDimensions Foundation;
+	FBuildPiece Piece;
 	ESessionStep Step = ESessionStep::ChoosingStart;
 	FHitResult LastHit;
 	FVector AimPoint = FVector::ZeroVector;
@@ -84,6 +84,8 @@ protected:
 private:
 	void RememberAim(const FHitResult& Hit);
 	void ShowPreview();
+	void FollowWhileHeld();
+	void KeepPinnedRotation() const;
 	void PlanReceivedRequestOnce();
 	void ScheduleReturnToStart();
 
@@ -92,6 +94,7 @@ private:
 	bool bReceivedFromClient = false;
 	bool bReceivedRequestPlanned = false;
 	uint64 LastPlacementFrame = 0;
+	TOptional<FQuat> PinnedRotation;
 	bool bPinnedThisFrame = false;
 	FTimerHandle ReturnToStartTimer;
 };
@@ -110,7 +113,7 @@ public:
 		Archive << PlannedRequest;
 		if (Archive.IsLoading())
 		{
-			PlannedRequest.Foundation = Foundation;
+			PlannedRequest.PieceSize = Piece.GetSize();
 		}
 	}
 

@@ -9,4 +9,5 @@ enum class EBuildKind : uint8
 	SmoothBridge,
 	SmoothTurn,
 	JCurve,
+	CCurve,
 };

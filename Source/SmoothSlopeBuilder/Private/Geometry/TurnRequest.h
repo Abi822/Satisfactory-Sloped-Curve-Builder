@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Geometry/FoundationDimensions.h"
+#include "Geometry/PieceSize.h"
 
 struct FTurnRequest
 {
@@ -12,7 +12,7 @@ struct FTurnRequest
 	int32 AheadCount = 1;
 	int32 AsideCount = 1;
 	int32 LaneCount = 1;
-	FFoundationDimensions Foundation;
+	FPieceSize PieceSize;
 
 	FVector Direction() const;
 	double TurnSign() const { return bTurnsRight ? 1.0 : -1.0; }

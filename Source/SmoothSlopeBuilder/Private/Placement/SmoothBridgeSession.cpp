@@ -19,8 +19,11 @@ bool FSmoothBridgeSession::CanPickAimedFoundation() const
 
 bool FSmoothBridgeSession::PinHologramForCurrentStep()
 {
-	const AFGBuildableHologram* Owner = GetHologram();
-	AimedFoundation = FAimedFoundation::FromHit(Owner ? Owner->GetWorld() : nullptr, LastHit);
+	if (!IsHeldInPlace())
+	{
+		const AFGBuildableHologram* Owner = GetHologram();
+		AimedFoundation = FAimedFoundation::FromHit(Owner ? Owner->GetWorld() : nullptr, LastHit);
+	}
 
 	if (Step == ESessionStep::ChoosingStart)
 	{
@@ -110,7 +113,7 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	Request.End = RoundedBridgeEnd(*EndEdge);
 	Request.bBendsSideways = bBendsSideways;
 	Request.EndQuarterTurns = QuarterTurnsBetween(Direction, *EntryDirection);
-	Request.Foundation = Foundation;
+	Request.PieceSize = Piece.GetSize();
 	if (!Request.IsWithinLimits())
 	{
 		ResetPlan(ESlopeProblem::BridgeEndNotAimed);

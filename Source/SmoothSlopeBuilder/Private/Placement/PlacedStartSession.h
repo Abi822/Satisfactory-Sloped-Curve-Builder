@@ -2,11 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "BuildModes/PlacementProblems.h"
+#include "Config/BuilderConfig.h"
+#include "Geometry/LevelDirections.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Placement/BuilderSettings.h"
 #include "Placement/BuildModeSession.h"
 #include "Placement/PlacedStart.h"
 #include "Placement/SettingKeys.h"
+#include "Placement/StartPose.h"
 
 template <typename RequestType, typename PlannerType>
 class TPlacedStartSession : public TPlannedBuildModeSession<RequestType, PlannerType>
@@ -37,18 +40,52 @@ public:
 	virtual void AddSettingRows(TArray<FSettingRow>& OutRows) const override
 	{
 		Super::AddSettingRows(OutRows);
+		const FText LanesLabel = StartPose() == EStartPose::OnEdge
+			? NSLOCTEXT("SmoothSlopeBuilder", "Setting.Rows", "Height: {0} {0}|plural(one=row,other=rows)")
+			: NSLOCTEXT("SmoothSlopeBuilder", "Setting.Width", "Width: {0}");
 		OutRows.Add(FSettingRow{
-			FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.Width", "Width: {0}"), LaneCount()),
+			FText::Format(LanesLabel, LaneCount()),
 			FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.WidthKeys", "{0} / {1}"),
-				FSettingKeys::WiderKey.GetDisplayName(), FSettingKeys::NarrowerKey.GetDisplayName())});
+				FBuilderConfig::WiderKey().GetDisplayName(), FBuilderConfig::NarrowerKey().GetDisplayName())});
 	}
 
 protected:
 	virtual RequestType RequestTowardsAim() = 0;
+	virtual EStartPose StartPose() const { return EStartPose::Flat; }
+
+	virtual FTransform StartPieceTransform() const
+	{
+		return FTransform(FRotator(0.0, this->PlannedRequest.YawDegrees, 0.0), this->PlannedRequest.StartPivot);
+	}
 
 	static int32 LaneCount()
 	{
 		return FBuilderSettings::Local().GetWidth();
+	}
+
+	FVector LevelChordToAim() const
+	{
+		const FVector StartPivot = Start.GetTransform().GetLocation();
+		return FVector(this->AimPoint.X - StartPivot.X, this->AimPoint.Y - StartPivot.Y, 0.0);
+	}
+
+	int32 ExitSideTowardAim() const
+	{
+		return this->Piece.ExitSideToward(FLevelDirections::GridAround(Start.GetTransform().Rotator().Yaw), LevelChordToAim());
+	}
+
+	RequestType RequestLeaving(int32 ExitSide) const
+	{
+		const FTransform& StartTransform = Start.GetTransform();
+		const double StartYaw = StartTransform.Rotator().Yaw;
+		const bool bTurnsAlongPath = this->Piece.FollowsPathHeading();
+		RequestType Request;
+		Request.StartPivot = StartTransform.GetLocation() + FVector::UpVector * this->Piece.StartLift(StartPose());
+		Request.YawDegrees = bTurnsAlongPath ? FRotator::NormalizeAxis(StartYaw + 90.0 * ExitSide) : StartYaw;
+		Request.ExitSide = bTurnsAlongPath ? 0 : ExitSide;
+		Request.LaneCount = LaneCount();
+		Request.PieceSize = this->Piece.GetSize();
+		return Request;
 	}
 
 	virtual bool PinHologramForCurrentStep() override
@@ -58,7 +95,7 @@ protected:
 			return false;
 		}
 		this->UpdatePlan(RequestTowardsAim());
-		this->PinHologramAt(Start.GetTransform());
+		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform()));
 		return true;
 	}
 
@@ -69,7 +106,8 @@ protected:
 		{
 			return false;
 		}
-		const FVector NudgeOffset = Owner->GetActorLocation() - Start.GetTransform().GetLocation();
+		const FVector PinnedLocation = this->bHasPlannedRequest ? this->PlannedRequest.StartPivot : Start.GetTransform().GetLocation();
+		const FVector NudgeOffset = Owner->GetActorLocation() - PinnedLocation;
 		const bool bWasNudged = !NudgeOffset.IsNearlyZero(0.01);
 		if (bWasNudged)
 		{
@@ -83,9 +121,10 @@ protected:
 	{
 		if (this->Step == ESessionStep::ChoosingStart && !this->IsBuildRequested())
 		{
-			if (const AFGBuildableHologram* Owner = this->GetHologram())
+			const AFGBuildableHologram* Owner = this->GetHologram();
+			if (Owner && StartPose() != EStartPose::OnEdge)
 			{
-				FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Foundation.Size, OutWorldTransforms);
+				FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Piece, OutWorldTransforms);
 			}
 			return;
 		}
@@ -93,7 +132,7 @@ protected:
 		{
 			if (!PlannedFoundation.bIsStartFoundation)
 			{
-				OutWorldTransforms.Add(PlannedFoundation.Transform);
+				OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedFoundation.Transform));
 			}
 		}
 	}
@@ -106,7 +145,7 @@ protected:
 			return false;
 		}
 		this->ReturnToStart();
-		Start = FPlacedStart::TakeFrom(*Owner, this->LastHit);
+		Start = FPlacedStart::TakeFrom(*Owner, this->LastHit, this->Piece);
 		return true;
 	}
 

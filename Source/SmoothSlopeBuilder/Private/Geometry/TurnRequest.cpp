@@ -28,7 +28,7 @@ bool FTurnRequest::operator==(const FTurnRequest& Other) const
 		&& AheadCount == Other.AheadCount
 		&& AsideCount == Other.AsideCount
 		&& LaneCount == Other.LaneCount
-		&& Foundation == Other.Foundation;
+		&& PieceSize == Other.PieceSize;
 }
 
 FArchive& operator<<(FArchive& Archive, FTurnRequest& Request)

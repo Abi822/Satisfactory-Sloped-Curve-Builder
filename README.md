@@ -1,14 +1,20 @@
 # Smooth Slope Builder
 
-A Satisfactory mod that adds one build mode, **Smooth Slope**, to square foundations. It builds four shapes:
+A Satisfactory mod that adds one build mode, **Smooth Slope**, to square foundations, half foundations and pillars. It
+builds five shapes:
 
 - **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
 - **J Curve** bends a road from flat into a vertical wall, going up or down, with a bend size you choose.
+- **C Curve** is two J Curves joined. The road climbs a wall and bends back over the top. Flipped, it stands up as an
+  arch.
 - **Turn** bends a level road 90°.
 - **Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation off to
   one side.
 
-Everything it builds is a normal vanilla foundation. There is nothing to unlock, and the foundations stay if you remove the mod.
+J and C Curves can also lie on their side as curved walls.
+
+Everything it builds is a normal vanilla foundation or pillar. There is nothing to unlock, and the pieces stay if you
+remove the mod.
 
 ## Install
 
@@ -26,22 +32,51 @@ To remove the mod, delete the `SmoothSlopeBuilder` folder.
 
 ## Using it
 
-Pick a square foundation in the build menu and switch build mode (**R** by default) to **Smooth Slope**. A panel on the
-left of the screen shows the current settings and the key for each one.
+Pick a square foundation, half foundation or pillar in the build menu and switch build mode (**R** by default) to
+**Smooth Slope**. A panel on the left of the screen shows the current settings and the key for each one. Parts of the
+preview hidden behind walls or floors show as a faint outline, so you always see the whole shape.
 
 | Key | What it does |
 | --- | --- |
-| **Left Alt** | Switch shape: Slope, J Curve, Turn, Bridge |
-| **Page Up** / **Page Down** | Width, 1 to 4 lanes (Slope, J Curve and Turn) |
-| **Caps Lock** + mouse wheel | Bend size of the J Curve, 1 to 16 foundations |
-| Mouse wheel | Raise or lower the end by 1 m (Slope and J Curve) |
+| **Left Alt** | Switch shape: Slope, J Curve, C Curve, Turn, Bridge |
+| **Delete** | Placement of a J Curve or C Curve, Vertical or Horizontal |
+| **Backspace** | Flip a Vertical C Curve between the normal C and an arch |
+| **Page Up** / **Page Down** | Width, 1 to 4 lanes (Slope, J Curve, C Curve and Turn); rows of a Horizontal curve |
+| **Caps Lock** + mouse wheel | Bend size of the J and C Curve, 1 to 16 pieces, shown in metres |
+| Mouse wheel | Move the end by 1 m (Slope, J Curve and C Curve), or raise and lower an arch by one foundation |
 | Hold **Left Ctrl** | Put the end of a Slope at the height you aim at |
 
-The keys are fixed and cannot be rebound. Switching between Slope, J Curve and Turn keeps the start foundation you placed.
+These are the default keys. Switching between Slope, J Curve, C Curve and Turn keeps the start foundation you placed.
 
-To move a whole Slope, J Curve or Turn after the first click, lock the hologram (**H**) and nudge it. The shape follows
+To move a whole Slope, curve or Turn after the first click, lock the hologram (**H**) and nudge it. The shape follows
 the start foundation and stops following your aim until you unlock it. While the hologram is locked, Left Alt and Page Up /
-Page Down do their usual nudge jobs, so they do not change the shape or width.
+Page Down do their usual nudge jobs and Delete and Backspace do nothing, so none of them change the shape, width or
+placement.
+The mouse wheel still moves the end, and the start foundation keeps its angle even with mods such as Infinite Nudge that
+rotate a locked hologram.
+
+## Settings
+
+Open the pause menu, then **Mods**, **Smooth Slope Builder**. Changes apply straight away.
+
+- **Keys** changes any of the six keys in the table above. Type the Unreal name of the key, like `LeftAlt`, `PageUp`,
+  `Delete`, `BackSpace`, `CapsLock`, `F` or `One`. A name the game does not know falls back to the default.
+- **Building** sets the steepest tilt of a Slope, from 10° to 60°. It is 40° by default.
+- **Preview** turns the outline behind walls on or off and sets how strong it is.
+- **Key panel** hides the panel or changes its size and how far down the screen it sits.
+
+## Half foundations and pillars
+
+Half foundations and pillars build Slope, J Curve and C Curve. Left Alt skips Turn and Bridge while one is picked. In the steps
+below, "foundation" means whichever piece you picked.
+
+- **Half foundations** run with their 4 m side along the road, so the road is 8 m wide and each step is 4 m long. Width
+  adds 8 m lanes. The road leaves through the front or back of the start half foundation, never its sides.
+- **Pillars** lie on their side along the road. Place the start pillar standing up as usual. After the first click it
+  lies down on the same spot, resting on what it stood on and pointing the way the road leaves. Width adds pillars side
+  by side. A J Curve of pillars runs along the floor, bends, and carries on as a normal stack of upright pillars.
+
+A Slope of pillars cannot end on a ramp.
 
 ## Slope
 
@@ -58,7 +93,7 @@ The start and end foundations sit flat on the grid. The foundations between them
 the steepest angle, then ease back. Every joint is closed, with no gaps above or below.
 
 Limits: up to 128 foundations long and 200 m up or down. A slope that changes height needs at least 4 foundations.
-The steepest tilt is 40°. If the slope does not fit, the hologram turns red and says why.
+The steepest tilt is 40°, which you can change in the settings. If the slope does not fit, the hologram turns red and says why.
 
 ## J Curve
 
@@ -69,7 +104,7 @@ The steepest tilt is 40°. If the slope does not fit, the hologram turns red and
    - How far away you aim sets where the wall stands, in whole foundations. Its outside face lines up with the grid.
    - How high you aim sets the height, to the nearest metre. **Mouse wheel** raises or lowers it by 1 m.
    - **Caps Lock + mouse wheel** sets the bend size: how many foundations the bend takes to go from flat to vertical,
-     both outward and upward. A bigger bend is gentler.
+     both outward and upward. The panel shows it in metres. A bigger bend is gentler.
 4. Click to build. Right-click goes back to step 2.
 
 The foundations in the bend turn a little more each step until they stand on their side. They are stretched so the
@@ -78,6 +113,52 @@ foundations so it ends exactly at the height.
 
 The height must be at least the bend size. If it is not, the hologram turns red and says there is not enough height
 for this bend. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away, and 200 m up or down.
+
+## C Curve
+
+A C Curve is two J Curves joined. The road runs flat, bends up into a wall, then bends back over the top and runs back
+upside down, ending right above the start foundation. Aim below the start to build it the other way up: the road bends
+down, under, and back below the start.
+
+1. Press **Left Alt** until the panel shows **Shape: C Curve**.
+2. Place the start foundation and click. The curve leaves through the side that faces your aim.
+3. Aim at the wall, at the height of the top of the C. Distance, height, mouse wheel and bend size work as for a
+   J Curve.
+4. Click to build. Right-click goes back to step 2.
+
+The top is as long as the bottom. The C bends twice, so the height must be at least twice the bend size.
+
+## C Curve arch
+
+Press **Backspace** while the C Curve is Vertical to flip it into an arch that opens downward. The panel shows
+**Facing: Down**. Press it again for the normal C.
+
+1. Place the start foundation and click. It stands up on its end where it lay, as the foot of the first leg.
+2. Aim at the spot where the far leg should land. The arch rises from the start, bends over the top and comes straight
+   back down to the same ground level. The outside of the far leg lands where you aim, to the nearest metre.
+3. How high you aim sets the height in whole foundations. **Mouse wheel** raises or lowers it by one foundation.
+   **Caps Lock + mouse wheel** sets the bend size, as for a J Curve.
+4. Click to build. Right-click goes back to step 1.
+
+The span must be at least twice the bend size. If it is not, the hologram turns red and says there is not enough
+room. Width builds arches side by side.
+
+## Horizontal J and C Curves
+
+Press **Delete** to switch the J and C Curve between **Vertical** and **Horizontal**. Horizontal lays the same shape on its
+side as a curved wall:
+
+- After the first click the start foundation stands on its edge, resting on what it lay on. The wall leaves through the
+  side of the start foundation that faced away from you when you clicked.
+- The wall runs ahead and bends toward the side you aim at. A J turns 90° and carries on sideways; a C makes a U-turn
+  and comes back beside itself.
+- How far ahead you aim sets where the bend ends. How far to the side you aim sets how far the wall reaches, to the
+  nearest metre. **Mouse wheel** moves it out or in by 1 m.
+- **Page Up** / **Page Down** stack the wall 1 to 4 rows tall.
+- The top face of each foundation faces the inside of the curve.
+
+The sideways reach must be at least the bend size, or twice it for a C. If it is not, the hologram turns red and says
+there is not enough room.
 
 ## Turn
 

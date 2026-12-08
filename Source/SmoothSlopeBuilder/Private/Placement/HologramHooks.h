@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-struct FFoundationHologramHooks
+struct FHologramHooks
 {
 	static void Install();
 };

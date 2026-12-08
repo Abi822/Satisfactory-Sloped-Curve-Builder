@@ -1,7 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Geometry/FoundationDimensions.h"
+#include "Geometry/PieceSize.h"
+#include "Geometry/SlopeLimits.h"
 
 struct FSlopeRequest
 {
@@ -14,7 +15,8 @@ struct FSlopeRequest
 	bool bEndsOnRamp = false;
 	double RampEdgeDistance = 0.0;
 	double RampTiltDegrees = 0.0;
-	FFoundationDimensions Foundation;
+	double MaxTiltDegrees = FSlopeLimits::DefaultPeakTiltDegrees;
+	FPieceSize PieceSize;
 
 	FVector Direction() const;
 	bool IsWithinLimits() const;

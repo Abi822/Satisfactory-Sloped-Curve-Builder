@@ -3,7 +3,8 @@
 #include "BuildModes/SmoothSlopeBuildMode.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Placement/BuilderSettings.h"
-#include "Placement/FoundationTypes.h"
+#include "Placement/BuildPiece.h"
+#include "Placement/CCurveSession.h"
 #include "Placement/JCurveSession.h"
 #include "Placement/SmoothBridgeSession.h"
 #include "Placement/SmoothSlopeSession.h"
@@ -55,7 +56,8 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 		return Existing;
 	}
 
-	AFGBuildableHologram* EligibleHologram = FFoundationTypes::IsEligibleHologram(&Hologram) ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
+	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(&Hologram);
+	AFGBuildableHologram* EligibleHologram = Piece ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
 	if (!EligibleHologram || !USmoothSlopeBuildMode::IsActiveOn(Hologram))
 	{
 		if (Existing)
@@ -64,7 +66,7 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 		}
 		return nullptr;
 	}
-	const EBuildKind Shape = FBuilderSettings::Local().GetShape();
+	const EBuildKind Shape = FBuilderSettings::Local().ShapeFor(*Piece);
 	if (Existing && Existing->GetKind() == Shape)
 	{
 		return Existing;
@@ -100,6 +102,8 @@ TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildKind Kind, A
 		return MakeUnique<FSmoothTurnSession>(Hologram, CarryOver);
 	case EBuildKind::JCurve:
 		return MakeUnique<FJCurveSession>(Hologram, CarryOver);
+	case EBuildKind::CCurve:
+		return MakeUnique<FCCurveSession>(Hologram, CarryOver);
 	default:
 		return nullptr;
 	}

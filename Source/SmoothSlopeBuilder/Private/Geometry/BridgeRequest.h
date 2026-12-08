@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Geometry/FoundationDimensions.h"
+#include "Geometry/PieceSize.h"
 
 struct FBridgeEnd
 {
@@ -23,7 +23,7 @@ struct FBridgeRequest
 	FBridgeEnd End;
 	bool bBendsSideways = false;
 	int32 EndQuarterTurns = 0;
-	FFoundationDimensions Foundation;
+	FPieceSize PieceSize;
 
 	FVector Direction() const;
 	bool IsWithinLimits() const;

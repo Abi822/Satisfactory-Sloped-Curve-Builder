@@ -2,6 +2,7 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/PreviewBehindWalls.h"
 
 void FHologramPreview::Show(AFGBuildableHologram& Hologram, TConstArrayView<FTransform> WorldTransforms)
 {
@@ -19,16 +20,15 @@ void FHologramPreview::Show(AFGBuildableHologram& Hologram, TConstArrayView<FTra
 	{
 		bAlreadyShown = ShownTransforms[Index].Equals(RelativeTransforms[Index], 0.01);
 	}
-	if (bAlreadyShown)
+	if (!bAlreadyShown)
 	{
-		return;
+		Hologram.ClearZoopInstances();
+		for (const FTransform& RelativeTransform : RelativeTransforms)
+		{
+			Hologram.GenerateZoopInstance(RelativeTransform);
+		}
 	}
-
-	Hologram.ClearZoopInstances();
-	for (const FTransform& RelativeTransform : RelativeTransforms)
-	{
-		Hologram.GenerateZoopInstance(RelativeTransform);
-	}
+	FPreviewBehindWalls::ShowOn(Hologram);
 }
 
 void FHologramPreview::Clear(AFGBuildableHologram& Hologram)
@@ -37,6 +37,7 @@ void FHologramPreview::Clear(AFGBuildableHologram& Hologram)
 	{
 		Hologram.ClearZoopInstances();
 	}
+	FPreviewBehindWalls::RemoveFrom(Hologram);
 }
 
 void FHiddenHologramMeshes::Hide(AFGHologram& Hologram)

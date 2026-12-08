@@ -13,7 +13,7 @@ bool FSlopeRequest::IsWithinLimits() const
 	const double MaxEndDrop = bEndsOnRamp
 		? FSlopeLimits::MaxRampDrop
 		: FSlopeLimits::MaxEndHeightSteps * FSlopeLimits::EndHeightStep + 1.0;
-	const double MaxRampEdgeDistance = FSlopeLimits::MaxLengthInFoundations * Foundation.Size;
+	const double MaxRampEdgeDistance = FSlopeLimits::MaxLengthInFoundations * PieceSize.Length;
 
 	return LaneCount >= 1 && LaneCount <= FSlopeLimits::MaxLaneCount
 		&& ExitSide >= 0 && ExitSide <= 3
@@ -21,6 +21,7 @@ bool FSlopeRequest::IsWithinLimits() const
 		&& FMath::IsFinite(EndDrop) && FMath::Abs(EndDrop) <= MaxEndDrop
 		&& FMath::IsFinite(RampEdgeDistance) && RampEdgeDistance >= 0.0 && RampEdgeDistance <= MaxRampEdgeDistance
 		&& FMath::IsFinite(RampTiltDegrees) && FMath::Abs(RampTiltDegrees) <= FSlopeLimits::MaxRampTiltDegrees
+		&& FMath::IsFinite(MaxTiltDegrees) && MaxTiltDegrees > 0.0 && MaxTiltDegrees <= FSlopeLimits::SteepestPeakTiltDegrees
 		&& FMath::IsFinite(YawDegrees)
 		&& !StartPivot.ContainsNaN();
 }
@@ -36,7 +37,8 @@ bool FSlopeRequest::operator==(const FSlopeRequest& Other) const
 		&& bEndsOnRamp == Other.bEndsOnRamp
 		&& FMath::IsNearlyEqual(RampEdgeDistance, Other.RampEdgeDistance, 0.01)
 		&& FMath::IsNearlyEqual(RampTiltDegrees, Other.RampTiltDegrees, 0.0001)
-		&& Foundation == Other.Foundation;
+		&& FMath::IsNearlyEqual(MaxTiltDegrees, Other.MaxTiltDegrees, 0.0001)
+		&& PieceSize == Other.PieceSize;
 }
 
 FArchive& operator<<(FArchive& Archive, FSlopeRequest& Request)
@@ -50,5 +52,6 @@ FArchive& operator<<(FArchive& Archive, FSlopeRequest& Request)
 	Archive << Request.bEndsOnRamp;
 	Archive << Request.RampEdgeDistance;
 	Archive << Request.RampTiltDegrees;
+	Archive << Request.MaxTiltDegrees;
 	return Archive;
 }

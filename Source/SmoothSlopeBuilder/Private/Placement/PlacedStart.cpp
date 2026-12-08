@@ -3,15 +3,16 @@
 #include "Geometry/LevelDirections.h"
 #include "Geometry/SlopeLanes.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/BuildPiece.h"
 
-FPlacedStart FPlacedStart::TakeFrom(AFGBuildableHologram& Hologram, const FHitResult& Aim)
+FPlacedStart FPlacedStart::TakeFrom(AFGBuildableHologram& Hologram, const FHitResult& Aim, const FBuildPiece& Piece)
 {
 	const FTransform HologramTransform = Hologram.GetActorTransform();
 	const double Yaw = HologramTransform.Rotator().Yaw;
 
 	FPlacedStart Start;
 	Start.Transform = FTransform(FRotator(0.0, Yaw, 0.0), HologramTransform.GetLocation());
-	Start.SideFacingAway = SideFacingAwayFrom(Yaw, Aim);
+	Start.SideFacingAway = SideFacingAwayFrom(Yaw, Aim, Piece);
 	if (Hologram.IsHologramLocked())
 	{
 		Hologram.LockHologramPosition(false);
@@ -19,17 +20,17 @@ FPlacedStart FPlacedStart::TakeFrom(AFGBuildableHologram& Hologram, const FHitRe
 	return Start;
 }
 
-int32 FPlacedStart::SideFacingAwayFrom(double YawDegrees, const FHitResult& Aim)
+int32 FPlacedStart::SideFacingAwayFrom(double YawDegrees, const FHitResult& Aim, const FBuildPiece& Piece)
 {
 	const FVector ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
 	if (ViewDirection.IsZero())
 	{
 		return 0;
 	}
-	return FLevelDirections::IndexOfMostAligned(FLevelDirections::GridAround(YawDegrees), ViewDirection);
+	return Piece.ExitSideToward(FLevelDirections::GridAround(YawDegrees), ViewDirection);
 }
 
-void FPlacedStart::CollectLanesBeside(const AFGBuildableHologram& Hologram, const FHitResult& Aim, int32 LaneCount, double FoundationSize, TArray<FTransform>& OutWorldTransforms)
+void FPlacedStart::CollectLanesBeside(const AFGBuildableHologram& Hologram, const FHitResult& Aim, int32 LaneCount, const FBuildPiece& Piece, TArray<FTransform>& OutWorldTransforms)
 {
 	if (LaneCount <= 1)
 	{
@@ -37,8 +38,8 @@ void FPlacedStart::CollectLanesBeside(const AFGBuildableHologram& Hologram, cons
 	}
 	const FTransform HologramTransform = Hologram.GetActorTransform();
 	const double Yaw = HologramTransform.Rotator().Yaw;
-	const FVector Right = FLevelDirections::RightOf(FLevelDirections::OfGridSide(Yaw, SideFacingAwayFrom(Yaw, Aim)));
-	for (const double LaneOffset : FSlopeLanes::Offsets(LaneCount, FoundationSize))
+	const FVector Right = FLevelDirections::RightOf(FLevelDirections::OfGridSide(Yaw, SideFacingAwayFrom(Yaw, Aim, Piece)));
+	for (const double LaneOffset : FSlopeLanes::Offsets(LaneCount, Piece.GetSize().ClampedWidth()))
 	{
 		if (!FMath::IsNearlyZero(LaneOffset))
 		{

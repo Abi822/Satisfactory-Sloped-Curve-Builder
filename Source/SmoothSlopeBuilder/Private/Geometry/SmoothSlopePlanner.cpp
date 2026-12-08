@@ -8,8 +8,8 @@
 
 FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 {
-	const double FoundationLength = Request.Foundation.ClampedSize();
-	const double FoundationHeight = Request.Foundation.ClampedHeight();
+	const double PieceLength = Request.PieceSize.ClampedLength();
+	const double PieceThickness = Request.PieceSize.ClampedThickness();
 	const int32 LengthInFoundations = FMath::Clamp(Request.LengthInFoundations, 1, FSlopeLimits::MaxLengthInFoundations);
 	const bool bEndsOnRamp = Request.bEndsOnRamp;
 	const double EndDrop = Request.EndDrop;
@@ -27,15 +27,15 @@ FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 	{
 		for (int32 Index = 1; Index <= LengthInFoundations; ++Index)
 		{
-			PlacedLane.Add(FTransform(Heading, StartPivot + Direction * (Index * FoundationLength)));
+			PlacedLane.Add(FTransform(Heading, StartPivot + Direction * (Index * PieceLength)));
 		}
 	}
 	else
 	{
 		const ESlopeProblem DoesNotFit = bEndsOnRamp ? ESlopeProblem::RampTooSharp : ESlopeProblem::TooSteep;
-		const double EndEdgeDistance = bEndsOnRamp ? Request.RampEdgeDistance : (LengthInFoundations - 0.5) * FoundationLength;
-		const double Span = EndEdgeDistance - 0.5 * FoundationLength;
-		if (Span < FoundationLength - 1.0)
+		const double EndEdgeDistance = bEndsOnRamp ? Request.RampEdgeDistance : (LengthInFoundations - 0.5) * PieceLength;
+		const double Span = EndEdgeDistance - 0.5 * PieceLength;
+		if (Span < PieceLength - 1.0)
 		{
 			return FSlopePlan::Failed(DoesNotFit);
 		}
@@ -44,8 +44,9 @@ FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 		FSideViewGap Gap;
 		Gap.Span = Span;
 		Gap.Drop = FMath::Abs(EndDrop);
-		Gap.FoundationLength = FoundationLength;
-		Gap.FoundationHeight = FoundationHeight;
+		Gap.FoundationLength = PieceLength;
+		Gap.FoundationHeight = PieceThickness;
+		Gap.HighestPeakTilt = FMath::DegreesToRadians(Request.MaxTiltDegrees);
 		Gap.StartTilt = bClimbs ? -RampTilt : 0.0;
 		Gap.EndTilt = bClimbs ? 0.0 : RampTilt;
 		if (Gap.StartTilt < -1.e-4 || Gap.EndTilt < -1.e-4)
@@ -75,18 +76,18 @@ FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 		{
 			Algo::Reverse(Layout.Poses);
 		}
-		const double StartTop = StartPivot.Z + 0.5 * FoundationHeight;
+		const double StartTop = StartPivot.Z + 0.5 * PieceThickness;
 		const FVector Origin = bClimbs
 			? FVector(StartPivot.X, StartPivot.Y, StartTop - EndDrop) + Direction * EndEdgeDistance
-			: FVector(StartPivot.X, StartPivot.Y, StartTop) + Direction * (0.5 * FoundationLength);
+			: FVector(StartPivot.X, StartPivot.Y, StartTop) + Direction * (0.5 * PieceLength);
 		const FVector Along = bClimbs ? -Direction : Direction;
 		for (const FSidePose& Pose : Layout.Poses)
 		{
-			PlacedLane.Add(Pose.ToWorld(Origin, Along, Heading, FoundationLength));
+			PlacedLane.Add(Pose.ToWorld(Origin, Along, Heading, PieceLength));
 		}
 		if (!bEndsOnRamp)
 		{
-			PlacedLane.Add(FTransform(Heading, StartPivot + Direction * (LengthInFoundations * FoundationLength) - FVector::UpVector * EndDrop));
+			PlacedLane.Add(FTransform(Heading, StartPivot + Direction * (LengthInFoundations * PieceLength) - FVector::UpVector * EndDrop));
 		}
 
 		FShapeSummary& Summary = Plan.Summary;
@@ -99,6 +100,6 @@ FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 		Summary.HiddenSpare = Shape->HiddenSpare;
 	}
 
-	FSlopeLanes::SpreadAcross(PlacedLane, Request.LaneCount, Request.Foundation.Size, FLevelDirections::RightOf(Direction), Plan.Foundations);
+	FSlopeLanes::SpreadAcross(PlacedLane, Request.LaneCount, Request.PieceSize.ClampedWidth(), FLevelDirections::RightOf(Direction), Plan.Foundations);
 	return Plan;
 }

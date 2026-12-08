@@ -5,23 +5,16 @@
 
 FTurnRequest FSmoothTurnSession::RequestTowardsAim()
 {
-	const FTransform& StartTransform = Start.GetTransform();
-
-	FTurnRequest Request;
-	Request.StartPivot = StartTransform.GetLocation();
-	Request.YawDegrees = StartTransform.Rotator().Yaw;
-	Request.ExitSide = Start.GetSideFacingAway();
-	Request.LaneCount = LaneCount();
-	Request.Foundation = Foundation;
-
+	FTurnRequest Request = RequestLeaving(Start.GetSideFacingAway());
+	const double PieceLength = Piece.GetSize().ClampedLength();
 	const FVector Direction = Request.Direction();
-	const FVector LevelChord(AimPoint.X - Request.StartPivot.X, AimPoint.Y - Request.StartPivot.Y, 0.0);
+	const FVector LevelChord = LevelChordToAim();
 	const double Ahead = FVector::DotProduct(LevelChord, Direction);
 	const double Aside = FVector::DotProduct(LevelChord, FLevelDirections::RightOf(Direction));
 	const int32 MaxCount = FSlopeLimits::MaxTurnSizeInFoundations;
 	Request.bTurnsRight = Aside >= 0.0;
-	Request.AheadCount = FMath::Clamp(FMath::RoundToInt(Ahead / Foundation.Size), 1, MaxCount);
-	Request.AsideCount = FMath::Clamp(FMath::RoundToInt(FMath::Abs(Aside) / Foundation.Size), 1, MaxCount);
+	Request.AheadCount = FMath::Clamp(FMath::RoundToInt(Ahead / PieceLength), 1, MaxCount);
+	Request.AsideCount = FMath::Clamp(FMath::RoundToInt(FMath::Abs(Aside) / PieceLength), 1, MaxCount);
 	return Request;
 }
 

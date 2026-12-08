@@ -1,10 +1,10 @@
 #include "Placement/BuildModeSession.h"
 
 #include "Buildables/FGBuildable.h"
+#include "Config/BuilderConfig.h"
 #include "Engine/World.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Placement/BuilderSettings.h"
-#include "Placement/FoundationTypes.h"
 #include "Placement/HologramPreview.h"
 #include "Placement/SessionRegistry.h"
 #include "Placement/SettingKeys.h"
@@ -12,7 +12,7 @@
 #include "TimerManager.h"
 
 FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
-	: Foundation(FFoundationTypes::DimensionsBuiltBy(InHologram))
+	: Piece(FBuildPiece::BuiltBy(&InHologram).Get(FBuildPiece()))
 	, EndHeightSteps(CarryOver.EndHeightSteps)
 	, Hologram(&InHologram)
 {
@@ -29,7 +29,7 @@ void FBuildModeSession::AddSettingRows(TArray<FSettingRow>& OutRows) const
 {
 	OutRows.Add(FSettingRow{
 		FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.Shape", "Shape: {0}"), FBuilderSettings::NameOf(GetKind())),
-		FSettingKeys::ShapeKey.GetDisplayName()});
+		FBuilderConfig::ShapeKey().GetDisplayName()});
 }
 
 bool FBuildModeSession::IsOwnedBy(const AFGHologram* Candidate) const
@@ -54,11 +54,21 @@ bool FBuildModeSession::IsHeldInPlace() const
 	return Owner && Owner->IsHologramLocked() && Step == ESessionStep::ChoosingEnd && !bBuildRequested;
 }
 
-void FBuildModeSession::PinHologramAt(const FTransform& Transform) const
+void FBuildModeSession::PinHologramAt(const FTransform& Transform)
 {
+	PinnedRotation = Transform.GetRotation();
 	if (AFGBuildableHologram* Owner = GetHologram())
 	{
 		Owner->SetActorLocationAndRotation(Transform.GetLocation(), Transform.GetRotation());
+	}
+}
+
+void FBuildModeSession::KeepPinnedRotation() const
+{
+	AFGBuildableHologram* Owner = GetHologram();
+	if (Owner && PinnedRotation && !Owner->GetActorQuat().Equals(*PinnedRotation, UE_KINDA_SMALL_NUMBER))
+	{
+		Owner->SetActorRotation(*PinnedRotation);
 	}
 }
 
@@ -170,6 +180,7 @@ bool FBuildModeSession::HandleScroll(int32 Delta)
 		return false;
 	}
 	ScrollWhileChoosingEnd(Delta);
+	FollowWhileHeld();
 	return true;
 }
 
@@ -182,11 +193,21 @@ int32 FBuildModeSession::GetCostMultiplier()
 void FBuildModeSession::UpdatePlacementMessages()
 {
 	PlanReceivedRequestOnce();
-	if (IsHeldInPlace() && FollowLockedHologram())
+	FollowWhileHeld();
+	ApplyPlacementMessages();
+}
+
+void FBuildModeSession::FollowWhileHeld()
+{
+	if (!IsHeldInPlace())
+	{
+		return;
+	}
+	KeepPinnedRotation();
+	if (FollowLockedHologram())
 	{
 		ShowPreview();
 	}
-	ApplyPlacementMessages();
 }
 
 AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstructionID ConstructionId)
@@ -203,7 +224,7 @@ AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstruct
 	int32 InstanceCounter = 0;
 	for (const FPlannedFoundation& PlannedFoundation : Plan.Foundations)
 	{
-		const FTransform RelativeTransform = PlannedFoundation.Transform.GetRelativeTransform(HologramTransform);
+		const FTransform RelativeTransform = Piece.ToBuildable(PlannedFoundation.Transform).GetRelativeTransform(HologramTransform);
 		AFGBuildable* Built = Owner->ConstructInstance(RelativeTransform, OutChildren, ConstructionId, InstanceCounter++);
 		if (!FirstBuilt)
 		{

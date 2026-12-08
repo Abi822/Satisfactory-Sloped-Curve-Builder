@@ -5,6 +5,7 @@
 #include "Placement/SettingRow.h"
 #include "Placement/SettingsPanelStyle.h"
 
+class APlayerController;
 class SVerticalBox;
 class SWidget;
 class UGameViewportClient;
@@ -15,7 +16,7 @@ class FSettingsPanel
 public:
 	static FSettingsPanel& Local();
 
-	void Show(UWorld& World, TConstArrayView<FSettingRow> Rows);
+	void Show(const APlayerController& Controller, TConstArrayView<FSettingRow> Rows);
 
 private:
 	FSettingsPanel() = default;
@@ -23,6 +24,7 @@ private:
 	void AttachTo(UWorld& World);
 	void ShowRows(TConstArrayView<FSettingRow> Rows);
 	TSharedRef<SWidget> MakeRow(const FSettingRow& Row) const;
+	bool IsMenuOpen() const;
 	EVisibility CurrentVisibility() const;
 
 	FSettingsPanelStyle Style;
@@ -30,6 +32,7 @@ private:
 	TSharedPtr<SVerticalBox> RowList;
 	TWeakObjectPtr<UWorld> AttachedWorld;
 	TWeakObjectPtr<UGameViewportClient> AttachedViewport;
+	TWeakObjectPtr<const APlayerController> ShowingController;
 	TArray<FSettingRow> ShownRows;
 	double LastShownSeconds = -1.0;
 };

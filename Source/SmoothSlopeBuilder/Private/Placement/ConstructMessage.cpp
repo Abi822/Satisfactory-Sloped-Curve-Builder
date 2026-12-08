@@ -1,6 +1,7 @@
 #include "Placement/ConstructMessage.h"
 
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/BuildPiece.h"
 #include "Placement/SessionRegistry.h"
 
 void FConstructMessage::Serialize(FArchive& Archive, AFGHologram& Hologram)
@@ -43,5 +44,9 @@ void FConstructMessage::Read(FArchive& Archive, AFGHologram& Hologram)
 		return;
 	}
 	Session->AcceptReceivedRequest(Archive);
-	FSessionRegistry::AdoptReceived(Hologram, MoveTemp(Session));
+	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(&Hologram);
+	if (Piece && Piece->SupportsShape(Kind))
+	{
+		FSessionRegistry::AdoptReceived(Hologram, MoveTemp(Session));
+	}
 }

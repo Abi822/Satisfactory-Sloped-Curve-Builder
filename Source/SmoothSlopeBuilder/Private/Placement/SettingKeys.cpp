@@ -1,5 +1,6 @@
 #include "Placement/SettingKeys.h"
 
+#include "Config/BuilderConfig.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Hologram/FGHologram.h"
@@ -8,11 +9,6 @@
 #if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
 #endif
-
-const FKey FSettingKeys::ShapeKey = EKeys::LeftAlt;
-const FKey FSettingKeys::WiderKey = EKeys::PageUp;
-const FKey FSettingKeys::NarrowerKey = EKeys::PageDown;
-const FKey FSettingKeys::BendKey = EKeys::CapsLock;
 
 FSettingKeys& FSettingKeys::Local()
 {
@@ -29,13 +25,13 @@ APlayerController* FSettingKeys::LocalControllerOf(const AFGHologram& Hologram)
 
 bool FSettingKeys::IsBendKeyHeld(const APlayerController& Controller)
 {
-	return Controller.IsInputKeyDown(BendKey) || IsCapsLockHeldOnKeyboard();
+	return Controller.IsInputKeyDown(FBuilderConfig::BendKey()) || IsCapsLockHeldOnKeyboard();
 }
 
 bool FSettingKeys::IsCapsLockHeldOnKeyboard()
 {
 #if PLATFORM_WINDOWS
-	return BendKey == EKeys::CapsLock && (::GetAsyncKeyState(VK_CAPITAL) & 0x8000) != 0;
+	return FBuilderConfig::BendKey() == EKeys::CapsLock && (::GetAsyncKeyState(VK_CAPITAL) & 0x8000) != 0;
 #else
 	return false;
 #endif
@@ -48,7 +44,7 @@ int32 FSettingKeys::WheelStepsThisFrame(const APlayerController& Controller)
 	return StepsUp - StepsDown;
 }
 
-bool FSettingKeys::FPressDetector::WasPressed(const APlayerController& Controller)
+bool FSettingKeys::FPressDetector::WasPressed(const APlayerController& Controller, const FKey& Key)
 {
 	const bool bIsDown = Controller.IsInputKeyDown(Key);
 	const bool bPressed = bIsDown && !bWasDown;
@@ -56,7 +52,7 @@ bool FSettingKeys::FPressDetector::WasPressed(const APlayerController& Controlle
 	return bPressed;
 }
 
-void FSettingKeys::Poll(const APlayerController& Controller, bool bHologramIsLocked, FBuilderSettings& Settings)
+void FSettingKeys::Poll(const APlayerController& Controller, bool bHologramIsLocked, const FBuildPiece& Piece, FBuilderSettings& Settings)
 {
 	if (LastPolledFrame == GFrameCounter)
 	{
@@ -65,21 +61,32 @@ void FSettingKeys::Poll(const APlayerController& Controller, bool bHologramIsLoc
 	const bool bMissedFrames = LastPolledFrame + 1 < GFrameCounter;
 	LastPolledFrame = GFrameCounter;
 
-	if (FBuilderSettings::UsesBendSize(Settings.GetShape()) && IsBendKeyHeld(Controller))
+	if (FBuilderSettings::UsesBendSize(Settings.ShapeFor(Piece)) && IsBendKeyHeld(Controller))
 	{
 		Settings.ChangeBendSize(WheelStepsThisFrame(Controller));
 	}
 
-	const bool bShapePressed = ShapePress.WasPressed(Controller);
-	const bool bWiderPressed = WiderPress.WasPressed(Controller);
-	const bool bNarrowerPressed = NarrowerPress.WasPressed(Controller);
+	const bool bShapePressed = ShapePress.WasPressed(Controller, FBuilderConfig::ShapeKey());
+	const bool bWiderPressed = WiderPress.WasPressed(Controller, FBuilderConfig::WiderKey());
+	const bool bNarrowerPressed = NarrowerPress.WasPressed(Controller, FBuilderConfig::NarrowerKey());
+	const bool bPlacementPressed = PlacementPress.WasPressed(Controller, FBuilderConfig::PlacementKey());
+	const bool bFlipPressed = FlipPress.WasPressed(Controller, FBuilderConfig::FlipKey());
 	if (bMissedFrames || bHologramIsLocked)
 	{
 		return;
 	}
 	if (bShapePressed)
 	{
-		Settings.NextShape();
+		Settings.NextShape(Piece);
+	}
+	const EBuildKind Shape = Settings.ShapeFor(Piece);
+	if (bPlacementPressed && FBuilderSettings::UsesPlacement(Shape))
+	{
+		Settings.TogglePlacement(Shape);
+	}
+	if (bFlipPressed && FBuilderSettings::UsesFlip(Shape) && !Settings.IsHorizontal(Shape))
+	{
+		Settings.ToggleFlip(Shape);
 	}
 	if (bWiderPressed)
 	{
