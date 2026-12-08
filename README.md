@@ -4,7 +4,7 @@ A Satisfactory mod that adds one build mode, **Smooth Slope**, to square foundat
 builds five shapes:
 
 - **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
-- **J Curve** bends a bloock from flat into a vertical wall, going up or down, with a bend size you choose.
+- **J Curve** bends a block from flat into a vertical wall, going up or down, with a bend size you choose.
 - **C Curve** is two J Curves joined. The block climbs a wall and bends back over the top. Flipped, it stands up as an
   arch.
 - **Turn** bends a level block 90°.
