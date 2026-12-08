@@ -54,9 +54,9 @@ Visual Studio 2022 with MSVC v14.38, Unreal Engine 5.6.1-CSS, Wwise and the SML 
 
    ```bat
    set UE=C:\Program Files\Unreal Engine - CSS
-   set PROJECT=D:\SF\SatisfactoryModLoader\FactoryGame.uproject
-   set GAME=D:\SteamLibrary\steamapps\common\Satisfactory
-   set PACKAGE=D:\SF\Satisfactory Smooth Slope Builder\Package Build
+   set PROJECT=\SatisfactoryModLoader\FactoryGame.uproject
+   set GAME=\SteamLibrary\steamapps\common\Satisfactory
+   set PACKAGE=\Satisfactory Smooth Slope Builder\Package Build
    "%UE%\Engine\Build\BatchFiles\RunUAT.bat" -ScriptsForProject="%PROJECT%" PackagePlugin -project="%PROJECT%" -clientconfig=Shipping -serverconfig=Shipping -utf8output -DLCName=SmoothSlopeBuilder -build -platform=Win64 -nocompileeditor -installed -CopyToGameDirectory_Windows="%GAME%"
    robocopy "%GAME%\FactoryGame\Mods\SmoothSlopeBuilder" "%PACKAGE%" /MIR
    ```
