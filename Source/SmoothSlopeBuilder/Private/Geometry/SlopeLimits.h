@@ -27,5 +27,6 @@ struct FSlopeLimits
 	static constexpr double MaxTurnJointDegrees = 30.0;
 	static constexpr double TurnShortestScale = 1.0 / 3.0;
 	static constexpr double TurnLongestScale = 3.0;
+	static constexpr int32 MaxJCurveBendInFoundations = 16;
 	static constexpr double MaxCoordinate = 1.e7;
 };

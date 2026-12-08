@@ -1,12 +1,13 @@
 #include "Placement/FoundationHologramHooks.h"
 
-#include "BuildModes/SlopeBuildModes.h"
+#include "BuildModes/SmoothSlopeBuildMode.h"
 #include "Engine/World.h"
 #include "Equipment/FGBuildGunBuild.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Patching/NativeHookManager.h"
 #include "Placement/ConstructMessage.h"
 #include "Placement/FoundationTypes.h"
+#include "Placement/LocalBuilder.h"
 #include "Placement/SessionRegistry.h"
 #include "SmoothSlopeBuilderModule.h"
 
@@ -19,17 +20,14 @@ void FFoundationHologramHooks::Install()
 		{
 			if (FFoundationTypes::IsEligibleHologram(Self))
 			{
-				for (const TSubclassOf<USlopeBuilderBuildMode>& BuildMode : USlopeBuilderBuildMode::All())
-				{
-					OutModes.AddUnique(BuildMode.Get());
-				}
+				OutModes.AddUnique(USmoothSlopeBuildMode::StaticClass());
 			}
 		});
 
 	SUBSCRIBE_METHOD_VIRTUAL(AFGFoundationHologram::TrySnapToActor, SampleHologram,
 		[](auto& Scope, AFGFoundationHologram* Self, const FHitResult& Hit)
 		{
-			FBuildModeSession* Session = FSessionRegistry::SyncPlayerSession(Self);
+			FBuildModeSession* Session = FLocalBuilder::SyncSession(Self);
 			if (Session && Session->PlaceHologram(Hit))
 			{
 				Scope.Override(true);
@@ -39,7 +37,7 @@ void FFoundationHologramHooks::Install()
 	SUBSCRIBE_METHOD_VIRTUAL(AFGFoundationHologram::SetHologramLocationAndRotation, SampleHologram,
 		[](auto& Scope, AFGFoundationHologram* Self, const FHitResult& Hit)
 		{
-			FBuildModeSession* Session = FSessionRegistry::SyncPlayerSession(Self);
+			FBuildModeSession* Session = FLocalBuilder::SyncSession(Self);
 			if (Session && Session->PlaceHologram(Hit))
 			{
 				Scope.Cancel();
@@ -49,7 +47,7 @@ void FFoundationHologramHooks::Install()
 	SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableHologram::PostHologramPlacement, SampleHologram,
 		[](AFGBuildableHologram* Self, const FHitResult& Hit, bool bCallForChildren)
 		{
-			if (FBuildModeSession* Session = FSessionRegistry::SyncPlayerSession(Self))
+			if (FBuildModeSession* Session = FLocalBuilder::SyncSession(Self))
 			{
 				Session->RefreshPreview(Hit);
 			}
@@ -58,7 +56,7 @@ void FFoundationHologramHooks::Install()
 	SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableHologram::DoMultiStepPlacement, SampleHologram,
 		[](auto& Scope, AFGBuildableHologram* Self, bool bIsInputFromARelease)
 		{
-			if (FBuildModeSession* Session = FSessionRegistry::SyncPlayerSession(Self))
+			if (FBuildModeSession* Session = FLocalBuilder::SyncSession(Self))
 			{
 				Scope.Override(Session->HandlePrimaryClick());
 			}
@@ -128,5 +126,5 @@ void FFoundationHologramHooks::Install()
 			}
 		});
 
-	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope, Smooth Turn and Smooth Bridge build modes added to foundations"));
+	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope build mode added to foundations"));
 }

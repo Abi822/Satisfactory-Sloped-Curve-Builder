@@ -40,6 +40,11 @@ UTurnTooTightDisqualifier::UTurnTooTightDisqualifier()
 	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.TurnTooTight", "Too tight for this width: aim further out");
 }
 
+UJCurveTooShortDisqualifier::UJCurveTooShortDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SmoothSlopeBuilder", "Problem.JCurveTooShort", "Not enough height for this bend: aim higher or lower, or make the bend smaller");
+}
+
 TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlopeProblem Problem)
 {
 	switch (Problem)
@@ -60,6 +65,8 @@ TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(ESlope
 		return UBridgeBendNotLevelDisqualifier::StaticClass();
 	case ESlopeProblem::TurnTooTight:
 		return UTurnTooTightDisqualifier::StaticClass();
+	case ESlopeProblem::JCurveTooShort:
+		return UJCurveTooShortDisqualifier::StaticClass();
 	default:
 		return nullptr;
 	}

@@ -37,7 +37,7 @@ void FConstructMessage::Read(FArchive& Archive, AFGHologram& Hologram)
 	{
 		return;
 	}
-	TUniquePtr<FBuildModeSession> Session = FSessionRegistry::CreateSession(Kind, *BuildableHologram, nullptr, 0);
+	TUniquePtr<FBuildModeSession> Session = FSessionRegistry::CreateSession(Kind, *BuildableHologram, FSessionCarryOver());
 	if (!Session)
 	{
 		return;

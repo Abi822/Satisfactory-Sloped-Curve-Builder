@@ -1,8 +1,10 @@
 #include "Placement/SessionRegistry.h"
 
-#include "BuildModes/SlopeBuildModes.h"
+#include "BuildModes/SmoothSlopeBuildMode.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/BuilderSettings.h"
 #include "Placement/FoundationTypes.h"
+#include "Placement/JCurveSession.h"
 #include "Placement/SmoothBridgeSession.h"
 #include "Placement/SmoothSlopeSession.h"
 #include "Placement/SmoothTurnSession.h"
@@ -54,8 +56,7 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 	}
 
 	AFGBuildableHologram* EligibleHologram = FFoundationTypes::IsEligibleHologram(&Hologram) ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
-	const USlopeBuilderBuildMode* BuildMode = EligibleHologram ? USlopeBuilderBuildMode::ActiveOn(Hologram) : nullptr;
-	if (!BuildMode)
+	if (!EligibleHologram || !USmoothSlopeBuildMode::IsActiveOn(Hologram))
 	{
 		if (Existing)
 		{
@@ -63,17 +64,18 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 		}
 		return nullptr;
 	}
-	if (Existing && Existing->IsInBuildMode(BuildMode))
+	const EBuildKind Shape = FBuilderSettings::Local().GetShape();
+	if (Existing && Existing->GetKind() == Shape)
 	{
 		return Existing;
 	}
 
-	const int32 EndHeightSteps = Existing ? Existing->GetEndHeightSteps() : 0;
+	const FSessionCarryOver CarryOver = Existing ? Existing->CarryOver() : FSessionCarryOver();
 	if (Existing)
 	{
 		EndAndForget(Hologram);
 	}
-	TUniquePtr<FBuildModeSession>& Session = State().Sessions.Add(&Hologram, CreateSession(BuildMode->Kind, *EligibleHologram, BuildMode, EndHeightSteps));
+	TUniquePtr<FBuildModeSession>& Session = State().Sessions.Add(&Hologram, CreateSession(Shape, *EligibleHologram, CarryOver));
 	return Session.Get();
 }
 
@@ -86,16 +88,18 @@ void FSessionRegistry::AdoptReceived(AFGHologram& Hologram, TUniquePtr<FBuildMod
 	State().Sessions.Add(&Hologram, MoveTemp(Session));
 }
 
-TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildKind Kind, AFGBuildableHologram& Hologram, const USlopeBuilderBuildMode* BuildMode, int32 EndHeightSteps)
+TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildKind Kind, AFGBuildableHologram& Hologram, const FSessionCarryOver& CarryOver)
 {
 	switch (Kind)
 	{
 	case EBuildKind::SmoothSlope:
-		return MakeUnique<FSmoothSlopeSession>(Hologram, BuildMode, EndHeightSteps);
+		return MakeUnique<FSmoothSlopeSession>(Hologram, CarryOver);
 	case EBuildKind::SmoothBridge:
-		return MakeUnique<FSmoothBridgeSession>(Hologram, BuildMode, EndHeightSteps);
+		return MakeUnique<FSmoothBridgeSession>(Hologram, CarryOver);
 	case EBuildKind::SmoothTurn:
-		return MakeUnique<FSmoothTurnSession>(Hologram, BuildMode, EndHeightSteps);
+		return MakeUnique<FSmoothTurnSession>(Hologram, CarryOver);
+	case EBuildKind::JCurve:
+		return MakeUnique<FJCurveSession>(Hologram, CarryOver);
 	default:
 		return nullptr;
 	}

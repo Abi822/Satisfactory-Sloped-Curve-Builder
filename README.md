@@ -1,11 +1,12 @@
 # Smooth Slope Builder
 
-A Satisfactory mod that adds three build modes to square foundations:
+A Satisfactory mod that adds one build mode, **Smooth Slope**, to square foundations. It builds four shapes:
 
-- **Smooth Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
-- **Smooth Turn** bends a level road 90° into a J curve.
-- **Smooth Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation
-  off to one side.
+- **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
+- **J Curve** bends a road from flat into a vertical wall, going up or down, with a bend size you choose.
+- **Turn** bends a level road 90°.
+- **Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation off to
+  one side.
 
 Everything it builds is a normal vanilla foundation. There is nothing to unlock, and the foundations stay if you remove the mod.
 
@@ -23,12 +24,29 @@ The download works on the Windows game from Steam and from Epic. It has no dedic
 
 To remove the mod, delete the `SmoothSlopeBuilder` folder.
 
-## Smooth Slope
+## Using it
 
-Modes: **Smooth Slope**, **Smooth Slope (2 wide)**, **(3 wide)** and **(4 wide)**.
+Pick a square foundation in the build menu and switch build mode (**R** by default) to **Smooth Slope**. A panel on the
+left of the screen shows the current settings and the key for each one.
 
-1. Pick a square foundation in the build menu and switch build mode (**R** by default) until a Smooth Slope mode shows.
-2. Place the start foundation. Snapping, locking and nudging work as usual. Wide modes show the extra lanes beside it.
+| Key | What it does |
+| --- | --- |
+| **Left Alt** | Switch shape: Slope, J Curve, Turn, Bridge |
+| **Page Up** / **Page Down** | Width, 1 to 4 lanes (Slope, J Curve and Turn) |
+| **Caps Lock** + mouse wheel | Bend size of the J Curve, 1 to 16 foundations |
+| Mouse wheel | Raise or lower the end by 1 m (Slope and J Curve) |
+| Hold **Left Ctrl** | Put the end of a Slope at the height you aim at |
+
+The keys are fixed and cannot be rebound. Switching between Slope, J Curve and Turn keeps the start foundation you placed.
+
+To move a whole Slope, J Curve or Turn after the first click, lock the hologram (**H**) and nudge it. The shape follows
+the start foundation and stops following your aim until you unlock it. While the hologram is locked, Left Alt and Page Up /
+Page Down do their usual nudge jobs, so they do not change the shape or width.
+
+## Slope
+
+1. Press **Left Alt** until the panel shows **Shape: Slope**.
+2. Place the start foundation. Snapping, locking and nudging work as usual. Wider slopes show the extra lanes beside it.
 3. Click. The slope leaves through the side of the start foundation that faces your aim.
 4. Aim to set the length, in whole foundations.
    - **Mouse wheel** raises or lowers the end by 1 m.
@@ -42,12 +60,29 @@ the steepest angle, then ease back. Every joint is closed, with no gaps above or
 Limits: up to 128 foundations long and 200 m up or down. A slope that changes height needs at least 4 foundations.
 The steepest tilt is 40°. If the slope does not fit, the hologram turns red and says why.
 
-## Smooth Turn
+## J Curve
 
-Modes: **Smooth Turn**, **Smooth Turn (2 wide)**, **(3 wide)** and **(4 wide)**.
+1. Press **Left Alt** until the panel shows **Shape: J Curve**.
+2. Place the start foundation and click. The curve leaves through the side that faces your aim.
+3. Aim at the wall or pillar, at the height where the curve should end. The road runs flat, bends, and carries on as a
+   vertical wall to that height. Aim below the start to bend down instead of up.
+   - How far away you aim sets where the wall stands, in whole foundations. Its outside face lines up with the grid.
+   - How high you aim sets the height, to the nearest metre. **Mouse wheel** raises or lowers it by 1 m.
+   - **Caps Lock + mouse wheel** sets the bend size: how many foundations the bend takes to go from flat to vertical,
+     both outward and upward. A bigger bend is gentler.
+4. Click to build. Right-click goes back to step 2.
 
-1. Pick a square foundation and switch build mode (**R**) until a Smooth Turn mode shows.
-2. Place the start foundation, the same way as for Smooth Slope.
+The foundations in the bend turn a little more each step until they stand on their side. They are stretched so the
+outside of the curve is closed all the way round, and they overlap on the inside. The vertical part is split into equal
+foundations so it ends exactly at the height.
+
+The height must be at least the bend size. If it is not, the hologram turns red and says there is not enough height
+for this bend. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away, and 200 m up or down.
+
+## Turn
+
+1. Press **Left Alt** until the panel shows **Shape: Turn**.
+2. Place the start foundation, the same way as for a Slope.
 3. Click. The turn leaves through the side of the start foundation that faces your aim.
 4. Aim where the end foundation should go, ahead and off to the left or right. The road bends toward that side, and
    the end foundation sits a quarter turn round on the grid.
@@ -57,18 +92,18 @@ The bend is as big as the shorter of the two distances, ahead or across. The res
 after it. The joints turn a little more each step through the middle of the bend, then ease back.
 
 The turn stays level. The foundations in the bend are stretched so the outside edge is closed all the way round. They
-overlap on the inside, and the tops can flicker where they overlap. Wide modes need more room: if the turn is too tight
-for the width, the hologram turns red and says so. Limits: up to 64 foundations ahead and 64 across.
+overlap on the inside, and the tops can flicker where they overlap. Wider turns need more room: if the turn is too
+tight for the width, the hologram turns red and says so. Limits: up to 64 foundations ahead and 64 across.
 
-## Smooth Bridge
+## Bridge
 
-1. Pick a square foundation and switch to **Smooth Bridge**.
+1. Press **Left Alt** until the panel shows **Shape: Bridge**.
 2. Aim at the top of the foundation, ramp or slope on one side of the gap and click.
 3. Aim at the one on the other side. It must line up with the grid of the first one.
 4. Click to build. Right-click picks a different first foundation.
 
-The bridge foundations are stretched or shortened to fill the gap exactly, down to a third of their length, and ease
-from the angle of one end to the angle of the other.
+The bridge is one foundation wide. Its foundations are stretched or shortened to fill the gap exactly, down to a third
+of their length, and ease from the angle of one end to the angle of the other.
 
 When the far end is straight ahead, the bridge runs straight. When it is off to one side, the bridge bends sideways
 and goes into the far foundation through the side that faces the first one:

@@ -6,11 +6,12 @@
 #include "Engine/TimerHandle.h"
 #include "Geometry/FoundationDimensions.h"
 #include "Geometry/SlopePlan.h"
+#include "Placement/PlacedStart.h"
+#include "Placement/SettingRow.h"
 
 class AActor;
 class AFGBuildableHologram;
 class AFGHologram;
-class USlopeBuilderBuildMode;
 struct FNetConstructionID;
 
 enum class ESessionStep : uint8
@@ -19,18 +20,24 @@ enum class ESessionStep : uint8
 	ChoosingEnd,
 };
 
+struct FSessionCarryOver
+{
+	int32 EndHeightSteps = 0;
+	TOptional<FPlacedStart> Start;
+};
+
 class FBuildModeSession
 {
 public:
-	FBuildModeSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps);
+	FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver);
 	virtual ~FBuildModeSession() = default;
 
 	bool IsOwnedBy(const AFGHologram* Candidate) const;
 	bool IsStale() const { return !Hologram.IsValid(); }
-	bool IsInBuildMode(const USlopeBuilderBuildMode* Candidate) const { return BuildMode == Candidate; }
 	bool WasReceivedFromClient() const { return bReceivedFromClient; }
 	bool IsBuildRequested() const { return bBuildRequested; }
-	int32 GetEndHeightSteps() const { return EndHeightSteps; }
+	virtual FSessionCarryOver CarryOver() const;
+	virtual void AddSettingRows(TArray<FSettingRow>& OutRows) const;
 
 	bool PlaceHologram(const FHitResult& Hit);
 	void RefreshPreview(const FHitResult& Hit);
@@ -52,6 +59,7 @@ protected:
 	virtual bool TryChooseStart() = 0;
 	virtual void ScrollWhileChoosingEnd(int32 Delta) = 0;
 	virtual int32 FoundationsBeforeStartIsChosen() const = 0;
+	virtual bool FollowLockedHologram() { return false; }
 	virtual void ApplyPlacementMessages() = 0;
 	virtual bool IsRequestWithinLimits() const = 0;
 	virtual FSlopePlan PlanRequest() const = 0;
@@ -60,11 +68,11 @@ protected:
 	AFGBuildableHologram* GetHologram() const { return Hologram.Get(); }
 	FString BuildClassName() const;
 	bool ShowsWholePlan() const;
+	bool IsHeldInPlace() const;
 	void PinHologramAt(const FTransform& Transform) const;
 	void ResetPlan(ESlopeProblem Problem);
 	void ReturnToStart();
 
-	const USlopeBuilderBuildMode* BuildMode = nullptr;
 	FFoundationDimensions Foundation;
 	ESessionStep Step = ESessionStep::ChoosingStart;
 	FHitResult LastHit;
@@ -75,6 +83,7 @@ protected:
 
 private:
 	void RememberAim(const FHitResult& Hit);
+	void ShowPreview();
 	void PlanReceivedRequestOnce();
 	void ScheduleReturnToStart();
 
@@ -91,8 +100,8 @@ template <typename RequestType, typename PlannerType>
 class TPlannedBuildModeSession : public FBuildModeSession
 {
 public:
-	TPlannedBuildModeSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps)
-		: FBuildModeSession(InHologram, InBuildMode, InEndHeightSteps)
+	TPlannedBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
+		: FBuildModeSession(InHologram, CarryOver)
 	{
 	}
 
@@ -116,15 +125,16 @@ protected:
 		return PlannerType::Plan(PlannedRequest);
 	}
 
-	void UpdatePlan(const RequestType& Request)
+	bool UpdatePlan(const RequestType& Request)
 	{
 		if (bHasPlannedRequest && PlannedRequest == Request)
 		{
-			return;
+			return false;
 		}
 		PlannedRequest = Request;
 		bHasPlannedRequest = true;
 		Plan = PlannerType::Plan(PlannedRequest);
+		return true;
 	}
 
 	RequestType PlannedRequest;

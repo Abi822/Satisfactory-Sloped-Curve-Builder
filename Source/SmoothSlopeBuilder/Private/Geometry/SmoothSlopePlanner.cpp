@@ -99,18 +99,6 @@ FSlopePlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 		Summary.HiddenSpare = Shape->HiddenSpare;
 	}
 
-	const FVector Right = FLevelDirections::RightOf(Direction);
-	const FSlopeLanes::FLaneOffsets LaneOffsets = FSlopeLanes::Offsets(Request.LaneCount, Request.Foundation.Size);
-	const int32 PlacedLaneIndex = FSlopeLanes::PlacedLaneIndex(Request.LaneCount);
-	Plan.Foundations.Reserve(PlacedLane.Num() * LaneOffsets.Num());
-	for (int32 Lane = 0; Lane < LaneOffsets.Num(); ++Lane)
-	{
-		for (int32 Index = 0; Index < PlacedLane.Num(); ++Index)
-		{
-			FTransform Transform = PlacedLane[Index];
-			Transform.AddToTranslation(Right * LaneOffsets[Lane]);
-			Plan.Foundations.Add(FPlannedFoundation{Transform, Lane == PlacedLaneIndex && Index == 0});
-		}
-	}
+	FSlopeLanes::SpreadAcross(PlacedLane, Request.LaneCount, Request.Foundation.Size, FLevelDirections::RightOf(Direction), Plan.Foundations);
 	return Plan;
 }

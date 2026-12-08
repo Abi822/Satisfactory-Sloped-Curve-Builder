@@ -11,7 +11,7 @@ FTurnRequest FSmoothTurnSession::RequestTowardsAim()
 	Request.StartPivot = StartTransform.GetLocation();
 	Request.YawDegrees = StartTransform.Rotator().Yaw;
 	Request.ExitSide = Start.GetSideFacingAway();
-	Request.LaneCount = LaneCount;
+	Request.LaneCount = LaneCount();
 	Request.Foundation = Foundation;
 
 	const FVector Direction = Request.Direction();

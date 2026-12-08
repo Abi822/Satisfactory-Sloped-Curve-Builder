@@ -13,4 +13,5 @@ enum class ESlopeProblem : uint8
 	BridgeTooSharp,
 	BridgeBendNotLevel,
 	TurnTooTight,
+	JCurveTooShort,
 };

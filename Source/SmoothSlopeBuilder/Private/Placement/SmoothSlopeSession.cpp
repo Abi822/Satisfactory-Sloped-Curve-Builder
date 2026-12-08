@@ -6,6 +6,7 @@
 #include "Geometry/SlopeLimits.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Placement/AimedFoundation.h"
+#include "Placement/HeightSettingRow.h"
 #include "Placement/HologramAccess.h"
 
 FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
@@ -22,7 +23,7 @@ FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 	Request.StartPivot = StartPivot;
 	Request.YawDegrees = StartYaw;
 	Request.ExitSide = ExitSide;
-	Request.LaneCount = LaneCount;
+	Request.LaneCount = LaneCount();
 	Request.Foundation = Foundation;
 
 	FSlopeRequest OntoRamp = Request;
@@ -69,7 +70,7 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	const FVector& StartPivot = Request.StartPivot;
 	const FVector ToRamp = Ramp->GetLocation() - StartPivot;
 	const double RampAcross = FVector::DotProduct(ToRamp, Right);
-	const bool bRampIsOnALane = FSlopeLanes::Offsets(LaneCount, Foundation.Size).ContainsByPredicate(
+	const bool bRampIsOnALane = FSlopeLanes::Offsets(LaneCount(), Foundation.Size).ContainsByPredicate(
 		[RampAcross](double LaneOffset) { return FMath::Abs(RampAcross - LaneOffset) <= 50.0; });
 	if (!bRampIsOnALane)
 	{
@@ -95,6 +96,20 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	Request.EndDrop = FRounding::ToTenths(StartPivot.Z + 0.5 * Foundation.Height - EdgeTop);
 	Request.LengthInFoundations = FMath::RoundToInt(EdgeDistance / Foundation.Size + 0.5);
 	return true;
+}
+
+void FSmoothSlopeSession::AddSettingRows(TArray<FSettingRow>& OutRows) const
+{
+	TPlacedStartSession::AddSettingRows(OutRows);
+	if (Step == ESessionStep::ChoosingEnd && bHasPlannedRequest && PlannedRequest.bEndsOnRamp)
+	{
+		OutRows.Add(FSettingRow{
+			NSLOCTEXT("SmoothSlopeBuilder", "Setting.HeightFromRamp", "Height: from the ramp"),
+			NSLOCTEXT("SmoothSlopeBuilder", "Setting.RampKeys", "Aim at a ramp")});
+		return;
+	}
+	OutRows.Add(FHeightSettingRow::Make(EndHeightSteps * FSlopeLimits::EndHeightStep,
+		FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.SlopeHeightKeys", "Scroll / Hold {0}"), EKeys::LeftControl.GetDisplayName())));
 }
 
 void FSmoothSlopeSession::ScrollWhileChoosingEnd(int32 Delta)

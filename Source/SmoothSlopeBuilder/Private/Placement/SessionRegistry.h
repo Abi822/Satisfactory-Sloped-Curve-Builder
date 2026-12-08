@@ -5,7 +5,6 @@
 
 class AFGBuildableHologram;
 class AFGHologram;
-class USlopeBuilderBuildMode;
 
 class FSessionRegistry
 {
@@ -14,7 +13,7 @@ public:
 	static FBuildModeSession* FindPlayerSession(const AFGHologram* Hologram);
 	static FBuildModeSession* SyncPlayerSession(AFGHologram* Hologram);
 	static void AdoptReceived(AFGHologram& Hologram, TUniquePtr<FBuildModeSession> Session);
-	static TUniquePtr<FBuildModeSession> CreateSession(EBuildKind Kind, AFGBuildableHologram& Hologram, const USlopeBuilderBuildMode* BuildMode, int32 EndHeightSteps);
+	static TUniquePtr<FBuildModeSession> CreateSession(EBuildKind Kind, AFGBuildableHologram& Hologram, const FSessionCarryOver& CarryOver);
 
 private:
 	struct FRegistryState

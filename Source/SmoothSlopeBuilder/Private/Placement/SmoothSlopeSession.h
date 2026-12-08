@@ -11,6 +11,7 @@ public:
 	using TPlacedStartSession::TPlacedStartSession;
 
 	virtual EBuildKind GetKind() const override { return EBuildKind::SmoothSlope; }
+	virtual void AddSettingRows(TArray<FSettingRow>& OutRows) const override;
 
 protected:
 	virtual FSlopeRequest RequestTowardsAim() override;

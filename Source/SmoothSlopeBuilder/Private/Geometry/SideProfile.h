@@ -28,6 +28,7 @@ struct FSideLayout
 	FVector2D End = FVector2D::ZeroVector;
 
 	bool LandsOn(const FVector2D& Target, double Tolerance) const;
+	void ContinueStraight(double Tilt, double PieceLength, int32 PieceCount, double FoundationHeight);
 };
 
 class FSideProfile

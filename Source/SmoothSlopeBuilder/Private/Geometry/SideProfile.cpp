@@ -12,6 +12,19 @@ bool FSideLayout::LandsOn(const FVector2D& Target, double Tolerance) const
 	return FMath::IsNearlyEqual(End.X, Target.X, Tolerance) && FMath::IsNearlyEqual(End.Y, Target.Y, Tolerance);
 }
 
+void FSideLayout::ContinueStraight(double Tilt, double PieceLength, int32 PieceCount, double FoundationHeight)
+{
+	const FVector2D Along = FSideDirection::Along(Tilt);
+	for (int32 Piece = 0; Piece < PieceCount; ++Piece)
+	{
+		FSidePose& Pose = Poses.AddDefaulted_GetRef();
+		Pose.Pivot = End + (0.5 * PieceLength) * Along + (0.5 * FoundationHeight) * FSideDirection::IntoPiece(Tilt);
+		Pose.Tilt = Tilt;
+		Pose.Length = PieceLength;
+		End += PieceLength * Along;
+	}
+}
+
 FSideProfile::FSideProfile(TConstArrayView<double> Tilts, const FSideViewGap& Gap)
 	: FoundationHeight(Gap.FoundationHeight)
 {

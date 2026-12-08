@@ -3,18 +3,33 @@
 #include "Buildables/FGBuildable.h"
 #include "Engine/World.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/BuilderSettings.h"
 #include "Placement/FoundationTypes.h"
 #include "Placement/HologramPreview.h"
 #include "Placement/SessionRegistry.h"
+#include "Placement/SettingKeys.h"
 #include "SmoothSlopeBuilderModule.h"
 #include "TimerManager.h"
 
-FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps)
-	: BuildMode(InBuildMode)
-	, Foundation(FFoundationTypes::DimensionsBuiltBy(InHologram))
-	, EndHeightSteps(InEndHeightSteps)
+FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
+	: Foundation(FFoundationTypes::DimensionsBuiltBy(InHologram))
+	, EndHeightSteps(CarryOver.EndHeightSteps)
 	, Hologram(&InHologram)
 {
+}
+
+FSessionCarryOver FBuildModeSession::CarryOver() const
+{
+	FSessionCarryOver Carried;
+	Carried.EndHeightSteps = EndHeightSteps;
+	return Carried;
+}
+
+void FBuildModeSession::AddSettingRows(TArray<FSettingRow>& OutRows) const
+{
+	OutRows.Add(FSettingRow{
+		FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.Shape", "Shape: {0}"), FBuilderSettings::NameOf(GetKind())),
+		FSettingKeys::ShapeKey.GetDisplayName()});
 }
 
 bool FBuildModeSession::IsOwnedBy(const AFGHologram* Candidate) const
@@ -31,6 +46,12 @@ FString FBuildModeSession::BuildClassName() const
 bool FBuildModeSession::ShowsWholePlan() const
 {
 	return bReceivedFromClient || bBuildRequested || Step == ESessionStep::ChoosingEnd;
+}
+
+bool FBuildModeSession::IsHeldInPlace() const
+{
+	const AFGBuildableHologram* Owner = GetHologram();
+	return Owner && Owner->IsHologramLocked() && Step == ESessionStep::ChoosingEnd && !bBuildRequested;
 }
 
 void FBuildModeSession::PinHologramAt(const FTransform& Transform) const
@@ -57,6 +78,10 @@ void FBuildModeSession::ReturnToStart()
 
 void FBuildModeSession::RememberAim(const FHitResult& Hit)
 {
+	if (IsHeldInPlace())
+	{
+		return;
+	}
 	LastHit = Hit;
 	AimPoint = Hit.bBlockingHit ? FVector(Hit.ImpactPoint) : FVector(Hit.TraceEnd);
 }
@@ -79,6 +104,11 @@ void FBuildModeSession::RefreshPreview(const FHitResult& Hit)
 	{
 		RememberAim(Hit);
 	}
+	ShowPreview();
+}
+
+void FBuildModeSession::ShowPreview()
+{
 	AFGBuildableHologram* Owner = GetHologram();
 	if (!Owner)
 	{
@@ -125,7 +155,17 @@ bool FBuildModeSession::HandleSecondaryClick()
 
 bool FBuildModeSession::HandleScroll(int32 Delta)
 {
-	if (bBuildRequested || Step != ESessionStep::ChoosingEnd || Delta == 0)
+	if (bBuildRequested || Delta == 0)
+	{
+		return false;
+	}
+	const AFGBuildableHologram* Owner = GetHologram();
+	const APlayerController* Controller = Owner ? FSettingKeys::LocalControllerOf(*Owner) : nullptr;
+	if (FBuilderSettings::UsesBendSize(GetKind()) && Controller && FSettingKeys::IsBendKeyHeld(*Controller))
+	{
+		return true;
+	}
+	if (Step != ESessionStep::ChoosingEnd)
 	{
 		return false;
 	}
@@ -142,6 +182,10 @@ int32 FBuildModeSession::GetCostMultiplier()
 void FBuildModeSession::UpdatePlacementMessages()
 {
 	PlanReceivedRequestOnce();
+	if (IsHeldInPlace() && FollowLockedHologram())
+	{
+		ShowPreview();
+	}
 	ApplyPlacementMessages();
 }
 

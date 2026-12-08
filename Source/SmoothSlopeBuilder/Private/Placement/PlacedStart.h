@@ -13,6 +13,7 @@ public:
 
 	const FTransform& GetTransform() const { return Transform; }
 	int32 GetSideFacingAway() const { return SideFacingAway; }
+	void MoveBy(const FVector& Offset) { Transform.AddToTranslation(Offset); }
 
 private:
 	static int32 SideFacingAwayFrom(double YawDegrees, const FHitResult& Aim);

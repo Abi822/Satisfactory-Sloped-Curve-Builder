@@ -2,10 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "BuildModes/PlacementProblems.h"
-#include "BuildModes/SlopeBuildModes.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "Placement/BuilderSettings.h"
 #include "Placement/BuildModeSession.h"
 #include "Placement/PlacedStart.h"
+#include "Placement/SettingKeys.h"
 
 template <typename RequestType, typename PlannerType>
 class TPlacedStartSession : public TPlannedBuildModeSession<RequestType, PlannerType>
@@ -13,14 +14,42 @@ class TPlacedStartSession : public TPlannedBuildModeSession<RequestType, Planner
 	using Super = TPlannedBuildModeSession<RequestType, PlannerType>;
 
 public:
-	TPlacedStartSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps)
-		: Super(InHologram, InBuildMode, InEndHeightSteps)
-		, LaneCount(InBuildMode ? InBuildMode->LaneCount : 1)
+	TPlacedStartSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
+		: Super(InHologram, CarryOver)
 	{
+		if (CarryOver.Start)
+		{
+			Start = *CarryOver.Start;
+			this->Step = ESessionStep::ChoosingEnd;
+		}
+	}
+
+	virtual FSessionCarryOver CarryOver() const override
+	{
+		FSessionCarryOver Carried = Super::CarryOver();
+		if (this->Step == ESessionStep::ChoosingEnd && !this->IsBuildRequested())
+		{
+			Carried.Start = Start;
+		}
+		return Carried;
+	}
+
+	virtual void AddSettingRows(TArray<FSettingRow>& OutRows) const override
+	{
+		Super::AddSettingRows(OutRows);
+		OutRows.Add(FSettingRow{
+			FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.Width", "Width: {0}"), LaneCount()),
+			FText::Format(NSLOCTEXT("SmoothSlopeBuilder", "Setting.WidthKeys", "{0} / {1}"),
+				FSettingKeys::WiderKey.GetDisplayName(), FSettingKeys::NarrowerKey.GetDisplayName())});
 	}
 
 protected:
 	virtual RequestType RequestTowardsAim() = 0;
+
+	static int32 LaneCount()
+	{
+		return FBuilderSettings::Local().GetWidth();
+	}
 
 	virtual bool PinHologramForCurrentStep() override
 	{
@@ -33,13 +62,30 @@ protected:
 		return true;
 	}
 
+	virtual bool FollowLockedHologram() override
+	{
+		const AFGBuildableHologram* Owner = this->GetHologram();
+		if (!Owner)
+		{
+			return false;
+		}
+		const FVector NudgeOffset = Owner->GetActorLocation() - Start.GetTransform().GetLocation();
+		const bool bWasNudged = !NudgeOffset.IsNearlyZero(0.01);
+		if (bWasNudged)
+		{
+			Start.MoveBy(NudgeOffset);
+			this->AimPoint += NudgeOffset;
+		}
+		return this->UpdatePlan(RequestTowardsAim()) || bWasNudged;
+	}
+
 	virtual void CollectPreview(TArray<FTransform>& OutWorldTransforms) override
 	{
 		if (this->Step == ESessionStep::ChoosingStart && !this->IsBuildRequested())
 		{
 			if (const AFGBuildableHologram* Owner = this->GetHologram())
 			{
-				FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount, this->Foundation.Size, OutWorldTransforms);
+				FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Foundation.Size, OutWorldTransforms);
 			}
 			return;
 		}
@@ -66,7 +112,7 @@ protected:
 
 	virtual int32 FoundationsBeforeStartIsChosen() const override
 	{
-		return LaneCount;
+		return LaneCount();
 	}
 
 	virtual void ApplyPlacementMessages() override
@@ -91,6 +137,5 @@ protected:
 		Owner->SetPlacementMaterialState(EHologramMaterialState::HMS_ERROR);
 	}
 
-	int32 LaneCount = 1;
 	FPlacedStart Start;
 };

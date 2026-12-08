@@ -77,6 +77,15 @@ public:
 	UTurnTooTightDisqualifier();
 };
 
+UCLASS()
+class UJCurveTooShortDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	UJCurveTooShortDisqualifier();
+};
+
 struct FPlacementProblems
 {
 	static TSubclassOf<UFGConstructDisqualifier> DisqualifierFor(ESlopeProblem Problem);
