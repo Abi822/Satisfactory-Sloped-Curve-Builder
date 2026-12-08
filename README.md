@@ -65,26 +65,3 @@ Visual Studio 2022 with MSVC v14.38, Unreal Engine 5.6.1-CSS, Wwise and the SML 
 1. Put this folder in the starter project as `Mods\SmoothSlopeBuilder` (a copy or a junction).
 2. Right-click `FactoryGame.uproject` and choose **Generate Visual Studio project files**.
 3. Close the game and package the mod. Change the four paths to yours:
-
-   ```bat
-   set UE=C:\Program Files\Unreal Engine - CSS
-   set PROJECT=D:\SF\SatisfactoryModLoader\FactoryGame.uproject
-   set GAME=D:\SteamLibrary\steamapps\common\Satisfactory
-   set PACKAGE=D:\SF\Satisfactory Smooth Slope Builder\Package Build
-   "%UE%\Engine\Build\BatchFiles\RunUAT.bat" -ScriptsForProject="%PROJECT%" PackagePlugin -project="%PROJECT%" -clientconfig=Shipping -serverconfig=Shipping -utf8output -DLCName=SmoothSlopeBuilder -build -platform=Win64 -nocompileeditor -installed -Target=FactoryGameSteam -Target=FactoryGameEGS -CopyToGameDirectory_Windows="%GAME%"
-   robocopy "%GAME%\FactoryGame\Mods\SmoothSlopeBuilder" "%PACKAGE%\SmoothSlopeBuilder" /MIR
-   "%SystemRoot%\System32\tar.exe" -a -c -f "%PACKAGE%\SmoothSlopeBuilder.zip" -C "%PACKAGE%" SmoothSlopeBuilder
-   ```
-
-   The packaged mod goes to `<game folder>\FactoryGame\Mods\SmoothSlopeBuilder`, and a copy goes to
-   `D:\SF\Satisfactory Smooth Slope Builder\Package Build`: the `SmoothSlopeBuilder` folder and
-   `SmoothSlopeBuilder.zip`. The zip works on Steam and Epic.
-
-## Releasing on GitHub
-
-1. Package as above. For a later version, first raise `VersionName` and `SemVersion` in `SmoothSlopeBuilder.uplugin`.
-2. On the GitHub page, open **Releases** and choose **Draft a new release**.
-3. Create a tag such as `v1.0.0`, attach `Package Build\SmoothSlopeBuilder.zip` and choose **Publish release**.
-
-Keep the file name `SmoothSlopeBuilder.zip`. The download link under Install always points at the latest release's
-copy of it.
