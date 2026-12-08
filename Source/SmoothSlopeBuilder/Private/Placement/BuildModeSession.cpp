@@ -1,0 +1,230 @@
+#include "Placement/BuildModeSession.h"
+
+#include "Buildables/FGBuildable.h"
+#include "Engine/World.h"
+#include "Hologram/FGBuildableHologram.h"
+#include "Placement/FoundationTypes.h"
+#include "Placement/HologramPreview.h"
+#include "Placement/SessionRegistry.h"
+#include "SmoothSlopeBuilderModule.h"
+#include "TimerManager.h"
+
+FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const USlopeBuilderBuildMode* InBuildMode, int32 InEndHeightSteps)
+	: BuildMode(InBuildMode)
+	, Foundation(FFoundationTypes::DimensionsBuiltBy(InHologram))
+	, EndHeightSteps(InEndHeightSteps)
+	, Hologram(&InHologram)
+{
+}
+
+bool FBuildModeSession::IsOwnedBy(const AFGHologram* Candidate) const
+{
+	return Candidate && Hologram.Get() == Candidate;
+}
+
+FString FBuildModeSession::BuildClassName() const
+{
+	const AFGBuildableHologram* Owner = GetHologram();
+	return GetNameSafe(Owner ? Owner->GetBuildClass() : nullptr);
+}
+
+bool FBuildModeSession::ShowsWholePlan() const
+{
+	return bReceivedFromClient || bBuildRequested || Step == ESessionStep::ChoosingEnd;
+}
+
+void FBuildModeSession::PinHologramAt(const FTransform& Transform) const
+{
+	if (AFGBuildableHologram* Owner = GetHologram())
+	{
+		Owner->SetActorLocationAndRotation(Transform.GetLocation(), Transform.GetRotation());
+	}
+}
+
+void FBuildModeSession::ResetPlan(ESlopeProblem Problem)
+{
+	Plan = FSlopePlan::Failed(Problem);
+	bHasPlannedRequest = false;
+}
+
+void FBuildModeSession::ReturnToStart()
+{
+	Step = ESessionStep::ChoosingStart;
+	bBuildRequested = false;
+	LastPlacementFrame = 0;
+	ResetPlan(ESlopeProblem::None);
+}
+
+void FBuildModeSession::RememberAim(const FHitResult& Hit)
+{
+	LastHit = Hit;
+	AimPoint = Hit.bBlockingHit ? FVector(Hit.ImpactPoint) : FVector(Hit.TraceEnd);
+}
+
+bool FBuildModeSession::PlaceHologram(const FHitResult& Hit)
+{
+	if (LastPlacementFrame == GFrameCounter)
+	{
+		return bPinnedThisFrame;
+	}
+	LastPlacementFrame = GFrameCounter;
+	RememberAim(Hit);
+	bPinnedThisFrame = bBuildRequested || PinHologramForCurrentStep();
+	return bPinnedThisFrame;
+}
+
+void FBuildModeSession::RefreshPreview(const FHitResult& Hit)
+{
+	if (LastPlacementFrame != GFrameCounter)
+	{
+		RememberAim(Hit);
+	}
+	AFGBuildableHologram* Owner = GetHologram();
+	if (!Owner)
+	{
+		return;
+	}
+	TArray<FTransform> WorldTransforms;
+	CollectPreview(WorldTransforms);
+	FHologramPreview::Show(*Owner, WorldTransforms);
+}
+
+bool FBuildModeSession::HandlePrimaryClick()
+{
+	if (bBuildRequested)
+	{
+		return false;
+	}
+	if (Step == ESessionStep::ChoosingStart)
+	{
+		if (TryChooseStart())
+		{
+			Step = ESessionStep::ChoosingEnd;
+		}
+		return false;
+	}
+	AFGBuildableHologram* Owner = GetHologram();
+	if (!Owner || !Plan.CanBuild() || !Owner->CanConstruct())
+	{
+		return false;
+	}
+	bBuildRequested = true;
+	ScheduleReturnToStart();
+	return true;
+}
+
+bool FBuildModeSession::HandleSecondaryClick()
+{
+	if (bBuildRequested || Step != ESessionStep::ChoosingEnd)
+	{
+		return false;
+	}
+	ReturnToStart();
+	return true;
+}
+
+bool FBuildModeSession::HandleScroll(int32 Delta)
+{
+	if (bBuildRequested || Step != ESessionStep::ChoosingEnd || Delta == 0)
+	{
+		return false;
+	}
+	ScrollWhileChoosingEnd(Delta);
+	return true;
+}
+
+int32 FBuildModeSession::GetCostMultiplier()
+{
+	PlanReceivedRequestOnce();
+	return ShowsWholePlan() ? Plan.Foundations.Num() : FoundationsBeforeStartIsChosen();
+}
+
+void FBuildModeSession::UpdatePlacementMessages()
+{
+	PlanReceivedRequestOnce();
+	ApplyPlacementMessages();
+}
+
+AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstructionID ConstructionId)
+{
+	PlanReceivedRequestOnce();
+	AFGBuildableHologram* Owner = GetHologram();
+	if (!Owner || !Plan.CanBuild())
+	{
+		return nullptr;
+	}
+
+	const FTransform HologramTransform = Owner->GetActorTransform();
+	AActor* FirstBuilt = nullptr;
+	int32 InstanceCounter = 0;
+	for (const FPlannedFoundation& PlannedFoundation : Plan.Foundations)
+	{
+		const FTransform RelativeTransform = PlannedFoundation.Transform.GetRelativeTransform(HologramTransform);
+		AFGBuildable* Built = Owner->ConstructInstance(RelativeTransform, OutChildren, ConstructionId, InstanceCounter++);
+		if (!FirstBuilt)
+		{
+			FirstBuilt = Built;
+		}
+	}
+	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("%s"), *DescribeBuild());
+	return FirstBuilt;
+}
+
+void FBuildModeSession::AcceptReceivedRequest(FArchive& Archive)
+{
+	SerializeRequest(Archive);
+	bReceivedFromClient = true;
+	bBuildRequested = true;
+	if (Archive.IsError() || !IsRequestWithinLimits())
+	{
+		ResetPlan(ESlopeProblem::TooSteep);
+		bReceivedRequestPlanned = true;
+	}
+}
+
+void FBuildModeSession::PlanReceivedRequestOnce()
+{
+	if (!bReceivedFromClient || bReceivedRequestPlanned)
+	{
+		return;
+	}
+	bReceivedRequestPlanned = true;
+	Plan = PlanRequest();
+	bHasPlannedRequest = true;
+}
+
+void FBuildModeSession::End()
+{
+	if (AFGBuildableHologram* Owner = GetHologram())
+	{
+		FHologramPreview::Clear(*Owner);
+	}
+}
+
+void FBuildModeSession::ScheduleReturnToStart()
+{
+	AFGBuildableHologram* Owner = GetHologram();
+	UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+	if (!World)
+	{
+		return;
+	}
+
+	const FTimerDelegate ReturnToStartLater = FTimerDelegate::CreateLambda([WeakHologram = Hologram]()
+	{
+		FBuildModeSession* Session = FSessionRegistry::FindPlayerSession(WeakHologram.Get());
+		if (Session)
+		{
+			Session->ReturnToStart();
+		}
+	});
+
+	if (World->GetNetMode() == NM_Client)
+	{
+		World->GetTimerManager().SetTimer(ReturnToStartTimer, ReturnToStartLater, 1.f, false);
+	}
+	else
+	{
+		World->GetTimerManager().SetTimerForNextTick(ReturnToStartLater);
+	}
+}

@@ -1,0 +1,13 @@
+# Build output: Unreal recreates these on every build.
+Binaries/
+Intermediate/
+Saved/
+
+# Packaged copy of the mod
+Package Build/
+
+# Logs and editor files
+*.log
+.vs/
+.vscode/
+.idea/
