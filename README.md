@@ -51,15 +51,3 @@ Visual Studio 2022 with MSVC v14.38, Unreal Engine 5.6.1-CSS, Wwise and the SML 
 1. Put this folder in the starter project as `Mods\SmoothSlopeBuilder` (a copy or a junction).
 2. Right-click `FactoryGame.uproject` and choose **Generate Visual Studio project files**.
 3. Close the game and package the mod. Change the four paths to yours:
-
-   ```bat
-   set UE=C:\Program Files\Unreal Engine - CSS
-   set PROJECT=\SatisfactoryModLoader\FactoryGame.uproject
-   set GAME=\SteamLibrary\steamapps\common\Satisfactory
-   set PACKAGE=\Satisfactory Smooth Slope Builder\Package Build
-   "%UE%\Engine\Build\BatchFiles\RunUAT.bat" -ScriptsForProject="%PROJECT%" PackagePlugin -project="%PROJECT%" -clientconfig=Shipping -serverconfig=Shipping -utf8output -DLCName=SmoothSlopeBuilder -build -platform=Win64 -nocompileeditor -installed -CopyToGameDirectory_Windows="%GAME%"
-   robocopy "%GAME%\FactoryGame\Mods\SmoothSlopeBuilder" "%PACKAGE%" /MIR
-   ```
-
-   The packaged mod goes to `<game folder>\FactoryGame\Mods\SmoothSlopeBuilder`, and a copy goes to
-   `D:\SF\Satisfactory Smooth Slope Builder\Package Build`.
