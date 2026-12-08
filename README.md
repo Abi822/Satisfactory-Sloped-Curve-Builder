@@ -55,16 +55,6 @@ placement.
 The mouse wheel still moves the end, and the start foundation keeps its angle even with mods such as Infinite Nudge that
 rotate a locked hologram.
 
-## Settings
-
-Open the pause menu, then **Mods**, **Smooth Slope Builder**. Changes apply straight away.
-
-- **Keys** changes any of the six keys in the table above. Type the Unreal name of the key, like `LeftAlt`, `PageUp`,
-  `Delete`, `BackSpace`, `CapsLock`, `F` or `One`. A name the game does not know falls back to the default.
-- **Building** sets the steepest tilt of a Slope, from 10° to 60°. It is 40° by default.
-- **Preview** turns the outline behind walls on or off and sets how strong it is.
-- **Key panel** hides the panel or changes its size and how far down the screen it sits.
-
 A Slope of pillars cannot end on a ramp.
 
 ## Slope
