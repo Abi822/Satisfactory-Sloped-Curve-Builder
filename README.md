@@ -4,12 +4,10 @@ A Satisfactory mod that adds one build mode, **Slope Curve**, to square foundati
 walls such as the Frame Window. It builds five shapes:
 
 - **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
-- **J Curve** bends a block from flat into a vertical wall, going up or down, with a bend size you choose.
-- **C Curve** is two J Curves joined. The block climbs a wall and bends back over the top. Flipped, it stands up as an
-  arch.
+- **J Curve** bends from flat into a vertical wall, up or down.
+- **C Curve** goes up and curves back over the top, like a C. Flipped, it becomes an arch.
 - **Turn** bends a level block 90°.
-- **Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation off to
-  one side.
+- **Bridge** fills the gap between two foundations, ramps or slopes, and can bend sideways.
 
 ## Install
 
@@ -26,8 +24,8 @@ To remove the mod, delete the `SlopedCurveBuilder` folder.
 ## Using it
 
 Pick a square foundation, half foundation, pillar or wall in the build menu and switch build mode (**R** by default) to
-**Slope Curve**. A panel on the left of the screen shows the current settings and the key for each one. Parts of the
-preview hidden behind walls or floors show as a faint outline, so you always see the whole shape.
+**Slope Curve**. A panel on the left shows the current settings and their keys. Parts of the preview hidden behind
+walls show as a faint outline.
 
 | Key | What it does |
 | --- | --- |
@@ -39,28 +37,23 @@ preview hidden behind walls or floors show as a faint outline, so you always see
 | Mouse wheel | Move the end by 1 m (Slope, J Curve and C Curve), or raise and lower an arch by one foundation |
 | Hold **Left Ctrl** | Put the end of a Slope at the height you aim at |
 
-These are the default keys. Switching between Slope, J Curve, C Curve and Turn keeps the start foundation you placed.
+These are the default keys. Switching shape keeps the start foundation you placed.
 
-To move a whole Slope, curve or Turn after the first click, lock the hologram (**H**) and nudge it. The shape follows
-the start foundation and stops following your aim until you unlock it. While the hologram is locked, Left Alt and Page Up /
-Page Down do their usual nudge jobs and Delete and Backspace do nothing, so none of them change the shape, width or
-placement.
-The mouse wheel still moves the end, and the start foundation keeps its angle even with mods such as Infinite Nudge that
-rotate a locked hologram.
+To move a shape after the first click, lock the hologram (**H**) and nudge it. While locked, the shape stops following
+your aim and the keys above do their normal jobs instead, except the mouse wheel, which still moves the end.
 
 ## Slope
 
 1. Press **Left Alt** until the panel shows **Shape: Slope**.
-2. Place the start foundation. Snapping, locking and nudging work as usual. Wider slopes show the extra lanes beside it.
-3. Click. The slope leaves through the side of the start foundation that faces your aim.
-4. Aim to set the length, in whole foundations.
+2. Place the start foundation. Snapping, locking and nudging work as usual.
+3. Click. The slope leaves through the side that faces your aim.
+4. Aim to set the length.
    - **Mouse wheel** raises or lowers the end by 1 m.
-   - **Hold Ctrl** to put the end at the height you aim at. The height stays when you let go.
-   - **Aim at the top of a ramp** in line with the slope to end on that ramp instead of a flat foundation.
+   - **Hold Ctrl** to put the end at the height you aim at.
+   - **Aim at the top of a ramp** to end on that ramp.
 5. Click to build. Right-click goes back to step 2.
 
-The start and end foundations sit flat on the grid. The foundations between them tilt a little more each step, hold
-the steepest angle, then ease back. Every joint is closed, with no gaps above or below.
+The ends sit flat on the grid and the foundations between them tilt gradually, with no gaps.
 
 Limits: up to 128 foundations long and 200 m up or down. A slope that changes height needs at least 4 foundations.
 The steepest tilt is 40°, which you can change in the settings. If the slope does not fit, the hologram turns red and says why.
@@ -69,20 +62,14 @@ The steepest tilt is 40°, which you can change in the settings. If the slope do
 
 1. Press **Left Alt** until the panel shows **Shape: J Curve**.
 2. Place the start foundation and click. The curve leaves through the side that faces your aim.
-3. Aim at the wall or pillar, at the height where the curve should end. The block runs flat, bends, and carries on as a
-   vertical wall to that height. Aim below the start to bend down instead of up.
-   - How far away you aim sets where the wall stands, in whole foundations. Its outside face lines up with the grid.
-   - How high you aim sets the height, to the nearest metre. **Mouse wheel** raises or lowers it by 1 m.
-   - **Caps Lock + mouse wheel** sets the bend size: how many foundations the bend takes to go from flat to vertical,
-     both outward and upward. The panel shows it in metres. A bigger bend is gentler.
+3. Aim at the height where the curve should end. Aim below the start to bend down.
+   - How far away you aim sets where the wall stands.
+   - **Mouse wheel** raises or lowers the height by 1 m.
+   - **Caps Lock + mouse wheel** sets the bend size. A bigger bend is gentler.
 4. Click to build. Right-click goes back to step 2.
 
-The foundations in the bend turn a little more each step until they stand on their side. They are stretched so the
-outside of the curve is closed all the way round, and they overlap on the inside. The vertical part is split into equal
-foundations so it ends exactly at the height.
-
-The height must be at least the bend size. If it is not, the hologram turns red and says there is not enough height
-for this bend. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away, and 200 m up or down.
+The height must be at least the bend size. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away,
+and 200 m up or down.
 
 ## C Curve
 
@@ -90,60 +77,44 @@ A C Curve goes up, curves over and comes back above where it started, like the l
 it downward instead.
 
 1. Press **Left Alt** until the panel shows **Shape: C Curve**.
-2. Place the start foundation and click. The curve leaves through the side that faces your aim.
-3. Aim at the wall, at the height of the top of the C. Distance, height, mouse wheel and bend size work as for a
-   J Curve.
+2. Place the start foundation and click.
+3. Aim at the height of the top of the C. Everything else works as for a J Curve.
 4. Click to build. Right-click goes back to step 2.
 
-The top is as long as the bottom. The C bends twice, so the height must be at least twice the bend size.
+The height must be at least twice the bend size.
 
 ## C Curve arch
 
-Press **Backspace** while the C Curve is Vertical to flip it into an arch that opens downward. The panel shows
-**Facing: Down**. Press it again for the normal C.
+Press **Backspace** while the C Curve is Vertical to flip it into an arch. Press it again for the normal C.
 
-1. Place the start foundation and click. It stands up on its end where it lay, as the foot of the first leg.
-2. Aim at the spot where the far leg should land. The arch rises from the start, bends over the top and comes straight
-   back down to the same ground level. The outside of the far leg lands where you aim, to the nearest metre.
-3. How high you aim sets the height in whole foundations. **Mouse wheel** raises or lowers it by one foundation.
-   **Caps Lock + mouse wheel** sets the bend size, as for a J Curve.
+1. Place the start foundation and click. It stands up as the first leg.
+2. Aim where the far leg should land.
+3. Aim higher or lower to set the height. **Mouse wheel** changes it by one foundation.
 4. Click to build. Right-click goes back to step 1.
 
-The span must be at least twice the bend size. If it is not, the hologram turns red and says there is not enough
-room. Width builds arches side by side.
+The span must be at least twice the bend size. Width builds arches side by side.
 
 ## Horizontal J and C Curves
 
-Press **Delete** to switch the J and C Curve between **Vertical** and **Horizontal**. Horizontal lays the same shape on its
-side as a curved wall:
+Press **Delete** to switch between **Vertical** and **Horizontal**. Horizontal lays the curve on its side as a curved
+wall.
 
-- After the first click the start foundation stands on its edge, resting on what it lay on. The wall leaves through the
-  side of the start foundation that faced away from you when you clicked.
-- The wall runs ahead and bends toward the side you aim at. A J turns 90° and carries on sideways; a C makes a U-turn
-  and comes back beside itself.
-- How far ahead you aim sets where the bend ends. How far to the side you aim sets how far the wall reaches, to the
-  nearest metre. **Mouse wheel** moves it out or in by 1 m.
+- After the first click the start foundation stands on its edge.
+- The wall bends toward the side you aim at. A J turns 90° and a C makes a U-turn.
+- Aim ahead to set where the bend ends and to the side to set how far the wall reaches. **Mouse wheel** moves it 1 m.
 - **Page Up** / **Page Down** stack the wall 1 to 32 rows tall.
-- The top face of each foundation faces the inside of the curve.
 
-The sideways reach must be at least the bend size, or twice it for a C. If it is not, the hologram turns red and says
-there is not enough room.
+The sideways reach must be at least the bend size, or twice it for a C.
 
 ## Turn
 
 1. Press **Left Alt** until the panel shows **Shape: Turn**.
-2. Place the start foundation, the same way as for a Slope.
-3. Click. The turn leaves through the side of the start foundation that faces your aim.
-4. Aim where the end foundation should go, ahead and off to the left or right. The block bends toward that side, and
-   the end foundation sits a quarter turn round on the grid.
-5. Click to build. Right-click goes back to step 2.
+2. Place the start foundation and click.
+3. Aim where the end should go, ahead and to the left or right.
+4. Click to build. Right-click goes back to step 2.
 
-The bend is as big as the shorter of the two distances, ahead or across. The rest is straight foundations before or
-after it. The joints turn a little more each step through the middle of the bend, then ease back.
-
-The turn stays level. The foundations in the bend are stretched so the outside edge is closed all the way round. They
-overlap on the inside, and the tops can flicker where they overlap. Wider turns need more room: if the turn is too
-tight for the width, the hologram turns red and says so. Limits: up to 64 foundations ahead and 64 across.
+The turn stays level. The bend uses the shorter of the two distances and the rest is straight. The tops can flicker
+where the bend overlaps on the inside. Wider turns need more room. Limits: up to 64 foundations ahead and 64 across.
 
 ## Bridge
 
@@ -152,25 +123,16 @@ tight for the width, the hologram turns red and says so. Limits: up to 64 founda
 3. Aim at the one on the other side. It must line up with the grid of the first one.
 4. Click to build. Right-click picks a different first foundation.
 
-The bridge is one foundation wide. Its foundations are stretched or shortened to fill the gap exactly, down to a third
-of their length, and ease from the angle of one end to the angle of the other.
+The bridge is one foundation wide. Its foundations stretch or shrink to fill the gap exactly.
 
-When the far end is straight ahead, the bridge runs straight. When it is off to one side, the bridge bends sideways
-and goes into the far foundation through the side that faces the first one:
-
-- If that is the far foundation's back, the bridge shifts over in an S.
-- If it is one of its sides, the bridge turns the corner into it.
-
-To bend sideways, both ends must be flat and at the same height. A short gap can only shift a little: a gap of
-three foundations shifts less than half a foundation, while six can shift two. The hologram turns red when the bend
-is too sharp.
+If the far end is off to one side, the bridge bends sideways, either in an S or around a corner. Both ends must then be
+flat and at the same height, and short gaps can only shift a little.
 
 ## Multiplayer and saves
 
-Every player needs the mod, including the host. The client sends the slope it planned, and the host checks it and
-plans it again before building.
+Every player needs the mod, including the host.
 
-The mod stores nothing in the save. Bridge foundations keep their stretch in their normal transform.
+The mod stores nothing in the save.
 
 ## Building from source
 
