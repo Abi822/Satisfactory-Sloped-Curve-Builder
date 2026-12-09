@@ -189,7 +189,7 @@ on <https://docs.ficsit.app> goes through it in more detail than here.
 In the Visual Studio installer, tick the **.NET desktop development**, **Desktop development with C++** and **Game
 development with C++** workloads. Under individual components, also add **MSVC v143 - VS 2022 C++ x64/x86 build tools
 (v14.38-17.8)**, **.NET 8.0 Runtime** and **.NET Framework 4.8.1 SDK**. Visual Studio says that MSVC version is out of
-support, but the engine wants it anyway.
+support, but the engine needs that one.
 
 The regular Unreal Engine from the Epic launcher won't work. You need the 5.6.1-CSS build, and that download is
 private. Link your GitHub account to an Epic Games account, accept the invite to the EpicGames organisation on GitHub,
@@ -226,7 +226,7 @@ cd SatisfactoryModLoader\Mods
 git clone https://github.com/Abi822/Satisfactory-Sloped-Curve-Builder.git SlopedCurveBuilder
 ```
 
-I keep my copy somewhere else and link it in with a junction, which works just as well.
+If your copy of the repo lives somewhere else, link it in with a junction instead.
 
 ```powershell
 cmd /c mklink /J "SatisfactoryModLoader\Mods\SlopedCurveBuilder" "path\to\Satisfactory-Sloped-Curve-Builder"
@@ -243,8 +243,8 @@ compiles the whole game module. After that it only rebuilds what you changed.
 
 Once it's built, open `FactoryGame.uproject` to start the editor. If it asks which engine to use, pick 5.6.1-CSS.
 
-Everything lives in `Source/SlopedCurveBuilder/Private`. There are no Blueprints or assets, so you don't need to touch
-anything in the editor apart from packaging.
+The code is in `Source/SlopedCurveBuilder/Private`. The only asset is the see-through preview material in
+`Content/Preview`.
 
 ### Packaging
 
@@ -261,6 +261,5 @@ For a release, open **File > Alpakit Release** and tick **Windows**. If you want
 `SatisfactoryModLoader\Saved\ArchivedPlugins\SlopedCurveBuilder\SlopedCurveBuilder.zip`. That's the file to upload to
 GitHub or <https://ficsit.app>.
 
-If a build fails, **File > Alpakit Log** has the full output. Usually it's the wrong MSVC version, or the project
-files are stale after adding or removing source files. Regenerating the Visual Studio project files fixes the second
-one.
+If a build fails, **File > Alpakit Log** has the full output. If you added or removed source files, regenerate the
+Visual Studio project files first.
