@@ -131,36 +131,29 @@ where the bend overlaps on the inside. Wider turns need more room. Limits: up to
 
 ## Bridge
 
+Fills the gap between two foundations, ramps, slopes or walls. The pieces stretch to fit.
+
 1. Press **Left Alt** until the panel shows **Shape: Bridge**.
-2. Aim at the top of the foundation, ramp or slope on one side of the gap and click.
-3. Aim at the one on the other side. It must line up with the grid of the first one.
-4. Click to build. Right-click picks a different first foundation.
+2. Aim at the top of the first foundation, ramp or slope, or at the edge of a wall, and click.
+3. Aim at the other side. It must line up with the grid of the first one.
+4. Click to build. Right-click goes back to step 2.
 
-The pieces stretch or shrink to fill the gap exactly, and the bridge can climb or drop steeply, up to straight up or
-down in the middle. **Page Up** / **Page Down** add lanes side by side. **Caps Lock** + mouse wheel lifts the middle of the
-bridge 1 m at a time, or drops it below the auto shape, up to the length of the bridge. The whole bridge bows smoothly
-through the new middle. It also works while the hologram is locked with **H**.
+**Caps Lock** + mouse wheel lifts or drops the middle. **Page Up** / **Page Down** add lanes side by side.
 
-When you build with a wall or window, or aim at one, the bridge leaves from the edge you click. A wall or window stands
-up on that edge like in vanilla. If the other end is higher the bridge goes straight up from there and bends over to it,
-if it is lower it hangs straight down, and if it is level or too close for that it leaves flat. Lifting the middle above
-the start makes it go up instead of down. On a standing wall the edge is its top, on the side you aim at. On a wall lying
-flat it is one of the long edges, the same edges vanilla snaps to.
+A wall or window stands on the edge you click, like in vanilla, and the bridge climbs or hangs down from there.
 
-To move the start, lock the hologram (**H**) before the first click and nudge it like in vanilla. The end gets the
-same nudge sideways and up or down, so the bridge stays lined up.
-
-If the far end is off to one side, the bridge bends sideways, either in an S or around a corner. Both ends must then be
-flat and at the same height, and short gaps can only shift a little.
+If the far end is off to one side, the bridge bends sideways. Both ends must then be flat and at the same height.
 
 ### Arch
 
-Press **Delete** to switch the Bridge from **Horizontal** to **Vertical**. Vertical builds an arch. The first piece stands
-up on the edge you click, and the arch curves over and comes straight down onto the foundation, ramp, slope or wall you
-aim at next. The end can be in front of or behind the first piece, and both ends can be on the same floor. The end lands
-on the edge that faces the start, in line with the first piece. **Caps Lock** + mouse wheel makes the arch taller or
-flatter, and **Page Up** / **Page Down** add arches side by side. Lock the end with **H** to nudge it forward, back, up
-or down.
+Press **Delete** while the Bridge is selected to switch it to **Vertical**.
+
+1. Click the edge where the arch starts. The first piece stands up on it.
+2. Aim at a foundation, ramp, slope or wall in front of or behind it. The arch comes down on its edge.
+3. **Caps Lock** + mouse wheel makes it taller or flatter.
+4. Click to build. Right-click goes back to step 1.
+
+**Page Up** / **Page Down** add arches side by side.
 
 ## Multiplayer and saves
 
