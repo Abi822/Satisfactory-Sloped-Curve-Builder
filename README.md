@@ -170,9 +170,9 @@ The mod stores nothing in the save.
 
 ## Building from source
 
-The mod is plain C++ on top of SML 3.12.1, built in the SML starter project with Coffee Stain's version of Unreal
-Engine. If you've made a Satisfactory mod before you already have all of this. If not, the **Getting Started** guide
-on <https://docs.ficsit.app> goes through it in more detail than here.
+The mod is plain C++ on top of SML 3.12.1, built inside the SatisfactoryModLoader project with Coffee Stain's
+version of Unreal Engine. If you've made a Satisfactory mod before you already have all of this. If not, the
+**Getting Started** guide on <https://docs.ficsit.app> goes through it in more detail than here.
 
 ### Tools
 
@@ -183,7 +183,7 @@ on <https://docs.ficsit.app> goes through it in more detail than here.
 | MSVC build tools | v143 v14.38-17.8 |
 | Unreal Engine | 5.6.1-CSS from <https://github.com/satisfactorymodding/UnrealEngine/releases/latest> |
 | Wwise | 2025.1.6.9117 |
-| SML starter project | tag `v3.12.1` of <https://github.com/satisfactorymodding/SatisfactoryModLoader> |
+| SatisfactoryModLoader | tag `v3.12.1` of <https://github.com/satisfactorymodding/SatisfactoryModLoader> |
 | Git | any recent version |
 
 In the Visual Studio installer, tick the **.NET desktop development**, **Desktop development with C++** and **Game
@@ -201,7 +201,7 @@ Install Wwise through the Audiokinetic Launcher. Pick 2025.1.6.9117 with the Aut
 Windows (Visual Studio 2022) platform. Don't let the launcher update it later, since the project only works with that
 version.
 
-### Starter project
+### SatisfactoryModLoader
 
 Clone SML and switch to the 3.12.1 tag.
 
@@ -218,7 +218,7 @@ Then hook Wwise up to it. In the Wwise Launcher, go to the **Unreal Engine** tab
 
 ### Adding this mod
 
-Clone this repo into the starter project's `Mods` folder. The folder has to be called `SlopedCurveBuilder` to match
+Clone this repo into SatisfactoryModLoader's `Mods` folder. The folder has to be called `SlopedCurveBuilder` to match
 the `.uplugin`.
 
 ```powershell
@@ -247,8 +247,7 @@ The code is in `Source/SlopedCurveBuilder/Private`. The only asset is the see-th
 
 ### Packaging
 
-Mods are packaged with Alpakit, the packaging tool that comes with the SML starter project. It shows up in the
-editor's **File** menu and builds the mod for the game, so you never have to run Unreal's packaging yourself.
+Alpakit packages the mod for the game. It's in the editor's **File** menu.
 
 Close the game before packaging. Alpakit can't overwrite the mod while the game has it loaded.
 
