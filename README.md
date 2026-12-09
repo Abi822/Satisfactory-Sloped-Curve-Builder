@@ -1,7 +1,7 @@
 # Sloped Curve Builder
 
-A Satisfactory mod that adds one build mode, **Slope Curve**, to square foundations, half foundations and pillars. It
-builds five shapes:
+A Satisfactory mod that adds one build mode, **Slope Curve**, to square foundations, half foundations, pillars and
+walls such as the Frame Window. It builds five shapes:
 
 - **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
 - **J Curve** bends a block from flat into a vertical wall, going up or down, with a bend size you choose.
@@ -13,8 +13,11 @@ builds five shapes:
 
 J and C Curves can also lie on their side as curved walls.
 
-Everything it builds is a normal vanilla foundation or pillar. There is nothing to unlock, and the pieces stay if you
-remove the mod.
+Walls such as the Frame Window build J and C Curves only. Any straight wall works, and the curve is made of that
+wall.
+
+Everything it builds is a normal vanilla foundation, pillar or wall. There is nothing to unlock, and the pieces stay if
+you remove the mod.
 
 ## Install
 
@@ -32,7 +35,7 @@ To remove the mod, delete the `SlopedCurveBuilder` folder.
 
 ## Using it
 
-Pick a square foundation, half foundation or pillar in the build menu and switch build mode (**R** by default) to
+Pick a square foundation, half foundation, pillar or wall in the build menu and switch build mode (**R** by default) to
 **Slope Curve**. A panel on the left of the screen shows the current settings and the key for each one. Parts of the
 preview hidden behind walls or floors show as a faint outline, so you always see the whole shape.
 
@@ -142,7 +145,7 @@ side as a curved wall:
   and comes back beside itself.
 - How far ahead you aim sets where the bend ends. How far to the side you aim sets how far the wall reaches, to the
   nearest metre. **Mouse wheel** moves it out or in by 1 m.
-- **Page Up** / **Page Down** stack the wall 1 to 4 rows tall.
+- **Page Up** / **Page Down** stack the wall 1 to 32 rows tall.
 - The top face of each foundation faces the inside of the curve.
 
 The sideways reach must be at least the bend size, or twice it for a C. If it is not, the hologram turns red and says
