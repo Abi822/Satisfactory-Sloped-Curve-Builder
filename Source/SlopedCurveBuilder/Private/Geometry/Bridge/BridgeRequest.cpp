@@ -44,6 +44,12 @@ FVector FBridgeRequest::Direction() const
 	return FLevelDirections::FromYaw(YawDegrees);
 }
 
+FVector FBridgeRequest::EntryDirection() const
+{
+	const FVector Forward = Direction();
+	return EndQuarterTurns == 0 ? Forward : FLevelDirections::RightOf(Forward) * static_cast<double>(EndQuarterTurns);
+}
+
 bool FBridgeRequest::IsWithinLimits() const
 {
 	return FMath::IsFinite(YawDegrees)
@@ -51,6 +57,9 @@ bool FBridgeRequest::IsWithinLimits() const
 		&& End.IsWithinLimits()
 		&& EndQuarterTurns >= -1 && EndQuarterTurns <= 1
 		&& (bBendsSideways || EndQuarterTurns == 0)
+		&& LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount
+		&& FMath::Abs(MiddleLiftSteps) <= FBuildLimits::MaxBridgeMiddleLiftSteps
+		&& FMath::IsFinite(UprightInset) && FMath::Abs(UprightInset) <= FBuildLimits::MaxBridgeUprightInset
 		&& FVector::Dist(Start.TopEdge, End.TopEdge) <= FBuildLimits::MaxLengthInPieces * PieceSize.Length;
 }
 
@@ -61,6 +70,10 @@ bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
 		&& End == Other.End
 		&& bBendsSideways == Other.bBendsSideways
 		&& EndQuarterTurns == Other.EndQuarterTurns
+		&& LaneCount == Other.LaneCount
+		&& bCanLeaveVertically == Other.bCanLeaveVertically
+		&& FMath::IsNearlyEqual(UprightInset, Other.UprightInset, 0.01)
+		&& MiddleLiftSteps == Other.MiddleLiftSteps
 		&& PieceSize == Other.PieceSize;
 }
 
@@ -71,5 +84,9 @@ FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request)
 	Archive << Request.End;
 	Archive << Request.bBendsSideways;
 	Archive << Request.EndQuarterTurns;
+	Archive << Request.LaneCount;
+	Archive << Request.bCanLeaveVertically;
+	Archive << Request.UprightInset;
+	Archive << Request.MiddleLiftSteps;
 	return Archive;
 }

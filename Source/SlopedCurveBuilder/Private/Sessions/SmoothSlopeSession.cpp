@@ -36,7 +36,7 @@ void FSmoothSlopeSession::RememberAimedRamp()
 {
 	if (!IsHeldInPlace())
 	{
-		AimedRamp = FAimedFoundation::FromHit(LastHit);
+		AimedRamp = FAimedSupport::FromHit(LastHit);
 	}
 }
 

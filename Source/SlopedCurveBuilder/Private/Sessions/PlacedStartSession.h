@@ -46,9 +46,9 @@ protected:
 	virtual RequestType RequestTowardsAim() = 0;
 	virtual EStartPose StartPose() const { return EStartPose::Flat; }
 
-	virtual FTransform StartPieceTransform() const
+	virtual FTransform StartPieceTransform(const RequestType& Request) const
 	{
-		return FTransform(FRotator(0.0, this->PlannedRequest.YawDegrees, 0.0), this->PlannedRequest.StartPivot);
+		return FTransform(FRotator(0.0, Request.YawDegrees, 0.0), Request.StartPivot);
 	}
 
 	static int32 LaneCount()
@@ -85,10 +85,24 @@ protected:
 	{
 		if (this->Step == ESessionStep::ChoosingStart)
 		{
-			return false;
+			return PinAtEdgeStartNearAim();
 		}
 		this->UpdatePlan(RequestTowardsAim());
-		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform()));
+		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform(this->PlannedRequest)));
+		return true;
+	}
+
+	bool PinAtEdgeStartNearAim()
+	{
+		EdgeStartNearAim = FPlacedStart::OnSupportEdgeNearAim(this->LastHit, this->Piece, StartPose(), this->VanillaSnapThisFrame());
+		if (!EdgeStartNearAim)
+		{
+			return false;
+		}
+		Start = *EdgeStartNearAim;
+		const FTransform PinnedTransform = this->Piece.ToBuildable(StartPieceTransform(RequestTowardsAim()));
+		EdgeStartPinnedLocation = PinnedTransform.GetLocation();
+		this->PinHologramAt(PinnedTransform);
 		return true;
 	}
 
@@ -99,7 +113,7 @@ protected:
 		{
 			return false;
 		}
-		const FVector PinnedLocation = this->bHasPlannedRequest ? this->Piece.ToBuildable(StartPieceTransform()).GetLocation() : Start.GetTransform().GetLocation();
+		const FVector PinnedLocation = this->bHasPlannedRequest ? this->Piece.ToBuildable(StartPieceTransform(this->PlannedRequest)).GetLocation() : Start.GetTransform().GetLocation();
 		const FVector NudgeOffset = Owner->GetActorLocation() - PinnedLocation;
 		const bool bWasNudged = !NudgeOffset.IsNearlyZero(0.01);
 		if (bWasNudged)
@@ -115,10 +129,16 @@ protected:
 		if (this->Step == ESessionStep::ChoosingStart && !this->IsBuildRequested())
 		{
 			const AFGBuildableHologram* Owner = this->GetHologram();
-			if (Owner && StartPose() != EStartPose::OnEdge)
+			if (!Owner || StartPose() == EStartPose::OnEdge)
 			{
-				FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Piece, OutWorldTransforms);
+				return;
 			}
+			if (EdgeStartNearAim)
+			{
+				FPlacedStart::CollectLanesBeside(Owner->GetActorTransform(), EdgeStartNearAim->LaneRight(), LaneCount(), this->Piece, OutWorldTransforms);
+				return;
+			}
+			FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Piece, OutWorldTransforms);
 			return;
 		}
 		for (const FPlannedPiece& PlannedPiece : this->Plan.Pieces)
@@ -138,7 +158,16 @@ protected:
 			return false;
 		}
 		this->ReturnToStart();
-		Start = FPlacedStart::TakeFrom(*Owner, this->LastHit, this->Piece);
+		if (EdgeStartNearAim)
+		{
+			Start = *EdgeStartNearAim;
+			Start.MoveBy(Owner->GetActorLocation() - EdgeStartPinnedLocation);
+		}
+		else
+		{
+			Start = FPlacedStart::TakeFrom(*Owner, this->LastHit, this->Piece);
+		}
+		this->ReleaseHologramLock();
 		return true;
 	}
 
@@ -170,4 +199,6 @@ protected:
 	}
 
 	FPlacedStart Start;
+	TOptional<FPlacedStart> EdgeStartNearAim;
+	FVector EdgeStartPinnedLocation = FVector::ZeroVector;
 };

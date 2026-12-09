@@ -10,6 +10,7 @@
 #include "Hologram/FGPillarHologram.h"
 #include "Hologram/FGWallHologram.h"
 #include "Hooks/HologramAccess.h"
+#include "Pieces/WallTypes.h"
 #include "Pieces/FoundationTypes.h"
 
 namespace BuildPieceTurns
@@ -103,24 +104,14 @@ TOptional<FBuildPiece> FBuildPiece::FromPillar(const UClass* BuildClass)
 
 TOptional<FBuildPiece> FBuildPiece::FromWall(const UClass* BuildClass)
 {
-	if (!BuildClass || !BuildClass->IsChildOf(AFGBuildableWall::StaticClass()))
-	{
-		return {};
-	}
-	const AFGBuildableWall* Defaults = GetDefault<AFGBuildableWall>(const_cast<UClass*>(BuildClass));
+	const AFGBuildableWall* Defaults = FWallTypes::StraightWallDefaults(BuildClass);
 	if (!Defaults)
-	{
-		return {};
-	}
-	const bool bIsStraight = FMath::IsNearlyZero(Defaults->mElevation, 1.f) && FMath::IsNearlyZero(Defaults->mAngularDepth, 1.f);
-	const double Thickness = Defaults->GetCombinedClearanceBox().GetSize().X;
-	if (!bIsStraight || Defaults->mWidth < 50.f || Defaults->mHeight < 50.f || Thickness < 1.0)
 	{
 		return {};
 	}
 	FBuildPiece Piece;
 	Piece.Kind = EPieceKind::Wall;
-	Piece.Size = FPieceSize{Defaults->mHeight, Defaults->mWidth, Thickness};
+	Piece.Size = FPieceSize{Defaults->mHeight, Defaults->mWidth, FWallTypes::Thickness(*Defaults)};
 	return Piece;
 }
 
@@ -131,7 +122,7 @@ bool FBuildPiece::SupportsShape(EBuildShape Shape) const
 	case EPieceKind::Pillar:
 		return Shape != EBuildShape::SmoothTurn;
 	case EPieceKind::Wall:
-		return FBuilderChoices::IsCurve(Shape);
+		return Shape == EBuildShape::SmoothBridge || FBuilderChoices::IsCurve(Shape);
 	default:
 		return true;
 	}

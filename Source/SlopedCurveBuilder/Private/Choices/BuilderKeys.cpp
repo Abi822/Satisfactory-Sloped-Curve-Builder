@@ -51,9 +51,10 @@ void FBuilderKeys::Poll(const APlayerController& Controller, bool bHologramIsLoc
 	const bool bMissedFrames = LastPolledFrame + 1 < GFrameCounter;
 	LastPolledFrame = GFrameCounter;
 
-	if (FBuilderChoices::IsCurve(Choices.ShapeFor(Piece)) && IsBendKeyHeld(Controller))
+	const EBuildShape ShapeBeforeKeys = Choices.ShapeFor(Piece);
+	if (FBuilderChoices::HasBend(ShapeBeforeKeys) && IsBendKeyHeld(Controller))
 	{
-		Choices.ChangeBendSize(WheelStepsThisFrame(Controller));
+		Choices.ChangeBend(ShapeBeforeKeys, WheelStepsThisFrame(Controller));
 	}
 
 	const bool bShapePressed = ShapePress.WasPressed(Controller, FBuilderConfig::ShapeKey());

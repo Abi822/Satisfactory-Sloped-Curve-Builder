@@ -10,9 +10,9 @@ FCurveRequest FCurveSession::RequestTowardsAim()
 		WheelSteps = 0;
 		WheelStepsPose = Pose;
 	}
-	const int32 SideTowardAim = Pose == EStartPose::OnEdge ? Start.GetSideFacingAway() : ExitSideTowardAim();
+	const int32 SideTowardAim = Pose == EStartPose::OnEdge || Start.LeavesFixedSide() ? Start.GetSideFacingAway() : ExitSideTowardAim();
 	FCurveRequest Request = RequestLeaving(Pose == EStartPose::Upright ? (SideTowardAim + 2) % 4 : SideTowardAim);
-	Request.BendInPieces = FBuilderChoices::Local().GetBendSize();
+	Request.BendInPieces = FBuilderChoices::Local().GetCurveBendSize();
 	Request.bBendsBackOver = BendsBackOver();
 	Request.bOpensDown = Pose == EStartPose::Upright;
 	switch (Pose)
@@ -80,9 +80,9 @@ EStartPose FCurveSession::StartPose() const
 	return FBuilderChoices::CanFlip(GetShape()) && Choices.IsFlipped(GetShape()) ? EStartPose::Upright : EStartPose::Flat;
 }
 
-FTransform FCurveSession::StartPieceTransform() const
+FTransform FCurveSession::StartPieceTransform(const FCurveRequest& Request) const
 {
-	return FCurvePlanner::StartPiece(PlannedRequest);
+	return FCurvePlanner::StartPiece(Request);
 }
 
 bool FCurveSession::TryChooseStart()
@@ -136,7 +136,7 @@ void FCurveSession::AddEndRows(TArray<FKeyPanelRow>& OutRows) const
 
 double FCurveSession::BendMetres() const
 {
-	return FBuilderChoices::Local().GetBendSize() * Piece.GetSize().ClampedLength() / 100.0;
+	return FBuilderChoices::Local().GetCurveBendSize() * Piece.GetSize().ClampedLength() / 100.0;
 }
 
 FString FCurveSession::DescribeBuild() const

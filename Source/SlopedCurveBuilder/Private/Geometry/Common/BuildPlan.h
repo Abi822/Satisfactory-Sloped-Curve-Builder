@@ -28,6 +28,12 @@ struct FShapeSummary
 		ShortestScale = FMath::Min(ShortestScale, Scale);
 		LongestScale = FMath::Max(LongestScale, Scale);
 	}
+
+	void NoteScalesOf(const FShapeSummary& Other)
+	{
+		ShortestScale = FMath::Min(ShortestScale, Other.ShortestScale);
+		LongestScale = FMath::Max(LongestScale, Other.LongestScale);
+	}
 };
 
 struct FBuildPlan

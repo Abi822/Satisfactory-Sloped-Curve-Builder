@@ -37,7 +37,16 @@ namespace HologramPlacementHooks
 			[](auto& Scope, auto* Self, const FHitResult& Hit)
 			{
 				FBuildModeSession* Session = LocalSessionOf<HologramType>(Self);
-				if (Session && Session->PlaceHologram(Hit))
+				if (!Session)
+				{
+					return;
+				}
+				if (Session->WantsVanillaSnap())
+				{
+					const bool bVanillaSnapped = Scope(Self, Hit);
+					Session->RememberVanillaSnap(bVanillaSnapped, Self->GetActorTransform());
+				}
+				if (Session->PlaceHologram(Hit))
 				{
 					Scope.Override(true);
 				}

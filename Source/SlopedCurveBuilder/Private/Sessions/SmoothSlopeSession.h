@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "Geometry/Slope/SlopeRequest.h"
 #include "Geometry/Slope/SmoothSlopePlanner.h"
-#include "Pieces/AimedFoundation.h"
+#include "Pieces/AimedSupport.h"
 #include "Sessions/PlacedStartSession.h"
 
 class FSmoothSlopeSession : public TPlacedStartSession<FSlopeRequest, FSmoothSlopePlanner>
@@ -23,5 +23,5 @@ private:
 	void RememberAimedRamp();
 	bool TryEndOnAimedRamp(FSlopeRequest& Request) const;
 
-	TOptional<FAimedFoundation> AimedRamp;
+	TOptional<FAimedSupport> AimedRamp;
 };

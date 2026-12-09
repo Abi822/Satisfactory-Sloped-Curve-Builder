@@ -17,12 +17,12 @@ URampSlopesWrongWayDisqualifier::URampSlopesWrongWayDisqualifier()
 
 UBridgeStartNotAimedDisqualifier::UBridgeStartNotAimedDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeStartNotAimed", "Aim at the top of the foundation, ramp or slope at one end of the gap");
+	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeStartNotAimed", "Aim at the top of a foundation, ramp or slope, or at a wall, at one end of the gap");
 }
 
 UBridgeEndNotAimedDisqualifier::UBridgeEndNotAimedDisqualifier()
 {
-	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeEndNotAimed", "Aim at the top of a foundation, ramp or slope across the gap, lined up with the grid of the first one");
+	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeEndNotAimed", "Aim at the top of a foundation, ramp or slope, or at a wall, across the gap in front of the first one and lined up with it");
 }
 
 UBridgeTooSharpDisqualifier::UBridgeTooSharpDisqualifier()

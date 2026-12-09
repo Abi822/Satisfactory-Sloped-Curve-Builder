@@ -70,7 +70,7 @@ TOptional<FStretchedShape> FStretchedPieceSolver::FindGentlestShape() const
 			for (int32 EaseInSteps = 1; EaseInSteps <= PieceCount - MiddleCount + 1; ++EaseInSteps)
 			{
 				const TOptional<FStretchedShape> Shape = SolvePeakTilt(PieceCount, MiddleCount, EaseInSteps);
-				if (Shape && (!BestOfCount || Shape->IsBetterThan(*BestOfCount)))
+				if (Shape && Shape->StartsGentlyEnough(Gap) && (!BestOfCount || Shape->IsBetterThan(*BestOfCount)))
 				{
 					BestOfCount = Shape;
 				}

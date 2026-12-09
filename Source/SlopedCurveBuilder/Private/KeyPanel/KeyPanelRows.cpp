@@ -44,7 +44,24 @@ FKeyPanelRow FKeyPanelRows::Bend(double Metres)
 {
 	return FKeyPanelRow{
 		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.Bend", "Bend: {0} m"), FText::AsNumber(Metres)),
-		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.BendKeys", "{0} + Scroll"), FBuilderConfig::BendKey().GetDisplayName())};
+		BendKeys()};
+}
+
+FKeyPanelRow FKeyPanelRows::BridgeBend(double MiddleLift)
+{
+	if (FMath::Abs(MiddleLift) < 50.0)
+	{
+		return FKeyPanelRow{NSLOCTEXT("SlopedCurveBuilder", "Setting.BendAuto", "Bend: auto"), BendKeys()};
+	}
+	const FText Label = MiddleLift > 0.0
+		? NSLOCTEXT("SlopedCurveBuilder", "Setting.BendUp", "Bend: {0} m up")
+		: NSLOCTEXT("SlopedCurveBuilder", "Setting.BendDown", "Bend: {0} m down");
+	return FKeyPanelRow{FText::Format(Label, WholeMetres(MiddleLift)), BendKeys()};
+}
+
+FText FKeyPanelRows::BendKeys()
+{
+	return FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.BendKeys", "{0} + Scroll"), FBuilderConfig::BendKey().GetDisplayName());
 }
 
 FKeyPanelRow FKeyPanelRows::SlopeHeight(double EndDrop)

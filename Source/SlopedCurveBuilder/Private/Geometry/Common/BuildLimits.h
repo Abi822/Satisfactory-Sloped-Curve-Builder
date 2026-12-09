@@ -18,11 +18,15 @@ struct FBuildLimits
 	static constexpr double BridgeTargetStepDegrees = 2.5;
 	static constexpr double BridgeShortestScale = 1.0 / 3.0;
 	static constexpr double BridgeMaxTiltDegrees = 60.0;
+	static constexpr double BridgeSteepestTiltDegrees = 90.0;
 	static constexpr double MaxBridgeEndAngleDegrees = 89.0;
 	static constexpr double BridgeInLineTolerance = 50.0;
 	static constexpr double BridgeLevelHeightTolerance = 1.0;
 	static constexpr double BridgeLevelTiltDegrees = 0.05;
 	static constexpr double BridgeSideShiftMaxStepDegrees = 6.0;
+	static constexpr double BridgeVerticalLeaveMaxStartStepDegrees = 22.5;
+	static constexpr int32 MaxBridgeMiddleLiftSteps = 1000;
+	static constexpr double MaxBridgeUprightInset = 1000.0;
 	static constexpr int32 MaxTurnSizeInPieces = 64;
 	static constexpr int32 MaxTurnPieces = 128;
 	static constexpr double MaxTurnJointDegrees = 30.0;

@@ -12,16 +12,19 @@ public:
 	static FText NameOf(EBuildShape Shape);
 	static bool IsCurve(EBuildShape Shape) { return Shape == EBuildShape::JCurve || Shape == EBuildShape::CCurve; }
 	static bool CanFlip(EBuildShape Shape) { return Shape == EBuildShape::CCurve; }
+	static bool HasBend(EBuildShape Shape) { return IsCurve(Shape) || Shape == EBuildShape::SmoothBridge; }
 
 	EBuildShape ShapeFor(const FBuildPiece& Piece) const;
 	int32 GetWidth() const { return Width; }
-	int32 GetBendSize() const { return BendSize; }
+	int32 GetCurveBendSize() const { return CurveBendSize; }
+	int32 GetBridgeMiddleLift() const { return BridgeMiddleLift; }
 	bool IsHorizontal(EBuildShape Shape) const { return HorizontalShapes.Contains(Shape); }
 	bool IsFlipped(EBuildShape Shape) const { return FlippedShapes.Contains(Shape); }
 
 	void NextShape(const FBuildPiece& Piece);
 	void ChangeWidth(int32 Delta);
-	void ChangeBendSize(int32 Delta);
+	void ChangeBend(EBuildShape Shape, int32 Delta);
+	void LimitBridgeMiddleLift(int32 MaxSteps);
 	void TogglePlacement(EBuildShape Shape);
 	void ToggleFlip(EBuildShape Shape);
 
@@ -30,7 +33,8 @@ private:
 
 	EBuildShape ChosenShape = EBuildShape::SmoothSlope;
 	int32 Width = 1;
-	int32 BendSize = 2;
+	int32 CurveBendSize = 2;
+	int32 BridgeMiddleLift = 0;
 	TSet<EBuildShape> HorizontalShapes;
 	TSet<EBuildShape> FlippedShapes;
 };

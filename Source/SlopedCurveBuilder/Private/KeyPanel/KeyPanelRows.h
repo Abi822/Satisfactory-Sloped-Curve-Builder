@@ -11,6 +11,7 @@ struct FKeyPanelRows
 	static FKeyPanelRow Placement(bool bIsHorizontal);
 	static FKeyPanelRow Facing(bool bFormsArch);
 	static FKeyPanelRow Bend(double Metres);
+	static FKeyPanelRow BridgeBend(double MiddleLift);
 	static FKeyPanelRow SlopeHeight(double EndDrop);
 	static FKeyPanelRow SlopeHeightFromRamp();
 	static FKeyPanelRow CurveHeight(double EndDrop);
@@ -22,4 +23,5 @@ private:
 	static FText HeightLabel(double EndDrop);
 	static FText WholeMetres(double Distance);
 	static FText AimOrScroll();
+	static FText BendKeys();
 };

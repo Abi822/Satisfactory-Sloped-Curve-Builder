@@ -7,7 +7,7 @@ walls such as the Frame Window. It builds five shapes:
 - **J Curve** bends from flat into a vertical wall, up or down.
 - **C Curve** goes up and curves back over the top, like a C. Flipped, it becomes an arch.
 - **Turn** bends a level block 90°.
-- **Bridge** fills the gap between two foundations, ramps or slopes, and can bend sideways.
+- **Bridge** fills the gap between two foundations, ramps, slopes or walls, and can bend sideways.
 
 ## Install
 
@@ -32,8 +32,8 @@ walls show as a faint outline.
 | **Left Alt** | Switch shape: Slope, J Curve, C Curve, Turn, Bridge |
 | **Delete** | Placement of a J Curve or C Curve, Vertical or Horizontal |
 | **Backspace** | Flip a Vertical C Curve between the normal C and an arch |
-| **Page Up** / **Page Down** | Width, 1 to 32 lanes (Slope, J Curve, C Curve and Turn); rows of a Horizontal curve |
-| **Caps Lock** + mouse wheel | Bend size of the J and C Curve, 1 to 16 pieces, shown in metres |
+| **Page Up** / **Page Down** | Width, 1 to 32 lanes (Slope, J Curve, C Curve, Turn and Bridge); rows of a Horizontal curve |
+| **Caps Lock** + mouse wheel | Bend size of the J and C Curve, 1 to 16 pieces, shown in metres. On the Bridge it lifts or drops the middle |
 | Mouse wheel | Move the end by 1 m (Slope, J Curve and C Curve), or raise and lower an arch by one foundation |
 | Hold **Left Ctrl** | Put the end of a Slope at the height you aim at |
 
@@ -70,6 +70,10 @@ The steepest tilt is 40°, which you can change in the settings. If the slope do
 
 The height must be at least the bend size. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away,
 and 200 m up or down.
+
+With a wall or window, aim near an edge of a foundation, ramp or wall to start there, the same edges vanilla snaps to.
+The first piece lies flat off that edge, or stands on it for an arch or a horizontal curve, and the curve always
+leaves away from it. This works for the C Curve too.
 
 ## C Curve
 
@@ -123,7 +127,19 @@ where the bend overlaps on the inside. Wider turns need more room. Limits: up to
 3. Aim at the one on the other side. It must line up with the grid of the first one.
 4. Click to build. Right-click picks a different first foundation.
 
-The bridge is one foundation wide. Its foundations stretch or shrink to fill the gap exactly.
+The pieces stretch or shrink to fill the gap exactly, and the bridge can climb or drop steeply, up to straight up or
+down in the middle. **Page Up** / **Page Down** add lanes side by side. **Caps Lock** + mouse wheel lifts the middle of the
+bridge 1 m at a time, or drops it when you go below auto, up to the length of the bridge. It also works while the
+hologram is locked with **H**.
+
+When you build with a wall or window, or aim at one, the bridge leaves from the edge you click. A wall or window stands
+up on that edge like in vanilla. If the other end is higher the bridge goes straight up from there and bends over to it,
+if it is lower it hangs straight down, and if it is level or too close for that it leaves flat. On a standing wall the
+edge is its top, on the side you aim at. On a wall lying flat it is one of the long edges, the same edges vanilla snaps
+to.
+
+To move the start, lock the hologram (**H**) before the first click and nudge it like in vanilla. The end gets the
+same nudge sideways and up or down, so the bridge stays lined up.
 
 If the far end is off to one side, the bridge bends sideways, either in an S or around a corner. Both ends must then be
 flat and at the same height, and short gaps can only shift a little.

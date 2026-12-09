@@ -24,6 +24,7 @@ public:
 	const FPieceSize& GetSize() const { return Size; }
 	double GetGridStep() const { return GridStep; }
 	bool FollowsPathHeading() const { return Kind != EPieceKind::SquareFoundation; }
+	bool SnapsToFoundationEdges() const { return Kind == EPieceKind::Wall; }
 	bool SupportsShape(EBuildShape Shape) const;
 	int32 ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const;
 	double StartLift(EStartPose Pose) const;

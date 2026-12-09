@@ -52,6 +52,15 @@ bool FBuildModeSession::IsHeldInPlace() const
 	return Owner && Owner->IsHologramLocked() && Step == ESessionStep::ChoosingEnd && !bBuildRequested;
 }
 
+void FBuildModeSession::ReleaseHologramLock()
+{
+	AFGBuildableHologram* Owner = GetHologram();
+	if (Owner && Owner->IsHologramLocked())
+	{
+		Owner->LockHologramPosition(false);
+	}
+}
+
 void FBuildModeSession::PinHologramAt(const FTransform& Transform)
 {
 	PinnedRotation = Transform.GetRotation();
@@ -92,6 +101,22 @@ void FBuildModeSession::RememberAim(const FHitResult& Hit)
 	}
 	LastHit = Hit;
 	AimPoint = Hit.bBlockingHit ? FVector(Hit.ImpactPoint) : FVector(Hit.TraceEnd);
+}
+
+bool FBuildModeSession::WantsVanillaSnap() const
+{
+	return LastPlacementFrame != GFrameCounter && Step == ESessionStep::ChoosingStart && !bBuildRequested && Piece.SnapsToFoundationEdges();
+}
+
+void FBuildModeSession::RememberVanillaSnap(bool bSnapped, const FTransform& SnappedTransform)
+{
+	VanillaSnap = SnappedTransform;
+	VanillaSnapFrame = bSnapped ? GFrameCounter : 0;
+}
+
+TOptional<FTransform> FBuildModeSession::VanillaSnapThisFrame() const
+{
+	return VanillaSnapFrame == GFrameCounter ? TOptional<FTransform>(VanillaSnap) : TOptional<FTransform>();
 }
 
 bool FBuildModeSession::PlaceHologram(const FHitResult& Hit)
@@ -169,7 +194,7 @@ bool FBuildModeSession::HandleScroll(int32 Delta)
 	}
 	const AFGBuildableHologram* Owner = GetHologram();
 	const APlayerController* Controller = Owner ? FLocalBuilder::ControllerOf(*Owner) : nullptr;
-	if (FBuilderChoices::IsCurve(GetShape()) && Controller && FBuilderKeys::IsBendKeyHeld(*Controller))
+	if (FBuilderChoices::HasBend(GetShape()) && Controller && FBuilderKeys::IsBendKeyHeld(*Controller))
 	{
 		return true;
 	}

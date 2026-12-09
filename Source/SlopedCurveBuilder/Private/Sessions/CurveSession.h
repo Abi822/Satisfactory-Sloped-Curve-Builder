@@ -16,7 +16,7 @@ protected:
 	virtual bool BendsBackOver() const = 0;
 	virtual FCurveRequest RequestTowardsAim() override;
 	virtual EStartPose StartPose() const override;
-	virtual FTransform StartPieceTransform() const override;
+	virtual FTransform StartPieceTransform(const FCurveRequest& Request) const override;
 	virtual bool TryChooseStart() override;
 	virtual void ScrollWhileChoosingEnd(int32 Delta) override;
 	virtual FString DescribeBuild() const override;

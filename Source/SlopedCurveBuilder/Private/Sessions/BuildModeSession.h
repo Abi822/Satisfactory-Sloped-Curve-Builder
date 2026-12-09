@@ -39,6 +39,8 @@ public:
 	virtual FSessionCarryOver CarryOver() const;
 	virtual void AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const;
 
+	bool WantsVanillaSnap() const;
+	void RememberVanillaSnap(bool bSnapped, const FTransform& SnappedTransform);
 	bool PlaceHologram(const FHitResult& Hit);
 	void RefreshPreview(const FHitResult& Hit);
 	bool HandlePrimaryClick();
@@ -69,6 +71,8 @@ protected:
 	FString BuildClassName() const;
 	bool ShowsWholePlan() const;
 	bool IsHeldInPlace() const;
+	void ReleaseHologramLock();
+	TOptional<FTransform> VanillaSnapThisFrame() const;
 	void PinHologramAt(const FTransform& Transform);
 	void ResetPlan(EBuildProblem Problem);
 	void ReturnToStart();
@@ -96,5 +100,7 @@ private:
 	uint64 LastPlacementFrame = 0;
 	TOptional<FQuat> PinnedRotation;
 	bool bPinnedThisFrame = false;
+	FTransform VanillaSnap;
+	uint64 VanillaSnapFrame = 0;
 	FTimerHandle ReturnToStartTimer;
 };

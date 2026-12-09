@@ -88,7 +88,17 @@ void FBuilderChoices::ChangeWidth(int32 Delta)
 	Width = FMath::Clamp(Width + Delta, 1, FBuildLimits::MaxLaneCount);
 }
 
-void FBuilderChoices::ChangeBendSize(int32 Delta)
+void FBuilderChoices::ChangeBend(EBuildShape Shape, int32 Delta)
 {
-	BendSize = FMath::Clamp(BendSize + Delta, 1, FBuildLimits::MaxBendInPieces);
+	if (Shape == EBuildShape::SmoothBridge)
+	{
+		BridgeMiddleLift = FMath::Clamp(BridgeMiddleLift + Delta, -FBuildLimits::MaxBridgeMiddleLiftSteps, FBuildLimits::MaxBridgeMiddleLiftSteps);
+		return;
+	}
+	CurveBendSize = FMath::Clamp(CurveBendSize + Delta, 1, FBuildLimits::MaxBendInPieces);
+}
+
+void FBuilderChoices::LimitBridgeMiddleLift(int32 MaxSteps)
+{
+	BridgeMiddleLift = FMath::Clamp(BridgeMiddleLift, -MaxSteps, MaxSteps);
 }

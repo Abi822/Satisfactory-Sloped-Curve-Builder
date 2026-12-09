@@ -23,9 +23,14 @@ struct FBridgeRequest
 	FBridgeEnd End;
 	bool bBendsSideways = false;
 	int32 EndQuarterTurns = 0;
+	int32 LaneCount = 1;
+	bool bCanLeaveVertically = false;
+	double UprightInset = 0.0;
+	int32 MiddleLiftSteps = 0;
 	FPieceSize PieceSize;
 
 	FVector Direction() const;
+	FVector EntryDirection() const;
 	bool IsWithinLimits() const;
 
 	bool operator==(const FBridgeRequest& Other) const;

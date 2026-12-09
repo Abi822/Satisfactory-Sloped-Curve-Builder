@@ -1,9 +1,12 @@
 #include "Sessions/SmoothBridgeSession.h"
 #include "BuildGun/PlacementProblems.h"
+#include "Choices/BuilderChoices.h"
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"
 #include "Geometry/Common/Rounding.h"
 #include "Hologram/FGBuildableHologram.h"
+#include "KeyPanel/KeyPanelRows.h"
+#include "Pieces/SupportEdgePiece.h"
 
 void FSmoothBridgeSession::End()
 {
@@ -11,40 +14,64 @@ void FSmoothBridgeSession::End()
 	TPlannedBuildModeSession::End();
 }
 
-bool FSmoothBridgeSession::CanPickAimedFoundation() const
+void FSmoothBridgeSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
 {
-	return AimedFoundation && (!AimedFoundation->IsRamp() || AimedFoundation->IsAimedAtTop());
+	TPlannedBuildModeSession::AddKeyPanelRows(OutRows);
+	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	OutRows.Add(FKeyPanelRows::Lanes(Choices.GetWidth(), false));
+	OutRows.Add(FKeyPanelRows::BridgeBend(Choices.GetBridgeMiddleLift() * FBuildLimits::EndHeightStep));
+}
+
+bool FSmoothBridgeSession::CanPickAimedSupport() const
+{
+	return AimedSupport && (!AimedSupport->IsRamp() || AimedSupport->IsAimedAtTop());
 }
 
 bool FSmoothBridgeSession::PinHologramForCurrentStep()
 {
 	if (!IsHeldInPlace())
 	{
-		AimedFoundation = FAimedFoundation::FromHit(LastHit);
+		AimedSupport = FAimedSupport::FromHit(LastHit);
 	}
 
 	if (Step == ESessionStep::ChoosingStart)
 	{
-		ResetPlan(CanPickAimedFoundation() ? EBuildProblem::None : EBuildProblem::BridgeStartNotAimed);
-		if (!AimedFoundation)
+		AimedEdge = AimedSupport && SnapsToChosenEdge(*AimedSupport) ? SnappedEdgeOn(*AimedSupport) : TOptional<FSnappedEdge>();
+		ResetPlan(CanPickAimedSupport() ? EBuildProblem::None : EBuildProblem::BridgeStartNotAimed);
+		if (!AimedSupport)
 		{
 			return false;
 		}
-		PinHologramAt(AimedFoundation->GetTransform());
+		const TOptional<FTransform> EdgePiece = LeavingPieceOn(AimedEdge);
+		const FTransform PinnedTransform = EdgePiece ? Piece.ToBuildable(*EdgePiece) : AimedSupport->GetTransform();
+		StartPinnedLocation = PinnedTransform.GetLocation();
+		PinHologramAt(PinnedTransform);
 		return true;
 	}
 
-	if (!PickedFoundation)
+	if (!PickedSupport)
 	{
 		ResetPlan(EBuildProblem::BridgeEndNotAimed);
 		return false;
 	}
-	UpdatePlanToAimedFoundation();
-	PinHologramAt(PickedFoundation->GetTransform());
+	UpdatePlanToAimedSupport();
+	PinHologramAt(PickedSupport->GetTransform());
 	return true;
 }
 
-FBridgeEnd FSmoothBridgeSession::RoundedBridgeEnd(const FFoundationEdge& Edge)
+bool FSmoothBridgeSession::FollowLockedHologram()
+{
+	if (!PickedSupport)
+	{
+		return false;
+	}
+	const bool bHadPlannedRequest = bHasPlannedRequest;
+	const FBridgeRequest RequestBefore = PlannedRequest;
+	UpdatePlanToAimedSupport();
+	return bHasPlannedRequest != bHadPlannedRequest || !(PlannedRequest == RequestBefore);
+}
+
+FBridgeEnd FSmoothBridgeSession::RoundedBridgeEnd(const FSupportEdge& Edge)
 {
 	FBridgeEnd End;
 	End.TopEdge = FRounding::ToTenths(Edge.TopEdge);
@@ -53,10 +80,10 @@ FBridgeEnd FSmoothBridgeSession::RoundedBridgeEnd(const FFoundationEdge& Edge)
 	return End;
 }
 
-TOptional<FVector> FSmoothBridgeSession::EntryDirectionInto(const FAimedFoundation& EndFoundation, const FVector& Direction, const FVector& StartEdge)
+TOptional<FVector> FSmoothBridgeSession::EntryDirectionInto(const FAimedSupport& EndSupport, const FVector& Direction, const FVector& StartEdge)
 {
-	const FLevelDirections::FFourDirections EndSides = EndFoundation.LevelAxes();
-	const FVector SideFacingStart = EndSides[FLevelDirections::IndexOfMostAligned(EndSides, StartEdge - EndFoundation.GetLocation())];
+	const FLevelDirections::FFourDirections EndSides = EndSupport.LeavingDirections();
+	const FVector SideFacingStart = EndSides[FLevelDirections::IndexOfMostAligned(EndSides, StartEdge - EndSupport.GetLocation())];
 	const FVector EntryDirection = -SideFacingStart;
 	const bool bEntersStraight = FVector::DotProduct(EntryDirection, Direction) > 0.999;
 	const bool bEntersAcross = FMath::Abs(FVector::DotProduct(EntryDirection, FLevelDirections::RightOf(Direction))) > 0.999;
@@ -77,18 +104,23 @@ int32 FSmoothBridgeSession::QuarterTurnsBetween(const FVector& Direction, const 
 	return Sideways < -0.5 ? -1 : 0;
 }
 
-void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
+void FSmoothBridgeSession::UpdatePlanToAimedSupport()
 {
-	if (!AimedFoundation || AimedFoundation->GetLocation().Equals(PickedFoundation->GetLocation(), 1.0))
+	StartEdgePiece.Reset();
+	EndEdgePiece.Reset();
+	if (!AimedSupport || AimedSupport->GetLocation().Equals(PickedSupport->GetLocation(), 1.0))
 	{
 		ResetPlan(EBuildProblem::BridgeEndNotAimed);
 		return;
 	}
 
-	const FVector ToEnd = AimedFoundation->GetLocation() - PickedFoundation->GetLocation();
-	const FLevelDirections::FFourDirections Axes = PickedFoundation->LevelAxes();
-	const FVector Direction = Axes[FLevelDirections::IndexOfMostAligned(Axes, ToEnd)];
-	TOptional<FFoundationEdge> StartEdge = Direction.IsNearlyZero() ? TOptional<FFoundationEdge>() : PickedFoundation->EdgeFacing(Direction, true);
+	const FVector ToEnd = AimedSupport->GetLocation() - PickedSupport->GetLocation();
+	const FLevelDirections::FFourDirections Directions = PickedSupport->LeavingDirections();
+	const bool bLeavesChosenEdge = PickedEdge && SnapsToChosenEdge(*PickedSupport);
+	const FVector Direction = bLeavesChosenEdge
+		? PickedEdge->Outward
+		: Directions[FLevelDirections::IndexOfMostAligned(Directions, ToEnd)];
+	TOptional<FSupportEdge> StartEdge = Direction.IsNearlyZero() ? TOptional<FSupportEdge>() : PickedSupport->EdgeFacing(Direction, true);
 	if (!StartEdge)
 	{
 		ResetPlan(EBuildProblem::BridgeEndNotAimed);
@@ -97,8 +129,8 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 
 	const double EndOffAxis = FVector::DotProduct(ToEnd, FLevelDirections::RightOf(Direction));
 	const bool bBendsSideways = FMath::Abs(EndOffAxis) > FBuildLimits::BridgeInLineTolerance;
-	const TOptional<FVector> EntryDirection = bBendsSideways ? EntryDirectionInto(*AimedFoundation, Direction, StartEdge->TopEdge) : Direction;
-	TOptional<FFoundationEdge> EndEdge = EntryDirection ? AimedFoundation->EdgeFacing(*EntryDirection, false) : TOptional<FFoundationEdge>();
+	const TOptional<FVector> EntryDirection = bBendsSideways ? EntryDirectionInto(*AimedSupport, Direction, StartEdge->TopEdge) : Direction;
+	TOptional<FSupportEdge> EndEdge = EntryDirection ? AimedSupport->EdgeFacing(*EntryDirection, false) : TOptional<FSupportEdge>();
 	if (!EndEdge)
 	{
 		ResetPlan(EBuildProblem::BridgeEndNotAimed);
@@ -107,11 +139,27 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 
 	const FVector StartRight = FLevelDirections::RightOf(Direction);
 	const FVector EndRight = FLevelDirections::RightOf(*EntryDirection);
-	const double Room = FMath::Min(RoomAcross(*PickedFoundation, StartRight), RoomAcross(*AimedFoundation, EndRight));
-	const double Offset = FMath::Clamp(FVector::DotProduct(SpotOn(*PickedFoundation) - PickedFoundation->GetLocation(), StartRight), -Room, Room);
-	StartEdge->TopEdge += StartRight * Offset;
-	EndEdge->TopEdge += EndRight * Offset;
-	LandingSpot = AimedFoundation->GetLocation() + EndRight * Offset;
+	if (bLeavesChosenEdge)
+	{
+		const FVector StartShift = PickedEdge->Edge.TopEdge - StartEdge->TopEdge;
+		const double SidewaysShift = FVector::DotProduct(StartShift, StartRight);
+		StartEdge->TopEdge = PickedEdge->Edge.TopEdge;
+		EndEdge->TopEdge += EndRight * SidewaysShift + FVector::UpVector * StartShift.Z;
+		LandingSpot = AimedSupport->GetLocation() + EndRight * SidewaysShift;
+	}
+	else
+	{
+		const double Room = FMath::Min(RoomAcross(*PickedSupport, StartRight), RoomAcross(*AimedSupport, EndRight));
+		const double Offset = FMath::Clamp(FVector::DotProduct(SpotOn(*PickedSupport) - PickedSupport->GetLocation(), StartRight), -Room, Room);
+		StartEdge->TopEdge += StartRight * Offset;
+		EndEdge->TopEdge += EndRight * Offset;
+		LandingSpot = AimedSupport->GetLocation() + EndRight * Offset;
+	}
+	StartEdgePiece = LeavingPieceAt(*StartEdge, Direction, StartUprightInset());
+	EndEdgePiece = ArrivingPieceAt(*EndEdge, *EntryDirection);
+
+	FBuilderChoices& Choices = FBuilderChoices::Local();
+	Choices.LimitBridgeMiddleLift(FMath::CeilToInt(FVector::Dist(StartEdge->TopEdge, EndEdge->TopEdge) / FBuildLimits::EndHeightStep));
 
 	FBridgeRequest Request;
 	Request.YawDegrees = FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));
@@ -119,6 +167,10 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	Request.End = RoundedBridgeEnd(*EndEdge);
 	Request.bBendsSideways = bBendsSideways;
 	Request.EndQuarterTurns = QuarterTurnsBetween(Direction, *EntryDirection);
+	Request.LaneCount = Choices.GetWidth();
+	Request.bCanLeaveVertically = Piece.SnapsToFoundationEdges();
+	Request.UprightInset = FRounding::ToTenths(StartUprightInset());
+	Request.MiddleLiftSteps = Choices.GetBridgeMiddleLift();
 	Request.PieceSize = Piece.GetSize();
 	if (!Request.IsWithinLimits())
 	{
@@ -128,33 +180,96 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	UpdatePlan(Request);
 }
 
-double FSmoothBridgeSession::RoomAcross(const FAimedFoundation& Foundation, const FVector& Across) const
+double FSmoothBridgeSession::RoomAcross(const FAimedSupport& Support, const FVector& Across) const
 {
-	return FMath::Max(0.5 * (Foundation.SizeAlong(Across) - Piece.GetSize().ClampedWidth()), 0.0);
+	return FMath::Max(0.5 * (Support.SizeAlong(Across) - Piece.GetSize().ClampedWidth()), 0.0);
 }
 
-FVector FSmoothBridgeSession::SpotOn(const FAimedFoundation& Foundation) const
+FVector FSmoothBridgeSession::SpotOn(const FAimedSupport& Support) const
 {
-	const FVector Centre = Foundation.GetLocation();
-	const FVector ToGridPoint = Foundation.GridPointNearAim(Piece.GetGridStep()) - Centre;
-	const FLevelDirections::FFourDirections Axes = Foundation.LevelAxes();
-	FVector Spot = Centre;
+	const FLevelDirections::FFourDirections Axes = Support.LevelAxes();
+	FVector Spot = Support.GetLocation();
 	for (const FVector& Axis : {Axes[0], Axes[2]})
 	{
-		const double Room = RoomAcross(Foundation, Axis);
-		Spot += Axis * FMath::Clamp(FVector::DotProduct(ToGridPoint, Axis), -Room, Room);
+		Spot += Axis * Support.OffsetNearAimAlong(Axis, Piece.GetSize().ClampedWidth(), Piece.GetGridStep());
 	}
 	return Spot;
 }
 
-FTransform FSmoothBridgeSession::MarkerAt(const FAimedFoundation& Foundation, const FVector& Spot) const
+FTransform FSmoothBridgeSession::MarkerAt(const FAimedSupport& Support, const FVector& Spot) const
 {
-	const FTransform& Transform = Foundation.GetTransform();
+	const FTransform& Transform = Support.GetTransform();
 	return FTransform(Transform.GetRotation(), Spot, Transform.GetScale3D() * 1.02);
+}
+
+TOptional<FSnappedEdge> FSmoothBridgeSession::SnappedEdgeOn(const FAimedSupport& Support) const
+{
+	const FPieceSize& Size = Piece.GetSize();
+	return FSnappedEdge::On(Support, VanillaSnapThisFrame(), Size.ClampedWidth(), Piece.GetGridStep(), Size.ClampedThickness());
+}
+
+double FSmoothBridgeSession::StartUprightInset() const
+{
+	return PickedEdge ? PickedEdge->UprightInset : 0.5 * Piece.GetSize().ClampedThickness();
+}
+
+FTransform FSmoothBridgeSession::LeavingPieceAt(const FSupportEdge& Edge, const FVector& PathDirection, double UprightInset) const
+{
+	if (Piece.SnapsToFoundationEdges())
+	{
+		return FSupportEdgePiece::StandingUp(Edge, PathDirection, UprightInset, Piece.GetSize());
+	}
+	return FSupportEdgePiece::Lying(Edge, PathDirection, true, Piece.GetSize());
+}
+
+TOptional<FTransform> FSmoothBridgeSession::LeavingPieceOn(const TOptional<FSnappedEdge>& SnappedEdge) const
+{
+	if (!SnappedEdge)
+	{
+		return {};
+	}
+	return LeavingPieceAt(SnappedEdge->Edge, SnappedEdge->Outward, SnappedEdge->UprightInset);
+}
+
+FTransform FSmoothBridgeSession::ArrivingPieceAt(const FSupportEdge& Edge, const FVector& PathDirection) const
+{
+	return FSupportEdgePiece::Lying(Edge, PathDirection, false, Piece.GetSize());
+}
+
+bool FSmoothBridgeSession::SnapsToChosenEdge(const FAimedSupport& Support) const
+{
+	return Support.IsWall() || Piece.SnapsToFoundationEdges();
+}
+
+bool FSmoothBridgeSession::ShowsHologramAsStart() const
+{
+	return Step == ESessionStep::ChoosingStart && !IsBuildRequested() && AimedEdge.IsSet() && Piece.SnapsToFoundationEdges();
+}
+
+void FSmoothBridgeSession::AddMarker(const FAimedSupport& Support, const FVector& Spot, const TOptional<FTransform>& EdgePiece, TArray<FTransform>& OutWorldTransforms) const
+{
+	if (!SnapsToChosenEdge(Support))
+	{
+		OutWorldTransforms.Add(MarkerAt(Support, Spot));
+		return;
+	}
+	if (Plan.Pieces.Num() > 0)
+	{
+		return;
+	}
+	if (EdgePiece)
+	{
+		OutWorldTransforms.Add(Piece.ToBuildable(*EdgePiece));
+	}
 }
 
 void FSmoothBridgeSession::CollectPreview(TArray<FTransform>& OutWorldTransforms)
 {
+	if (ShowsHologramAsStart())
+	{
+		HiddenMeshes.Restore();
+		return;
+	}
 	if (AFGBuildableHologram* Owner = GetHologram())
 	{
 		HiddenMeshes.Hide(*Owner);
@@ -162,36 +277,41 @@ void FSmoothBridgeSession::CollectPreview(TArray<FTransform>& OutWorldTransforms
 
 	if (Step == ESessionStep::ChoosingStart && !IsBuildRequested())
 	{
-		if (AimedFoundation)
+		if (AimedSupport)
 		{
-			OutWorldTransforms.Add(MarkerAt(*AimedFoundation, SpotOn(*AimedFoundation)));
+			AddMarker(*AimedSupport, SpotOn(*AimedSupport), LeavingPieceOn(AimedEdge), OutWorldTransforms);
 		}
 		return;
 	}
 
-	if (PickedFoundation)
+	if (PickedSupport)
 	{
-		OutWorldTransforms.Add(MarkerAt(*PickedFoundation, SpotOn(*PickedFoundation)));
+		AddMarker(*PickedSupport, SpotOn(*PickedSupport), StartEdgePiece ? StartEdgePiece : LeavingPieceOn(PickedEdge), OutWorldTransforms);
 	}
 	for (const FPlannedPiece& PlannedPiece : Plan.Pieces)
 	{
 		OutWorldTransforms.Add(Piece.ToBuildable(PlannedPiece));
 	}
-	if (!IsBuildRequested() && AimedFoundation && Plan.Problem != EBuildProblem::BridgeEndNotAimed)
+	if (!IsBuildRequested() && AimedSupport && Plan.Problem != EBuildProblem::BridgeEndNotAimed)
 	{
-		OutWorldTransforms.Add(MarkerAt(*AimedFoundation, LandingSpot));
+		AddMarker(*AimedSupport, LandingSpot, EndEdgePiece, OutWorldTransforms);
 	}
 }
 
 bool FSmoothBridgeSession::TryChooseStart()
 {
-	if (!CanPickAimedFoundation())
+	if (!CanPickAimedSupport())
 	{
 		return false;
 	}
-	const FAimedFoundation Picked = *AimedFoundation;
+	const FAimedSupport Picked = *AimedSupport;
+	const AFGBuildableHologram* Owner = GetHologram();
+	const FVector Nudge = Owner && AimedEdge ? Owner->GetActorLocation() - StartPinnedLocation : FVector::ZeroVector;
+	const TOptional<FSnappedEdge> PickedEdgeNow = AimedEdge ? AimedEdge->MovedBy(Nudge) : TOptional<FSnappedEdge>();
 	ReturnToStart();
-	PickedFoundation = Picked;
+	PickedSupport = Picked;
+	PickedEdge = PickedEdgeNow;
+	ReleaseHologramLock();
 	return true;
 }
 
@@ -232,8 +352,8 @@ FString FSmoothBridgeSession::DescribeBuild() const
 	const TCHAR* BendDescription = !Request.bBendsSideways ? TEXT("straight")
 		: Request.EndQuarterTurns != 0 ? TEXT("turns a corner") : TEXT("shifts sideways");
 	return FString::Printf(
-		TEXT("Smooth Bridge: built %d pieces of %s (%s, %.1f cm along, %.1f cm aside, %.1f cm down, %.2f to %.2f deg; %d/%d/%d, largest step %.3f deg, steepest %.3f deg, %.3f to %.3f long)"),
-		Plan.Pieces.Num(), *BuildClassName(), BendDescription,
+		TEXT("Bridge: built %d pieces of %s (%d wide, %s, %.1f cm along, %.1f cm aside, %.1f cm down, %.2f to %.2f deg; %d/%d/%d, largest step %.3f deg, steepest %.3f deg, %.3f to %.3f long)"),
+		Plan.Pieces.Num(), *BuildClassName(), Request.LaneCount, BendDescription,
 		FVector::DotProduct(Between, Request.Direction()), FVector::DotProduct(Between, FLevelDirections::RightOf(Request.Direction())),
 		-Between.Z, Request.Start.TiltDegrees, Request.End.TiltDegrees,
 		Shape.EaseInSteps, Shape.MiddleCount, Shape.EaseOutSteps,
