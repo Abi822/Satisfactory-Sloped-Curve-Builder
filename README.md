@@ -86,9 +86,8 @@ for this bend. Limits: a bend of up to 16 foundations, a wall up to 128 foundati
 
 ## C Curve
 
-A C Curve is two J Curves joined. The block runs flat, bends up into a wall, then bends back over the top and runs back
-upside down, ending right above the start foundation. Aim below the start to build it the other way up: the block bends
-down, under, and back below the start.
+A C Curve goes up, curves over and comes back above where it started, like the letter C. Aim below the start to build
+it downward instead.
 
 1. Press **Left Alt** until the panel shows **Shape: C Curve**.
 2. Place the start foundation and click. The curve leaves through the side that faces your aim.
