@@ -1,17 +1,20 @@
 #include "Pieces/BuildPiece.h"
 #include "Buildables/FGBuildableFoundation.h"
+#include "Buildables/FGBuildableWall.h"
+#include "Choices/BuilderChoices.h"
 #include "Config/BuilderConfig.h"
 #include "FGBuildablePillar.h"
 #include "Geometry/Common/BuildPlan.h"
 #include "Geometry/Common/LevelDirections.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"
+#include "Hologram/FGWallHologram.h"
 #include "Hooks/HologramAccess.h"
 #include "Pieces/FoundationTypes.h"
 
 namespace BuildPieceTurns
 {
-	const FQuat PillarLyingAlongX(FVector(0.0, 1.0, 0.0), UE_DOUBLE_HALF_PI);
+	const FQuat HeightAlongPath(FVector(0.0, 1.0, 0.0), UE_DOUBLE_HALF_PI);
 	const FQuat TurnedAround(FVector(0.0, 0.0, 1.0), UE_DOUBLE_PI);
 }
 
@@ -39,6 +42,10 @@ TOptional<FBuildPiece> FBuildPiece::FromHologramClass(const AFGHologram& Hologra
 	if (Hologram.IsA<AFGPillarHologram>())
 	{
 		return FromPillar(Hologram.GetBuildClass());
+	}
+	if (Hologram.IsA<AFGWallHologram>())
+	{
+		return FromWall(Hologram.GetBuildClass());
 	}
 	return {};
 }
@@ -94,28 +101,74 @@ TOptional<FBuildPiece> FBuildPiece::FromPillar(const UClass* BuildClass)
 	return Piece;
 }
 
+TOptional<FBuildPiece> FBuildPiece::FromWall(const UClass* BuildClass)
+{
+	if (!BuildClass || !BuildClass->IsChildOf(AFGBuildableWall::StaticClass()))
+	{
+		return {};
+	}
+	const AFGBuildableWall* Defaults = GetDefault<AFGBuildableWall>(const_cast<UClass*>(BuildClass));
+	if (!Defaults)
+	{
+		return {};
+	}
+	const bool bIsStraight = FMath::IsNearlyZero(Defaults->mElevation, 1.f) && FMath::IsNearlyZero(Defaults->mAngularDepth, 1.f);
+	const double Thickness = Defaults->GetCombinedClearanceBox().GetSize().X;
+	if (!bIsStraight || Defaults->mWidth < 50.f || Defaults->mHeight < 50.f || Thickness < 1.0)
+	{
+		return {};
+	}
+	FBuildPiece Piece;
+	Piece.Kind = EPieceKind::Wall;
+	Piece.Size = FPieceSize{Defaults->mHeight, Defaults->mWidth, Thickness};
+	return Piece;
+}
+
 bool FBuildPiece::SupportsShape(EBuildShape Shape) const
 {
-	return Kind != EPieceKind::Pillar || Shape != EBuildShape::SmoothTurn;
+	switch (Kind)
+	{
+	case EPieceKind::Pillar:
+		return Shape != EBuildShape::SmoothTurn;
+	case EPieceKind::Wall:
+		return FBuilderChoices::IsCurve(Shape);
+	default:
+		return true;
+	}
+}
+
+bool FBuildPiece::LeavesOnlyAlongLength() const
+{
+	return Kind == EPieceKind::HalfFoundation || Kind == EPieceKind::Wall;
 }
 
 int32 FBuildPiece::ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const
 {
 	const int32 MostAligned = FLevelDirections::IndexOfMostAligned(GridSides, LevelDirection);
-	const bool bCanLeaveSideways = Kind != EPieceKind::HalfFoundation;
-	if (bCanLeaveSideways || MostAligned % 2 == 0)
+	if (!LeavesOnlyAlongLength() || MostAligned % 2 == 0)
 	{
 		return MostAligned;
 	}
 	return FVector::DotProduct(GridSides[0], LevelDirection) >= 0.0 ? 0 : 2;
 }
 
+double FBuildPiece::PivotHeightAboveBase() const
+{
+	switch (Kind)
+	{
+	case EPieceKind::Pillar:
+		return 0.5 * Size.Length;
+	case EPieceKind::Wall:
+		return 0.0;
+	default:
+		return 0.5 * Size.Thickness;
+	}
+}
+
 double FBuildPiece::StartLift(EStartPose Pose) const
 {
 	const double RestingHeight = Pose == EStartPose::OnEdge ? Size.Width : (Pose == EStartPose::Upright ? Size.Length : Size.Thickness);
-	const double RestingHalfHeight = 0.5 * RestingHeight;
-	const double HologramHalfHeight = 0.5 * (Kind == EPieceKind::Pillar ? Size.Length : Size.Thickness);
-	return RestingHalfHeight - HologramHalfHeight;
+	return 0.5 * RestingHeight - PivotHeightAboveBase();
 }
 
 FTransform FBuildPiece::ToBuildable(const FPlannedPiece& Planned) const
@@ -131,13 +184,26 @@ FTransform FBuildPiece::ToBuildable(const FPlannedPiece& Planned) const
 
 FTransform FBuildPiece::ToBuildable(const FTransform& PieceTransform) const
 {
-	if (Kind != EPieceKind::Pillar)
+	switch (Kind)
 	{
+	case EPieceKind::Pillar:
+		return HeightLaidAlongPath(PieceTransform);
+	case EPieceKind::Wall:
+	{
+		FTransform Wall = HeightLaidAlongPath(PieceTransform);
+		Wall.SetTranslation(PieceTransform.TransformPosition(FVector(-0.5 * Size.Length, 0.0, 0.0)));
+		return Wall;
+	}
+	default:
 		return PieceTransform;
 	}
+}
+
+FTransform FBuildPiece::HeightLaidAlongPath(const FTransform& PieceTransform) const
+{
 	const FVector Scale = PieceTransform.GetScale3D();
 	return FTransform(
-		PieceTransform.GetRotation() * BuildPieceTurns::PillarLyingAlongX,
+		PieceTransform.GetRotation() * BuildPieceTurns::HeightAlongPath,
 		PieceTransform.GetTranslation(),
 		FVector(Scale.Z, Scale.Y, Scale.X));
 }

@@ -2,12 +2,13 @@
 #include "Hologram/FGBuildableHologram.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"
+#include "Hologram/FGWallHologram.h"
 #include "Pieces/BuildPiece.h"
 #include "Sessions/SessionRegistry.h"
 
 bool FConstructMessage::IsCarriedBy(const AFGHologram& Hologram)
 {
-	return Hologram.IsA<AFGFoundationHologram>() || Hologram.IsA<AFGPillarHologram>();
+	return Hologram.IsA<AFGFoundationHologram>() || Hologram.IsA<AFGPillarHologram>() || Hologram.IsA<AFGWallHologram>();
 }
 
 void FConstructMessage::Serialize(FArchive& Archive, AFGHologram& Hologram)

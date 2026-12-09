@@ -99,7 +99,7 @@ protected:
 		{
 			return false;
 		}
-		const FVector PinnedLocation = this->bHasPlannedRequest ? this->PlannedRequest.StartPivot : Start.GetTransform().GetLocation();
+		const FVector PinnedLocation = this->bHasPlannedRequest ? this->Piece.ToBuildable(StartPieceTransform()).GetLocation() : Start.GetTransform().GetLocation();
 		const FVector NudgeOffset = Owner->GetActorLocation() - PinnedLocation;
 		const bool bWasNudged = !NudgeOffset.IsNearlyZero(0.01);
 		if (bWasNudged)

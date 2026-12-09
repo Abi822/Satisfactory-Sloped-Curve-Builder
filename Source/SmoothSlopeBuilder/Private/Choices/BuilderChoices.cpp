@@ -1,4 +1,5 @@
 #include "Choices/BuilderChoices.h"
+#include "Algo/Find.h"
 #include "Geometry/Common/BuildLimits.h"
 #include "Pieces/BuildPiece.h"
 
@@ -40,7 +41,13 @@ FText FBuilderChoices::NameOf(EBuildShape Shape)
 
 EBuildShape FBuilderChoices::ShapeFor(const FBuildPiece& Piece) const
 {
-	return Piece.SupportsShape(ChosenShape) ? ChosenShape : EBuildShape::SmoothSlope;
+	if (Piece.SupportsShape(ChosenShape))
+	{
+		return ChosenShape;
+	}
+	const EBuildShape* FirstSupported = Algo::FindByPredicate(BuilderShapes::InCycleOrder,
+		[&Piece](EBuildShape Candidate) { return Piece.SupportsShape(Candidate); });
+	return FirstSupported ? *FirstSupported : EBuildShape::SmoothSlope;
 }
 
 void FBuilderChoices::NextShape(const FBuildPiece& Piece)

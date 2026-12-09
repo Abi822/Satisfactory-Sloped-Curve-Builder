@@ -4,7 +4,9 @@
 #include "Equipment/FGBuildGunBuild.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"
+#include "Hologram/FGWallHologram.h"
 #include "Hooks/ConstructMessage.h"
+#include "Hooks/HologramAccess.h"
 #include "Patching/NativeHookManager.h"
 #include "Pieces/BuildPiece.h"
 #include "Sessions/LocalBuilder.h"
@@ -59,14 +61,40 @@ namespace HologramPlacementHooks
 					Scope.Override(Session->HandlePrimaryClick());
 				}
 			});
+
+		SUBSCRIBE_METHOD_VIRTUAL(HologramType::ScrollRotate, SampleHologram,
+			[](auto& Scope, auto* Self, int32 Delta, int32 Step)
+			{
+				FBuildModeSession* Session = Self->IsA(HologramType::StaticClass()) ? FSessionRegistry::FindPlayerSession(Self) : nullptr;
+				if (Session && Session->HandleScroll(Delta))
+				{
+					Scope.Cancel();
+				}
+			});
+	}
+
+	void InstallUpgradeGuardFor(AFGWallHologram* SampleWall)
+	{
+		SUBSCRIBE_METHOD_VIRTUAL(AFGWallHologram::TryUpgrade, SampleWall,
+			[](auto& Scope, AFGWallHologram* Self, const FHitResult& Hit)
+			{
+				if (LocalSessionOf<AFGWallHologram>(Self))
+				{
+					FWallHologramAccess::ForgetUpgradeTarget(*Self);
+					Scope.Override(false);
+				}
+			});
 	}
 }
 
 void FHologramHooks::Install()
 {
 	AFGFoundationHologram* SampleHologram = GetMutableDefault<AFGFoundationHologram>();
+	AFGWallHologram* SampleWall = GetMutableDefault<AFGWallHologram>();
 	HologramPlacementHooks::InstallFor(SampleHologram);
 	HologramPlacementHooks::InstallFor(GetMutableDefault<AFGPillarHologram>());
+	HologramPlacementHooks::InstallFor(SampleWall);
+	HologramPlacementHooks::InstallUpgradeGuardFor(SampleWall);
 
 	SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableHologram::PostHologramPlacement, SampleHologram,
 		[](AFGBuildableHologram* Self, const FHitResult& Hit, bool bCallForChildren)
@@ -82,16 +110,6 @@ void FHologramHooks::Install()
 		{
 			FBuildModeSession* Session = Self ? FSessionRegistry::FindPlayerSession(Self->GetHologram()) : nullptr;
 			if (Session && Session->HandleSecondaryClick())
-			{
-				Scope.Cancel();
-			}
-		});
-
-	SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableHologram::ScrollRotate, SampleHologram,
-		[](auto& Scope, AFGBuildableHologram* Self, int32 Delta, int32 Step)
-		{
-			FBuildModeSession* Session = FSessionRegistry::FindPlayerSession(Self);
-			if (Session && Session->HandleScroll(Delta))
 			{
 				Scope.Cancel();
 			}
@@ -137,5 +155,5 @@ void FHologramHooks::Install()
 			}
 		});
 
-	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope build mode added to foundations and pillars"));
+	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope build mode added to foundations, pillars and walls"));
 }

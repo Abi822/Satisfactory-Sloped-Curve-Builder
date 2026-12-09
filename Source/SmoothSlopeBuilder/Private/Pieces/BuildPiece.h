@@ -13,6 +13,7 @@ enum class EPieceKind : uint8
 	SquareFoundation,
 	HalfFoundation,
 	Pillar,
+	Wall,
 };
 
 class FBuildPiece
@@ -32,7 +33,12 @@ public:
 private:
 	static TOptional<FBuildPiece> FromFoundation(const UClass* BuildClass);
 	static TOptional<FBuildPiece> FromPillar(const UClass* BuildClass);
+	static TOptional<FBuildPiece> FromWall(const UClass* BuildClass);
 	static TOptional<FBuildPiece> FromHologramClass(const AFGHologram& Hologram);
+
+	bool LeavesOnlyAlongLength() const;
+	double PivotHeightAboveBase() const;
+	FTransform HeightLaidAlongPath(const FTransform& PieceTransform) const;
 
 	EPieceKind Kind = EPieceKind::SquareFoundation;
 	FPieceSize Size;
