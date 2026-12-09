@@ -247,7 +247,9 @@ The code is in `Source/SlopedCurveBuilder/Private`. The only asset is the see-th
 
 ### Packaging
 
-Alpakit packages the mod for the game. It's in the editor's **File** menu.
+Alpakit packages the mod for the game. You don't install it separately. It's already in the SatisfactoryModLoader
+repo as `Mods\Alpakit` and gets built along with FactoryGame, so once the editor is open you'll find **Alpakit Dev**
+and **Alpakit Release** in the **File** menu, and as the alpaca buttons on the toolbar.
 
 Close the game before packaging. Alpakit can't overwrite the mod while the game has it loaded.
 
