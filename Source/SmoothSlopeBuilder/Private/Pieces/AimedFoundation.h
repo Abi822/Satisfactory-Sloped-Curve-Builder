@@ -25,6 +25,7 @@ public:
 	bool IsRamp() const;
 	bool IsAimedAtTop() const;
 	FLevelDirections::FFourDirections LevelAxes() const;
+	FVector GridPointNearAim(double GridStep) const;
 	double SizeAlong(const FVector& Direction) const;
 	double RampTopTilt(const FVector& Direction) const;
 	TOptional<FFoundationEdge> EdgeFacing(const FVector& Direction, bool bFarEdge) const;

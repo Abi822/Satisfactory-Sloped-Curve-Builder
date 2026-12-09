@@ -6,6 +6,7 @@
 #include "Geometry/Common/LevelDirections.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"
+#include "Hooks/HologramAccess.h"
 #include "Pieces/FoundationTypes.h"
 
 namespace BuildPieceTurns
@@ -16,17 +17,28 @@ namespace BuildPieceTurns
 
 TOptional<FBuildPiece> FBuildPiece::BuiltBy(const AFGHologram* Hologram)
 {
-	if (!Hologram || Hologram->GetParentHologram())
+	const AFGBuildableHologram* BuildableHologram = Cast<AFGBuildableHologram>(Hologram);
+	if (!BuildableHologram || BuildableHologram->GetParentHologram())
 	{
 		return {};
 	}
-	if (Hologram->IsA<AFGFoundationHologram>())
+	TOptional<FBuildPiece> Piece = FromHologramClass(*BuildableHologram);
+	if (Piece)
 	{
-		return FromFoundation(Hologram->GetBuildClass());
+		Piece->GridStep = FHologramAccess::GridSnapSize(*BuildableHologram);
 	}
-	if (Hologram->IsA<AFGPillarHologram>())
+	return Piece;
+}
+
+TOptional<FBuildPiece> FBuildPiece::FromHologramClass(const AFGHologram& Hologram)
+{
+	if (Hologram.IsA<AFGFoundationHologram>())
 	{
-		return FromPillar(Hologram->GetBuildClass());
+		return FromFoundation(Hologram.GetBuildClass());
+	}
+	if (Hologram.IsA<AFGPillarHologram>())
+	{
+		return FromPillar(Hologram.GetBuildClass());
 	}
 	return {};
 }

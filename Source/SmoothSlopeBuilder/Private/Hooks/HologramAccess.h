@@ -9,4 +9,9 @@ struct FHologramAccess : AFGBuildableHologram
 	{
 		return Hologram.*(&FHologramAccess::mSnapToGuideLines);
 	}
+
+	static double GridSnapSize(const AFGBuildableHologram& Hologram)
+	{
+		return Hologram.*(&FHologramAccess::mGridSnapSize);
+	}
 };

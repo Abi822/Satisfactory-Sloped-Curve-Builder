@@ -136,13 +136,13 @@ double FSmoothBridgeSession::RoomAcross(const FAimedFoundation& Foundation, cons
 FVector FSmoothBridgeSession::SpotOn(const FAimedFoundation& Foundation) const
 {
 	const FVector Centre = Foundation.GetLocation();
-	const FVector ToAim = FVector(Foundation.GetHit().ImpactPoint) - Centre;
+	const FVector ToGridPoint = Foundation.GridPointNearAim(Piece.GetGridStep()) - Centre;
 	const FLevelDirections::FFourDirections Axes = Foundation.LevelAxes();
 	FVector Spot = Centre;
 	for (const FVector& Axis : {Axes[0], Axes[2]})
 	{
 		const double Room = RoomAcross(Foundation, Axis);
-		Spot += Axis * FMath::Clamp(FVector::DotProduct(ToAim, Axis), -Room, Room);
+		Spot += Axis * FMath::Clamp(FVector::DotProduct(ToGridPoint, Axis), -Room, Room);
 	}
 	return Spot;
 }

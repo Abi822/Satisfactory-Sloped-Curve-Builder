@@ -21,6 +21,7 @@ public:
 	static TOptional<FBuildPiece> BuiltBy(const AFGHologram* Hologram);
 
 	const FPieceSize& GetSize() const { return Size; }
+	double GetGridStep() const { return GridStep; }
 	bool FollowsPathHeading() const { return Kind != EPieceKind::SquareFoundation; }
 	bool SupportsShape(EBuildShape Shape) const;
 	int32 ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const;
@@ -31,7 +32,9 @@ public:
 private:
 	static TOptional<FBuildPiece> FromFoundation(const UClass* BuildClass);
 	static TOptional<FBuildPiece> FromPillar(const UClass* BuildClass);
+	static TOptional<FBuildPiece> FromHologramClass(const AFGHologram& Hologram);
 
 	EPieceKind Kind = EPieceKind::SquareFoundation;
 	FPieceSize Size;
+	double GridStep = 0.0;
 };

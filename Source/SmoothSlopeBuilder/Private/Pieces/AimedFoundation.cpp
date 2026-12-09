@@ -71,6 +71,13 @@ FLevelDirections::FFourDirections FAimedFoundation::LevelAxes() const
 	return FLevelDirections::FFourDirections{LevelX, -LevelX, LevelY, -LevelY};
 }
 
+FVector FAimedFoundation::GridPointNearAim(double GridStep) const
+{
+	const FVector LocalAim = Transform.InverseTransformPosition(FVector(Hit.ImpactPoint));
+	const FVector LocalGridPoint(FMath::GridSnap(LocalAim.X, GridStep), FMath::GridSnap(LocalAim.Y, GridStep), LocalAim.Z);
+	return Transform.TransformPosition(LocalGridPoint);
+}
+
 bool FAimedFoundation::RunsAlongLocalX(const FVector& Direction) const
 {
 	const FVector LevelX = FLevelDirections::LevelPart(Transform.GetUnitAxis(EAxis::X));
