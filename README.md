@@ -21,8 +21,6 @@ walls such as the Frame Window. It builds five shapes:
    `FactoryGame\Mods\SlopedCurveBuilder\SlopedCurveBuilder.uplugin`.
 4. Start the game.
 
-The download works on the Windows game from Steam and from Epic. It has no dedicated server build.
-
 To remove the mod, delete the `SlopedCurveBuilder` folder.
 
 ## Using it
