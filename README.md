@@ -234,8 +234,7 @@ cmd /c mklink /J "SatisfactoryModLoader\Mods\SlopedCurveBuilder" "path\to\Satisf
 
 ### Building
 
-Right-click `FactoryGame.uproject` and pick **Generate Visual Studio project files**. On Windows 11 it's hidden under
-**Show more options**.
+Right-click `FactoryGame.uproject` and pick **Generate Visual Studio project files**.
 
 Open `FactoryGame.sln`, set it to **Development Editor** and **Win64**, then right-click **Games > FactoryGame** in
 Solution Explorer and choose **Build**. Don't use Build Solution. The first build takes a long time because it
