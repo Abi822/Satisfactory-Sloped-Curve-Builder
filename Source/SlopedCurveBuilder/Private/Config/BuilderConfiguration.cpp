@@ -9,15 +9,15 @@
 
 namespace BuilderConfigurationWidgets
 {
-	const TCHAR* const Section = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertySection.BP_ConfigPropertySection_C");
-	const TCHAR* const Toggle = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyBool.BP_ConfigPropertyBool_C");
-	const TCHAR* const Number = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyFloat.BP_ConfigPropertyFloat_C");
-	const TCHAR* const Text = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyString.BP_ConfigPropertyString_C");
+	const TCHAR *const Section = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertySection.BP_ConfigPropertySection_C");
+	const TCHAR *const Toggle = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyBool.BP_ConfigPropertyBool_C");
+	const TCHAR *const Number = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyFloat.BP_ConfigPropertyFloat_C");
+	const TCHAR *const Text = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyString.BP_ConfigPropertyString_C");
 
 	template <typename PropertyType>
-	PropertyType* Make(UObject& Outer, const TCHAR* WidgetClassPath, const TCHAR* Name)
+	PropertyType *Make(UObject &Outer, const TCHAR *WidgetClassPath, const TCHAR *Name)
 	{
-		UClass* WidgetClass = LoadClass<PropertyType>(nullptr, WidgetClassPath);
+		UClass *WidgetClass = LoadClass<PropertyType>(nullptr, WidgetClassPath);
 		return NewObject<PropertyType>(&Outer, WidgetClass ? WidgetClass : PropertyType::StaticClass(), Name);
 	}
 }
@@ -41,29 +41,29 @@ void UBuilderConfiguration::DescribeSettings()
 	}
 	RootSection = BuilderConfigurationWidgets::Make<UConfigPropertySection>(*this, BuilderConfigurationWidgets::Section, TEXT("Root"));
 	ListDownward(*RootSection, FText::GetEmpty());
-	for (const FBuilderConfigEntry* Entry : FBuilderConfigEntries::All())
+	for (const FBuilderConfigEntry *Entry : FBuilderConfigEntries::All())
 	{
-		UConfigPropertySection* Section = SectionFor(Entry->Section);
+		UConfigPropertySection *Section = SectionFor(Entry->Section);
 		Section->SectionProperties.Add(Entry->Name, MakeProperty(*Section, *Entry));
 	}
 }
 
-UConfigPropertySection* UBuilderConfiguration::SectionFor(const TCHAR* Section)
+UConfigPropertySection *UBuilderConfiguration::SectionFor(const TCHAR *Section)
 {
-	if (TObjectPtr<UConfigProperty>* Existing = RootSection->SectionProperties.Find(Section))
+	if (TObjectPtr<UConfigProperty> *Existing = RootSection->SectionProperties.Find(Section))
 	{
 		return CastChecked<UConfigPropertySection>(*Existing);
 	}
-	UConfigPropertySection* Made = BuilderConfigurationWidgets::Make<UConfigPropertySection>(*RootSection, BuilderConfigurationWidgets::Section, Section);
+	UConfigPropertySection *Made = BuilderConfigurationWidgets::Make<UConfigPropertySection>(*RootSection, BuilderConfigurationWidgets::Section, Section);
 	Made->DisplayName = FBuilderConfigEntries::SectionName(Section);
 	ListDownward(*Made, Made->DisplayName);
 	RootSection->SectionProperties.Add(Section, Made);
 	return Made;
 }
 
-void UBuilderConfiguration::ListDownward(UConfigPropertySection& Section, const FText& Header)
+void UBuilderConfiguration::ListDownward(UConfigPropertySection &Section, const FText &Header)
 {
-	if (UCP_Section* Listed = Cast<UCP_Section>(&Section))
+	if (UCP_Section *Listed = Cast<UCP_Section>(&Section))
 	{
 		Listed->WidgetType = ECP_SectionWidgetType::CPS_Vertical;
 		Listed->HasHeader = !Header.IsEmpty();
@@ -71,14 +71,14 @@ void UBuilderConfiguration::ListDownward(UConfigPropertySection& Section, const 
 	}
 }
 
-UConfigProperty* UBuilderConfiguration::MakeProperty(UObject& Outer, const FBuilderConfigEntry& Entry) const
+UConfigProperty *UBuilderConfiguration::MakeProperty(UObject &Outer, const FBuilderConfigEntry &Entry) const
 {
-	UConfigProperty* Made = nullptr;
+	UConfigProperty *Made = nullptr;
 	switch (Entry.Type)
 	{
 	case EBuilderConfigType::Key:
 	{
-		UConfigPropertyString* Key = BuilderConfigurationWidgets::Make<UConfigPropertyString>(Outer, BuilderConfigurationWidgets::Text, Entry.Name);
+		UConfigPropertyString *Key = BuilderConfigurationWidgets::Make<UConfigPropertyString>(Outer, BuilderConfigurationWidgets::Text, Entry.Name);
 		Key->DefaultValue = Entry.DefaultKey;
 		Key->Value = Entry.DefaultKey;
 		Made = Key;
@@ -86,7 +86,7 @@ UConfigProperty* UBuilderConfiguration::MakeProperty(UObject& Outer, const FBuil
 	}
 	case EBuilderConfigType::Toggle:
 	{
-		UConfigPropertyBool* Toggle = BuilderConfigurationWidgets::Make<UConfigPropertyBool>(Outer, BuilderConfigurationWidgets::Toggle, Entry.Name);
+		UConfigPropertyBool *Toggle = BuilderConfigurationWidgets::Make<UConfigPropertyBool>(Outer, BuilderConfigurationWidgets::Toggle, Entry.Name);
 		Toggle->DefaultValue = Entry.bDefaultToggle;
 		Toggle->Value = Entry.bDefaultToggle;
 		Made = Toggle;
@@ -94,10 +94,10 @@ UConfigProperty* UBuilderConfiguration::MakeProperty(UObject& Outer, const FBuil
 	}
 	default:
 	{
-		UConfigPropertyFloat* Number = BuilderConfigurationWidgets::Make<UConfigPropertyFloat>(Outer, BuilderConfigurationWidgets::Number, Entry.Name);
+		UConfigPropertyFloat *Number = BuilderConfigurationWidgets::Make<UConfigPropertyFloat>(Outer, BuilderConfigurationWidgets::Number, Entry.Name);
 		Number->DefaultValue = Entry.DefaultNumber;
 		Number->Value = Entry.DefaultNumber;
-		if (UCP_Float* Slider = Cast<UCP_Float>(Number))
+		if (UCP_Float *Slider = Cast<UCP_Float>(Number))
 		{
 			Slider->WidgetType = ECP_FloatWidgetType::CPF_Slider;
 			Slider->MinValue = Entry.LowestNumber;

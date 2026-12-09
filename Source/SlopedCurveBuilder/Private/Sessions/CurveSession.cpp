@@ -32,7 +32,7 @@ FCurveRequest FCurveSession::RequestTowardsAim()
 	return Request;
 }
 
-void FCurveSession::AimReachAlong(FCurveRequest& Request) const
+void FCurveSession::AimReachAlong(FCurveRequest &Request) const
 {
 	const double AimAlong = FVector::DotProduct(Request.Direction(), LevelOffsetToAim());
 	const double PieceLength = Piece.GetSize().ClampedLength();
@@ -40,7 +40,7 @@ void FCurveSession::AimReachAlong(FCurveRequest& Request) const
 	Request.ReachInPieces = FMath::Clamp(AimedReach, Request.BendInPieces, FBuildLimits::MaxLengthInPieces);
 }
 
-void FCurveSession::AimEndAbove(FCurveRequest& Request) const
+void FCurveSession::AimEndAbove(FCurveRequest &Request) const
 {
 	const int32 AimedSteps = FMath::RoundToInt((Request.StartTopHeight() - AimedEnd().Z) / FBuildLimits::EndHeightStep) - WheelSteps;
 	const int32 EndSteps = FBuildLimits::ClampEndHeightSteps(AimedSteps);
@@ -51,15 +51,15 @@ void FCurveSession::AimEndAbove(FCurveRequest& Request) const
 	Request.EndDrop = FittingSteps * FBuildLimits::EndHeightStep;
 }
 
-int32 FCurveSession::FewestEndSteps(const FCurveRequest& Request, bool bClimbs) const
+int32 FCurveSession::FewestEndSteps(const FCurveRequest &Request, bool bClimbs) const
 {
-	const FPieceSize& Size = Piece.GetSize();
+	const FPieceSize &Size = Piece.GetSize();
 	const double BendSize = Request.BendInPieces * Size.ClampedLength();
 	const double NeededHeight = Request.BendCountAlongPath() * BendSize - (bClimbs ? Size.ClampedThickness() : 0.0);
 	return FMath::Clamp(FMath::CeilToInt((NeededHeight - 0.5) / FBuildLimits::EndHeightStep), 0, FBuildLimits::MaxEndHeightSteps);
 }
 
-void FCurveSession::AimEndBeside(FCurveRequest& Request) const
+void FCurveSession::AimEndBeside(FCurveRequest &Request) const
 {
 	const double Aside = FVector::DotProduct(LevelOffsetToAim(), FLevelDirections::RightOf(Request.Direction()));
 	const double InnerFace = 0.5 * Piece.GetSize().ClampedThickness();
@@ -69,9 +69,9 @@ void FCurveSession::AimEndBeside(FCurveRequest& Request) const
 	Request.EndDrop = EndSteps * FBuildLimits::EndHeightStep;
 }
 
-void FCurveSession::AimArch(FCurveRequest& Request) const
+void FCurveSession::AimArch(FCurveRequest &Request) const
 {
-	const FPieceSize& Size = Piece.GetSize();
+	const FPieceSize &Size = Piece.GetSize();
 	const double PieceLength = Size.ClampedLength();
 	Request.Placement = ECurvePlacement::Vertical;
 	const double Across = FVector::DotProduct(Request.TowardEnd(), LevelOffsetToAim());
@@ -84,7 +84,7 @@ void FCurveSession::AimArch(FCurveRequest& Request) const
 
 EStartPose FCurveSession::StartPose() const
 {
-	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	const FBuilderChoices &Choices = FBuilderChoices::Local();
 	if (Choices.IsHorizontal(GetShape()))
 	{
 		return EStartPose::OnEdge;
@@ -94,11 +94,11 @@ EStartPose FCurveSession::StartPose() const
 
 bool FCurveSession::LaysWidthAlongPath() const
 {
-	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	const FBuilderChoices &Choices = FBuilderChoices::Local();
 	return Choices.IsHorizontal(GetShape()) != Choices.IsOnItsSide(GetShape());
 }
 
-FTransform FCurveSession::StartPieceTransform(const FCurveRequest& Request) const
+FTransform FCurveSession::StartPieceTransform(const FCurveRequest &Request) const
 {
 	return FCurvePlanner::StartPiece(Request);
 }
@@ -118,10 +118,10 @@ void FCurveSession::ScrollWhileChoosingEnd(int32 Delta)
 	WheelSteps += Delta > 0 ? 1 : -1;
 }
 
-void FCurveSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
+void FCurveSession::AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const
 {
 	TPlacedStartSession::AddKeyPanelRows(OutRows);
-	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	const FBuilderChoices &Choices = FBuilderChoices::Local();
 	const bool bIsHorizontal = Choices.IsHorizontal(GetShape());
 	OutRows.Add(FKeyPanelRows::Placement(bIsHorizontal));
 	if (Piece.CanLieWidthAlongPath())
@@ -139,11 +139,11 @@ void FCurveSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
 	}
 }
 
-void FCurveSession::AddEndRows(TArray<FKeyPanelRow>& OutRows) const
+void FCurveSession::AddEndRows(TArray<FKeyPanelRow> &OutRows) const
 {
 	if (PlannedRequest.FormsArch())
 	{
-		const FPieceSize& Size = Piece.GetSize();
+		const FPieceSize &Size = Piece.GetSize();
 		OutRows.Add(FKeyPanelRows::ArchSpan(FMath::Abs(PlannedRequest.EndDrop) + Size.ClampedThickness()));
 		OutRows.Add(FKeyPanelRows::ArchHeight((PlannedRequest.ReachInPieces + 1) * Size.ClampedLength()));
 		return;
@@ -163,12 +163,12 @@ double FCurveSession::BendMetres() const
 
 FString FCurveSession::DescribeBuild() const
 {
-	const FShapeSummary& Shape = Plan.Summary;
-	const TCHAR* PlacementName = PlannedRequest.FormsArch()
-		? TEXT("arch")
-		: PlannedRequest.Placement == ECurvePlacement::Vertical
-		? (PlannedRequest.Climbs() ? TEXT("up") : TEXT("down"))
-		: (PlannedRequest.Placement == ECurvePlacement::HorizontalRight ? TEXT("right") : TEXT("left"));
+	const FShapeSummary &Shape = Plan.Summary;
+	const TCHAR *PlacementName = PlannedRequest.FormsArch()
+									 ? TEXT("arch")
+								 : PlannedRequest.Placement == ECurvePlacement::Vertical
+									 ? (PlannedRequest.Climbs() ? TEXT("up") : TEXT("down"))
+									 : (PlannedRequest.Placement == ECurvePlacement::HorizontalRight ? TEXT("right") : TEXT("left"));
 	return FString::Printf(
 		TEXT("%s: built %d pieces of %s (%s %.0f cm, reach %d, bend %d, %d wide; %d bend pieces, largest step %.2f deg, %.3f to %.3f long)"),
 		*FBuilderChoices::NameOf(GetShape()).ToString(), Plan.Pieces.Num(), *BuildClassName(), PlacementName,

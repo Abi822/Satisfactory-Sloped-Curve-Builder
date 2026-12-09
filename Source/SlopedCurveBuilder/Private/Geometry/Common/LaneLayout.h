@@ -10,9 +10,9 @@ struct FLaneLayout
 	static FLaneOffsets Offsets(int32 LaneCount, double LaneWidth);
 	static FLaneOffsets StackedOffsets(int32 LaneCount, double LaneHeight);
 	static int32 PlacedLaneIndex(int32 LaneCount);
-	static void SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector& Right, TArray<FPlannedPiece>& OutPieces);
-	static void StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece>& OutPieces);
+	static void SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector &Right, TArray<FPlannedPiece> &OutPieces);
+	static void StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece> &OutPieces);
 
 private:
-	static void CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector& Across, TArray<FPlannedPiece>& OutPieces);
+	static void CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector &Across, TArray<FPlannedPiece> &OutPieces);
 };

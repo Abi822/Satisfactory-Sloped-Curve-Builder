@@ -12,7 +12,7 @@ public:
 	using TPlacedStartSession::TPlacedStartSession;
 
 	virtual EBuildShape GetShape() const override { return EBuildShape::SmoothSlope; }
-	virtual void AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const override;
+	virtual void AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const override;
 
 protected:
 	virtual FSlopeRequest RequestTowardsAim() override;
@@ -21,7 +21,7 @@ protected:
 
 private:
 	void RememberAimedRamp();
-	bool TryEndOnAimedRamp(FSlopeRequest& Request) const;
+	bool TryEndOnAimedRamp(FSlopeRequest &Request) const;
 
 	TOptional<FAimedSupport> AimedRamp;
 };

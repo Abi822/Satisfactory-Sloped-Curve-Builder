@@ -16,6 +16,6 @@ struct FPlacedStartRequest
 
 protected:
 	bool IsStartWithinLimits() const;
-	bool HasSameStartAs(const FPlacedStartRequest& Other) const;
-	void SerializeStart(FArchive& Archive);
+	bool HasSameStartAs(const FPlacedStartRequest &Other) const;
+	void SerializeStart(FArchive &Archive);
 };

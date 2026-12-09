@@ -8,10 +8,10 @@ class UMaterialInstanceDynamic;
 
 struct FPreviewBehindWalls
 {
-	static void ShowOn(AActor& Hologram);
-	static void RemoveFrom(AActor& Hologram);
+	static void ShowOn(AActor &Hologram);
+	static void RemoveFrom(AActor &Hologram);
 
 private:
-	static TStrongObjectPtr<UMaterialInstanceDynamic>& LoadedMaterial();
-	static UMaterialInstanceDynamic* LoadMaterial();
+	static TStrongObjectPtr<UMaterialInstanceDynamic> &LoadedMaterial();
+	static UMaterialInstanceDynamic *LoadMaterial();
 };

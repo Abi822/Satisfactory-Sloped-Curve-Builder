@@ -12,26 +12,20 @@ namespace BridgeRequestChecks
 
 bool FBridgeEnd::IsWithinLimits() const
 {
-	return !TopEdge.ContainsNaN()
-		&& TopEdge.GetAbsMax() < FBuildLimits::MaxCoordinate
-		&& BridgeRequestChecks::IsUsableAngle(TiltDegrees)
-		&& BridgeRequestChecks::IsUsableAngle(FaceLeanDegrees);
+	return !TopEdge.ContainsNaN() && TopEdge.GetAbsMax() < FBuildLimits::MaxCoordinate && BridgeRequestChecks::IsUsableAngle(TiltDegrees) && BridgeRequestChecks::IsUsableAngle(FaceLeanDegrees);
 }
 
 bool FBridgeEnd::IsLevel() const
 {
-	return FMath::Abs(TiltDegrees) <= FBuildLimits::BridgeLevelTiltDegrees
-		&& FMath::Abs(FaceLeanDegrees) <= FBuildLimits::BridgeLevelTiltDegrees;
+	return FMath::Abs(TiltDegrees) <= FBuildLimits::BridgeLevelTiltDegrees && FMath::Abs(FaceLeanDegrees) <= FBuildLimits::BridgeLevelTiltDegrees;
 }
 
-bool FBridgeEnd::operator==(const FBridgeEnd& Other) const
+bool FBridgeEnd::operator==(const FBridgeEnd &Other) const
 {
-	return TopEdge.Equals(Other.TopEdge, 0.01)
-		&& FMath::IsNearlyEqual(TiltDegrees, Other.TiltDegrees, 0.0001)
-		&& FMath::IsNearlyEqual(FaceLeanDegrees, Other.FaceLeanDegrees, 0.0001);
+	return TopEdge.Equals(Other.TopEdge, 0.01) && FMath::IsNearlyEqual(TiltDegrees, Other.TiltDegrees, 0.0001) && FMath::IsNearlyEqual(FaceLeanDegrees, Other.FaceLeanDegrees, 0.0001);
 }
 
-FArchive& operator<<(FArchive& Archive, FBridgeEnd& End)
+FArchive &operator<<(FArchive &Archive, FBridgeEnd &End)
 {
 	Archive << End.TopEdge;
 	Archive << End.TiltDegrees;
@@ -52,34 +46,15 @@ FVector FBridgeRequest::EntryDirection() const
 
 bool FBridgeRequest::IsWithinLimits() const
 {
-	return FMath::IsFinite(YawDegrees)
-		&& Start.IsWithinLimits()
-		&& End.IsWithinLimits()
-		&& EndQuarterTurns >= -1 && EndQuarterTurns <= 1
-		&& (bBendsSideways || EndQuarterTurns == 0)
-		&& !(bArches && bBendsSideways)
-		&& LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount
-		&& FMath::Abs(MiddleLiftSteps) <= FBuildLimits::MaxBridgeMiddleLiftSteps
-		&& FMath::IsFinite(UprightInset) && FMath::Abs(UprightInset) <= FBuildLimits::MaxBridgeUprightInset
-		&& FVector::Dist(Start.TopEdge, End.TopEdge) <= FBuildLimits::MaxLengthInPieces * PieceSize.Length;
+	return FMath::IsFinite(YawDegrees) && Start.IsWithinLimits() && End.IsWithinLimits() && EndQuarterTurns >= -1 && EndQuarterTurns <= 1 && (bBendsSideways || EndQuarterTurns == 0) && !(bArches && bBendsSideways) && LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount && FMath::Abs(MiddleLiftSteps) <= FBuildLimits::MaxBridgeMiddleLiftSteps && FMath::IsFinite(UprightInset) && FMath::Abs(UprightInset) <= FBuildLimits::MaxBridgeUprightInset && FVector::Dist(Start.TopEdge, End.TopEdge) <= FBuildLimits::MaxLengthInPieces * PieceSize.Length;
 }
 
-bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
+bool FBridgeRequest::operator==(const FBridgeRequest &Other) const
 {
-	return FMath::IsNearlyEqual(YawDegrees, Other.YawDegrees, 0.001)
-		&& Start == Other.Start
-		&& End == Other.End
-		&& bBendsSideways == Other.bBendsSideways
-		&& bArches == Other.bArches
-		&& EndQuarterTurns == Other.EndQuarterTurns
-		&& LaneCount == Other.LaneCount
-		&& bCanLeaveVertically == Other.bCanLeaveVertically
-		&& FMath::IsNearlyEqual(UprightInset, Other.UprightInset, 0.01)
-		&& MiddleLiftSteps == Other.MiddleLiftSteps
-		&& PieceSize == Other.PieceSize;
+	return FMath::IsNearlyEqual(YawDegrees, Other.YawDegrees, 0.001) && Start == Other.Start && End == Other.End && bBendsSideways == Other.bBendsSideways && bArches == Other.bArches && EndQuarterTurns == Other.EndQuarterTurns && LaneCount == Other.LaneCount && bCanLeaveVertically == Other.bCanLeaveVertically && FMath::IsNearlyEqual(UprightInset, Other.UprightInset, 0.01) && MiddleLiftSteps == Other.MiddleLiftSteps && PieceSize == Other.PieceSize;
 }
 
-FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request)
+FArchive &operator<<(FArchive &Archive, FBridgeRequest &Request)
 {
 	Archive << Request.YawDegrees;
 	Archive << Request.Start;

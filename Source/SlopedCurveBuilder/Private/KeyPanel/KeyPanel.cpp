@@ -17,15 +17,15 @@ namespace KeyPanelTiming
 	constexpr int32 ViewportLayer = 1000;
 }
 
-FKeyPanel& FKeyPanel::Local()
+FKeyPanel &FKeyPanel::Local()
 {
-	static FKeyPanel* Panel = new FKeyPanel();
+	static FKeyPanel *Panel = new FKeyPanel();
 	return *Panel;
 }
 
-void FKeyPanel::Show(const APlayerController& Controller, TConstArrayView<FKeyPanelRow> Rows)
+void FKeyPanel::Show(const APlayerController &Controller, TConstArrayView<FKeyPanelRow> Rows)
 {
-	UWorld* World = Controller.GetWorld();
+	UWorld *World = Controller.GetWorld();
 	if (!World)
 	{
 		return;
@@ -43,9 +43,9 @@ void FKeyPanel::Show(const APlayerController& Controller, TConstArrayView<FKeyPa
 	LastShownSeconds = FPlatformTime::Seconds();
 }
 
-void FKeyPanel::AttachTo(UWorld& World)
+void FKeyPanel::AttachTo(UWorld &World)
 {
-	if (UGameViewportClient* PreviousViewport = AttachedViewport.Get(); PreviousViewport && Root.IsValid())
+	if (UGameViewportClient *PreviousViewport = AttachedViewport.Get(); PreviousViewport && Root.IsValid())
 	{
 		PreviousViewport->RemoveViewportWidgetContent(Root.ToSharedRef());
 	}
@@ -60,23 +60,18 @@ void FKeyPanel::AttachTo(UWorld& World)
 	}
 
 	Root = SNew(SBox)
-		.Visibility(TAttribute<EVisibility>::CreateRaw(this, &FKeyPanel::CurrentVisibility))
-		[
-			SNew(SScaleBox)
-			.Stretch(EStretch::ScaleToFitY)
-			.HAlign(HAlign_Left)
-			.VAlign(VAlign_Top)
-			[
-				SNew(SBox)
-				.HeightOverride_Lambda([] { return FOptionalSize(FKeyPanelStyle::ScreenHeight()); })
-				.HAlign(HAlign_Left)
-				.VAlign(VAlign_Top)
-				.Padding_Static(&FKeyPanelStyle::PanelPadding)
-				[
-					SAssignNew(RowList, SVerticalBox)
-				]
-			]
-		];
+			   .Visibility(TAttribute<EVisibility>::CreateRaw(this, &FKeyPanel::CurrentVisibility))
+				   [SNew(SScaleBox)
+						.Stretch(EStretch::ScaleToFitY)
+						.HAlign(HAlign_Left)
+						.VAlign(VAlign_Top)
+							[SNew(SBox)
+								 .HeightOverride_Lambda([]
+														{ return FOptionalSize(FKeyPanelStyle::ScreenHeight()); })
+								 .HAlign(HAlign_Left)
+								 .VAlign(VAlign_Top)
+								 .Padding_Static(&FKeyPanelStyle::PanelPadding)
+									 [SAssignNew(RowList, SVerticalBox)]]];
 	AttachedViewport->AddViewportWidgetContent(Root.ToSharedRef(), KeyPanelTiming::ViewportLayer);
 }
 
@@ -88,55 +83,24 @@ void FKeyPanel::ShowRows(TConstArrayView<FKeyPanelRow> Rows)
 	}
 	ShownRows = TArray<FKeyPanelRow>(Rows);
 	RowList->ClearChildren();
-	for (const FKeyPanelRow& Row : ShownRows)
+	for (const FKeyPanelRow &Row : ShownRows)
 	{
 		RowList->AddSlot()
 			.AutoHeight()
 			.HAlign(HAlign_Left)
 			.Padding(FKeyPanelStyle::RowSlotPadding)
-			[
-				MakeRow(Row)
-			];
+				[MakeRow(Row)];
 	}
 }
 
-TSharedRef<SWidget> FKeyPanel::MakeRow(const FKeyPanelRow& Row) const
+TSharedRef<SWidget> FKeyPanel::MakeRow(const FKeyPanelRow &Row) const
 {
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot()
-		.AutoHeight()
-		[
-			SNew(SBorder)
-			.BorderImage(Style.LabelBackground())
-			.Padding(FKeyPanelStyle::LabelPadding)
-			.HAlign(HAlign_Center)
-			[
-				SNew(STextBlock)
-				.Text(Row.Label)
-				.Font(Style.LabelFont())
-				.ColorAndOpacity(FKeyPanelStyle::TextColor)
-			]
-		]
-		+ SVerticalBox::Slot()
-		.AutoHeight()
-		.HAlign(HAlign_Center)
-		.Padding(FKeyPanelStyle::KeySlotPadding)
-		[
-			SNew(SBorder)
-			.BorderImage(Style.KeyBackground())
-			.Padding(FKeyPanelStyle::KeyPadding)
-			[
-				SNew(STextBlock)
-				.Text(Row.Keys)
-				.Font(Style.KeyFont())
-				.ColorAndOpacity(FKeyPanelStyle::TextColor)
-			]
-		];
+	return SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(Style.LabelBackground()).Padding(FKeyPanelStyle::LabelPadding).HAlign(HAlign_Center)[SNew(STextBlock).Text(Row.Label).Font(Style.LabelFont()).ColorAndOpacity(FKeyPanelStyle::TextColor)]] + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FKeyPanelStyle::KeySlotPadding)[SNew(SBorder).BorderImage(Style.KeyBackground()).Padding(FKeyPanelStyle::KeyPadding)[SNew(STextBlock).Text(Row.Keys).Font(Style.KeyFont()).ColorAndOpacity(FKeyPanelStyle::TextColor)]];
 }
 
 bool FKeyPanel::IsMenuOpen() const
 {
-	const APlayerController* Controller = ShowingController.Get();
+	const APlayerController *Controller = ShowingController.Get();
 	return Controller && Controller->ShouldShowMouseCursor();
 }
 

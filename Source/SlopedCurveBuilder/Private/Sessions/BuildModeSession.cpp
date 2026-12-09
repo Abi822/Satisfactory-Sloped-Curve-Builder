@@ -11,11 +11,8 @@
 #include "SlopedCurveBuilderModule.h"
 #include "TimerManager.h"
 
-FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
-	: Piece(FBuildPiece::BuiltBy(&InHologram).Get(FBuildPiece()))
-	, EndHeightSteps(CarryOver.EndHeightSteps)
-	, PieceAsBuilt(Piece)
-	, Hologram(&InHologram)
+FBuildModeSession::FBuildModeSession(AFGBuildableHologram &InHologram, const FSessionCarryOver &CarryOver)
+	: Piece(FBuildPiece::BuiltBy(&InHologram).Get(FBuildPiece())), EndHeightSteps(CarryOver.EndHeightSteps), PieceAsBuilt(Piece), Hologram(&InHologram)
 {
 }
 
@@ -31,19 +28,19 @@ FSessionCarryOver FBuildModeSession::CarryOver() const
 	return Carried;
 }
 
-void FBuildModeSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
+void FBuildModeSession::AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const
 {
 	OutRows.Add(FKeyPanelRows::Shape(GetShape()));
 }
 
-bool FBuildModeSession::IsOwnedBy(const AFGHologram* Candidate) const
+bool FBuildModeSession::IsOwnedBy(const AFGHologram *Candidate) const
 {
 	return Candidate && Hologram.Get() == Candidate;
 }
 
 FString FBuildModeSession::BuildClassName() const
 {
-	const AFGBuildableHologram* Owner = GetHologram();
+	const AFGBuildableHologram *Owner = GetHologram();
 	return GetNameSafe(Owner ? Owner->GetBuildClass() : nullptr);
 }
 
@@ -54,24 +51,24 @@ bool FBuildModeSession::ShowsWholePlan() const
 
 bool FBuildModeSession::IsHeldInPlace() const
 {
-	const AFGBuildableHologram* Owner = GetHologram();
+	const AFGBuildableHologram *Owner = GetHologram();
 	return Owner && Owner->IsHologramLocked() && Step == ESessionStep::ChoosingEnd && !bBuildRequested;
 }
 
 void FBuildModeSession::ReleaseHologramLock()
 {
-	AFGBuildableHologram* Owner = GetHologram();
+	AFGBuildableHologram *Owner = GetHologram();
 	if (Owner && Owner->IsHologramLocked())
 	{
 		Owner->LockHologramPosition(false);
 	}
 }
 
-void FBuildModeSession::PinHologramAt(const FTransform& Transform)
+void FBuildModeSession::PinHologramAt(const FTransform &Transform)
 {
 	PinnedRotation = Transform.GetRotation();
 	PinnedLocation = Transform.GetLocation();
-	if (AFGBuildableHologram* Owner = GetHologram())
+	if (AFGBuildableHologram *Owner = GetHologram())
 	{
 		Owner->SetActorLocationAndRotation(Transform.GetLocation(), Transform.GetRotation());
 	}
@@ -79,13 +76,13 @@ void FBuildModeSession::PinHologramAt(const FTransform& Transform)
 
 FVector FBuildModeSession::NudgeSincePinned() const
 {
-	const AFGBuildableHologram* Owner = GetHologram();
+	const AFGBuildableHologram *Owner = GetHologram();
 	return Owner ? Owner->GetActorLocation() - PinnedLocation : FVector::ZeroVector;
 }
 
 void FBuildModeSession::KeepPinnedRotation() const
 {
-	AFGBuildableHologram* Owner = GetHologram();
+	AFGBuildableHologram *Owner = GetHologram();
 	if (Owner && PinnedRotation && !Owner->GetActorQuat().Equals(*PinnedRotation, UE_KINDA_SMALL_NUMBER))
 	{
 		Owner->SetActorRotation(*PinnedRotation);
@@ -106,7 +103,7 @@ void FBuildModeSession::ReturnToStart()
 	ResetPlan(EBuildProblem::None);
 }
 
-void FBuildModeSession::RememberAim(const FHitResult& Hit)
+void FBuildModeSession::RememberAim(const FHitResult &Hit)
 {
 	if (IsHeldInPlace())
 	{
@@ -121,7 +118,7 @@ bool FBuildModeSession::WantsVanillaSnap() const
 	return LastPlacementFrame != GFrameCounter && Step == ESessionStep::ChoosingStart && !bBuildRequested && Piece.SnapsToFoundationEdges();
 }
 
-void FBuildModeSession::RememberVanillaSnap(bool bSnapped, const FTransform& SnappedTransform)
+void FBuildModeSession::RememberVanillaSnap(bool bSnapped, const FTransform &SnappedTransform)
 {
 	VanillaSnap = SnappedTransform;
 	VanillaSnapFrame = bSnapped ? GFrameCounter : 0;
@@ -132,7 +129,7 @@ TOptional<FTransform> FBuildModeSession::VanillaSnapThisFrame() const
 	return VanillaSnapFrame == GFrameCounter ? TOptional<FTransform>(VanillaSnap) : TOptional<FTransform>();
 }
 
-bool FBuildModeSession::PlaceHologram(const FHitResult& Hit)
+bool FBuildModeSession::PlaceHologram(const FHitResult &Hit)
 {
 	if (LastPlacementFrame == GFrameCounter)
 	{
@@ -148,7 +145,7 @@ bool FBuildModeSession::PlaceHologram(const FHitResult& Hit)
 	return bPinnedThisFrame;
 }
 
-void FBuildModeSession::RefreshPreview(const FHitResult& Hit)
+void FBuildModeSession::RefreshPreview(const FHitResult &Hit)
 {
 	if (LastPlacementFrame != GFrameCounter)
 	{
@@ -159,7 +156,7 @@ void FBuildModeSession::RefreshPreview(const FHitResult& Hit)
 
 void FBuildModeSession::ShowPreview()
 {
-	AFGBuildableHologram* Owner = GetHologram();
+	AFGBuildableHologram *Owner = GetHologram();
 	if (!Owner)
 	{
 		return;
@@ -183,7 +180,7 @@ bool FBuildModeSession::HandlePrimaryClick()
 		}
 		return false;
 	}
-	AFGBuildableHologram* Owner = GetHologram();
+	AFGBuildableHologram *Owner = GetHologram();
 	if (!Owner || !Plan.CanBuild() || !Owner->CanConstruct())
 	{
 		return false;
@@ -209,8 +206,8 @@ bool FBuildModeSession::HandleScroll(int32 Delta)
 	{
 		return false;
 	}
-	const AFGBuildableHologram* Owner = GetHologram();
-	const APlayerController* Controller = Owner ? FLocalBuilder::ControllerOf(*Owner) : nullptr;
+	const AFGBuildableHologram *Owner = GetHologram();
+	const APlayerController *Controller = Owner ? FLocalBuilder::ControllerOf(*Owner) : nullptr;
 	if (FBuilderChoices::HasBend(GetShape()) && Controller && FBuilderKeys::IsBendKeyHeld(*Controller))
 	{
 		return true;
@@ -250,22 +247,22 @@ void FBuildModeSession::FollowWhileHeld()
 	}
 }
 
-AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstructionID ConstructionId)
+AActor *FBuildModeSession::Construct(TArray<AActor *> &OutChildren, FNetConstructionID ConstructionId)
 {
 	PlanReceivedRequestOnce();
-	AFGBuildableHologram* Owner = GetHologram();
+	AFGBuildableHologram *Owner = GetHologram();
 	if (!Owner || !Plan.CanBuild())
 	{
 		return nullptr;
 	}
 
 	const FTransform HologramTransform = Owner->GetActorTransform();
-	AActor* FirstBuilt = nullptr;
+	AActor *FirstBuilt = nullptr;
 	int32 InstanceCounter = 0;
-	for (const FPlannedPiece& PlannedPiece : Plan.Pieces)
+	for (const FPlannedPiece &PlannedPiece : Plan.Pieces)
 	{
 		const FTransform RelativeTransform = Piece.ToBuildable(PlannedPiece).GetRelativeTransform(HologramTransform);
-		AFGBuildable* Built = Owner->ConstructInstance(RelativeTransform, OutChildren, ConstructionId, InstanceCounter++);
+		AFGBuildable *Built = Owner->ConstructInstance(RelativeTransform, OutChildren, ConstructionId, InstanceCounter++);
 		if (!FirstBuilt)
 		{
 			FirstBuilt = Built;
@@ -275,7 +272,7 @@ AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstruct
 	return FirstBuilt;
 }
 
-void FBuildModeSession::AcceptReceivedRequest(FArchive& Archive)
+void FBuildModeSession::AcceptReceivedRequest(FArchive &Archive)
 {
 	SerializeRequest(Archive);
 	bReceivedFromClient = true;
@@ -300,7 +297,7 @@ void FBuildModeSession::PlanReceivedRequestOnce()
 
 void FBuildModeSession::End()
 {
-	if (AFGBuildableHologram* Owner = GetHologram())
+	if (AFGBuildableHologram *Owner = GetHologram())
 	{
 		FHologramPreview::Clear(*Owner);
 	}
@@ -308,21 +305,20 @@ void FBuildModeSession::End()
 
 void FBuildModeSession::ScheduleReturnToStart()
 {
-	AFGBuildableHologram* Owner = GetHologram();
-	UWorld* World = Owner ? Owner->GetWorld() : nullptr;
+	AFGBuildableHologram *Owner = GetHologram();
+	UWorld *World = Owner ? Owner->GetWorld() : nullptr;
 	if (!World)
 	{
 		return;
 	}
 
 	const FTimerDelegate ReturnToStartLater = FTimerDelegate::CreateLambda([WeakHologram = Hologram]()
-	{
+																		   {
 		FBuildModeSession* Session = FSessionRegistry::FindPlayerSession(WeakHologram.Get());
 		if (Session)
 		{
 			Session->ReturnToStart();
-		}
-	});
+		} });
 
 	if (World->GetNetMode() == NM_Client)
 	{

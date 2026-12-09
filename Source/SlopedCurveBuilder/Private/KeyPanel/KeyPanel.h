@@ -14,16 +14,16 @@ class UWorld;
 class FKeyPanel
 {
 public:
-	static FKeyPanel& Local();
+	static FKeyPanel &Local();
 
-	void Show(const APlayerController& Controller, TConstArrayView<FKeyPanelRow> Rows);
+	void Show(const APlayerController &Controller, TConstArrayView<FKeyPanelRow> Rows);
 
 private:
 	FKeyPanel() = default;
 
-	void AttachTo(UWorld& World);
+	void AttachTo(UWorld &World);
 	void ShowRows(TConstArrayView<FKeyPanelRow> Rows);
-	TSharedRef<SWidget> MakeRow(const FKeyPanelRow& Row) const;
+	TSharedRef<SWidget> MakeRow(const FKeyPanelRow &Row) const;
 	bool IsMenuOpen() const;
 	EVisibility CurrentVisibility() const;
 

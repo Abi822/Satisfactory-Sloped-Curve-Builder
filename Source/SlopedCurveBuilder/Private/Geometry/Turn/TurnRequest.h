@@ -12,6 +12,6 @@ struct FTurnRequest : FPlacedStartRequest
 	double TurnSign() const { return bTurnsRight ? 1.0 : -1.0; }
 	bool IsWithinLimits() const;
 
-	bool operator==(const FTurnRequest& Other) const;
-	friend FArchive& operator<<(FArchive& Archive, FTurnRequest& Request);
+	bool operator==(const FTurnRequest &Other) const;
+	friend FArchive &operator<<(FArchive &Archive, FTurnRequest &Request);
 };

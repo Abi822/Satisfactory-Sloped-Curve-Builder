@@ -45,11 +45,11 @@ struct FTiltShape
 	double LargestStep = 0.0;
 
 	int32 EaseOutSteps() const { return PieceCount - MiddleCount - EaseInSteps + 2; }
-	double EaseInStep(const FSideViewGap& Gap) const { return (PeakTilt - Gap.StartTilt) / EaseInSteps; }
-	double EaseOutStep(const FSideViewGap& Gap) const { return (Gap.EndTilt - PeakTilt) / EaseOutSteps(); }
+	double EaseInStep(const FSideViewGap &Gap) const { return (PeakTilt - Gap.StartTilt) / EaseInSteps; }
+	double EaseOutStep(const FSideViewGap &Gap) const { return (Gap.EndTilt - PeakTilt) / EaseOutSteps(); }
 	int32 MiddleAtPeakCount() const { return (MiddleCount + 1) / 2; }
-	bool StartsGentlyEnough(const FSideViewGap& Gap) const { return FMath::Abs(EaseInStep(Gap)) <= Gap.LargestAllowedStartStep + 1.e-9; }
+	bool StartsGentlyEnough(const FSideViewGap &Gap) const { return FMath::Abs(EaseInStep(Gap)) <= Gap.LargestAllowedStartStep + 1.e-9; }
 
-	TArray<double> PieceTilts(const FSideViewGap& Gap, double MiddleDip) const;
+	TArray<double> PieceTilts(const FSideViewGap &Gap, double MiddleDip) const;
 	FShapeSummary Summarize() const;
 };

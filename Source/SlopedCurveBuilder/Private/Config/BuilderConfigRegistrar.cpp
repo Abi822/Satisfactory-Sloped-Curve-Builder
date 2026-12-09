@@ -5,10 +5,10 @@
 
 TWeakObjectPtr<UBuilderConfigRegistrar> UBuilderConfigRegistrar::Active;
 
-void UBuilderConfigRegistrar::Initialize(FSubsystemCollectionBase& Collection)
+void UBuilderConfigRegistrar::Initialize(FSubsystemCollectionBase &Collection)
 {
 	Super::Initialize(Collection);
-	UConfigManager* ConfigManager = Collection.InitializeDependency<UConfigManager>();
+	UConfigManager *ConfigManager = Collection.InitializeDependency<UConfigManager>();
 	if (!ConfigManager)
 	{
 		return;
@@ -27,9 +27,9 @@ void UBuilderConfigRegistrar::Deinitialize()
 	Super::Deinitialize();
 }
 
-const UConfigPropertySection* UBuilderConfigRegistrar::CurrentSettings()
+const UConfigPropertySection *UBuilderConfigRegistrar::CurrentSettings()
 {
-	const UBuilderConfigRegistrar* Registrar = Active.Get();
-	const UConfigManager* ConfigManager = Registrar ? Registrar->GetGameInstance()->GetSubsystem<UConfigManager>() : nullptr;
+	const UBuilderConfigRegistrar *Registrar = Active.Get();
+	const UConfigManager *ConfigManager = Registrar ? Registrar->GetGameInstance()->GetSubsystem<UConfigManager>() : nullptr;
 	return ConfigManager ? ConfigManager->GetConfigurationRootSection(UBuilderConfiguration::Id()) : nullptr;
 }

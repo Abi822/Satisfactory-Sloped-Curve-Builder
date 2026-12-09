@@ -4,7 +4,7 @@
 #include "Geometry/Common/LevelFrame.h"
 #include "Geometry/Turn/SmoothTurnSolver.h"
 
-FBuildPlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
+FBuildPlan FSmoothTurnPlanner::Plan(const FTurnRequest &Request)
 {
 	const double PieceLength = Request.PieceSize.ClampedLength();
 	const double PieceWidth = Request.PieceSize.ClampedWidth();
@@ -62,7 +62,7 @@ FBuildPlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 			const FVector Location = StartFrame.Locate(FVector2D(Straight * PieceLength, InwardOffset));
 			Plan.Pieces.Add(FPlannedPiece{FTransform(StartRotation, Location), IndexAlongLane++ % 2 == 1});
 		}
-		for (const FTurnPiece& Piece : Solver.LayLane(*Shape, Gap.LaneDepths[Lane]))
+		for (const FTurnPiece &Piece : Solver.LayLane(*Shape, Gap.LaneDepths[Lane]))
 		{
 			const FTransform Transform = TurnFrame.Place(Piece.Centre, Piece.Heading, Piece.Length, PieceLength);
 			Plan.Pieces.Add(FPlannedPiece{Transform, IndexAlongLane++ % 2 == 1});

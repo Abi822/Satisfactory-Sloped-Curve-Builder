@@ -14,7 +14,7 @@ namespace BuilderShapes
 	};
 }
 
-FBuilderChoices& FBuilderChoices::Local()
+FBuilderChoices &FBuilderChoices::Local()
 {
 	static FBuilderChoices Choices;
 	return Choices;
@@ -39,18 +39,19 @@ FText FBuilderChoices::NameOf(EBuildShape Shape)
 	}
 }
 
-EBuildShape FBuilderChoices::ShapeFor(const FBuildPiece& Piece) const
+EBuildShape FBuilderChoices::ShapeFor(const FBuildPiece &Piece) const
 {
 	if (Piece.SupportsShape(ChosenShape))
 	{
 		return ChosenShape;
 	}
-	const EBuildShape* FirstSupported = Algo::FindByPredicate(BuilderShapes::InCycleOrder,
-		[&Piece](EBuildShape Candidate) { return Piece.SupportsShape(Candidate); });
+	const EBuildShape *FirstSupported = Algo::FindByPredicate(BuilderShapes::InCycleOrder,
+															  [&Piece](EBuildShape Candidate)
+															  { return Piece.SupportsShape(Candidate); });
 	return FirstSupported ? *FirstSupported : EBuildShape::SmoothSlope;
 }
 
-void FBuilderChoices::NextShape(const FBuildPiece& Piece)
+void FBuilderChoices::NextShape(const FBuildPiece &Piece)
 {
 	const TArrayView<const EBuildShape> Cycle(BuilderShapes::InCycleOrder);
 	const int32 CurrentIndex = FMath::Max(Cycle.IndexOfByKey(ShapeFor(Piece)), 0);
@@ -80,7 +81,7 @@ void FBuilderChoices::ToggleOnItsSide(EBuildShape Shape)
 	Toggle(OnItsSideShapes, Shape);
 }
 
-void FBuilderChoices::Toggle(TSet<EBuildShape>& Shapes, EBuildShape Shape)
+void FBuilderChoices::Toggle(TSet<EBuildShape> &Shapes, EBuildShape Shape)
 {
 	if (Shapes.Remove(Shape) == 0)
 	{

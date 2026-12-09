@@ -29,6 +29,6 @@ struct FCurveRequest : FPlacedStartRequest
 	EBuildProblem TooShortProblem() const;
 	bool IsWithinLimits() const;
 
-	bool operator==(const FCurveRequest& Other) const;
-	friend FArchive& operator<<(FArchive& Archive, FCurveRequest& Request);
+	bool operator==(const FCurveRequest &Other) const;
+	friend FArchive &operator<<(FArchive &Archive, FCurveRequest &Request);
 };

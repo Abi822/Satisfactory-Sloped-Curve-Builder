@@ -34,15 +34,15 @@ struct FTurnShape
 class FSmoothTurnSolver
 {
 public:
-	explicit FSmoothTurnSolver(const FTurnGap& InGap) : Gap(InGap) {}
+	explicit FSmoothTurnSolver(const FTurnGap &InGap) : Gap(InGap) {}
 
 	TOptional<FTurnShape> FindLeastStretchedShape() const;
-	TArray<FTurnPiece> LayLane(const FTurnShape& Shape, double Depth) const;
+	TArray<FTurnPiece> LayLane(const FTurnShape &Shape, double Depth) const;
 
 private:
 	FTurnShape ShapeWith(int32 PieceCount) const;
-	TOptional<double> WorstStretchOf(const FTurnShape& Shape) const;
-	bool StaysOnStartFoundation(const FTurnPiece& FirstPiece) const;
+	TOptional<double> WorstStretchOf(const FTurnShape &Shape) const;
+	bool StaysOnStartFoundation(const FTurnPiece &FirstPiece) const;
 
 	FTurnGap Gap;
 };

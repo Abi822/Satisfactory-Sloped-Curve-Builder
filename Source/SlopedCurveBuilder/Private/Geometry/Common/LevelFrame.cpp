@@ -1,7 +1,7 @@
 #include "Geometry/Common/LevelFrame.h"
 #include "Geometry/Common/LevelDirections.h"
 
-FLevelFrame FLevelFrame::Turning(const FVector& Origin, const FVector& Along, double TurnSign)
+FLevelFrame FLevelFrame::Turning(const FVector &Origin, const FVector &Along, double TurnSign)
 {
 	FLevelFrame Frame;
 	Frame.Origin = Origin;
@@ -12,12 +12,12 @@ FLevelFrame FLevelFrame::Turning(const FVector& Origin, const FVector& Along, do
 	return Frame;
 }
 
-FVector FLevelFrame::Locate(const FVector2D& Point) const
+FVector FLevelFrame::Locate(const FVector2D &Point) const
 {
 	return Origin + Along * Point.X + Inward * Point.Y;
 }
 
-FTransform FLevelFrame::Place(const FVector2D& Centre, double Heading, double Length, double PieceLength) const
+FTransform FLevelFrame::Place(const FVector2D &Centre, double Heading, double Length, double PieceLength) const
 {
 	const FRotator Rotation(0.0, AlongYawDegrees + TurnSign * FMath::RadiansToDegrees(Heading), 0.0);
 	return FTransform(Rotation.Quaternion(), Locate(Centre), FVector(Length / PieceLength, 1.0, 1.0));

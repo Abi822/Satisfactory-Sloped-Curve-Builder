@@ -12,8 +12,8 @@ struct FBridgeEnd
 	bool IsWithinLimits() const;
 	bool IsLevel() const;
 
-	bool operator==(const FBridgeEnd& Other) const;
-	friend FArchive& operator<<(FArchive& Archive, FBridgeEnd& End);
+	bool operator==(const FBridgeEnd &Other) const;
+	friend FArchive &operator<<(FArchive &Archive, FBridgeEnd &End);
 };
 
 struct FBridgeRequest
@@ -34,6 +34,6 @@ struct FBridgeRequest
 	FVector EntryDirection() const;
 	bool IsWithinLimits() const;
 
-	bool operator==(const FBridgeRequest& Other) const;
-	friend FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request);
+	bool operator==(const FBridgeRequest &Other) const;
+	friend FArchive &operator<<(FArchive &Archive, FBridgeRequest &Request);
 };

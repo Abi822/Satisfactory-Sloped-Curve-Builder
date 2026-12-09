@@ -5,7 +5,7 @@
 
 namespace KeyPanelLook
 {
-	const TCHAR* const GameFontPath = TEXT("/Game/FactoryGame/Interface/Font/DescriptionText.DescriptionText");
+	const TCHAR *const GameFontPath = TEXT("/Game/FactoryGame/Interface/Font/DescriptionText.DescriptionText");
 	const FName LabelTypeface(TEXT("SemiBold"));
 	const FName KeyTypeface(TEXT("SemiBold"));
 	constexpr float LabelSize = 12.0f;
@@ -23,9 +23,7 @@ const FMargin FKeyPanelStyle::KeySlotPadding(10.0f, -4.5f, 10.0f, 0.0f);
 const FMargin FKeyPanelStyle::RowSlotPadding(0.0f, 0.0f, 0.0f, 11.0f);
 
 FKeyPanelStyle::FKeyPanelStyle()
-	: LabelBrush(KeyPanelLook::LabelBackground)
-	, KeyBrush(FLinearColor::FromSRGBColor(KeyPanelLook::KeyBackgroundSRGB))
-	, GameFontObject(LoadObject<UFont>(nullptr, KeyPanelLook::GameFontPath))
+	: LabelBrush(KeyPanelLook::LabelBackground), KeyBrush(FLinearColor::FromSRGBColor(KeyPanelLook::KeyBackgroundSRGB)), GameFontObject(LoadObject<UFont>(nullptr, KeyPanelLook::GameFontPath))
 {
 }
 

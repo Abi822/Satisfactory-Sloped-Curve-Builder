@@ -12,7 +12,7 @@ namespace BowedPieceLimits
 	constexpr int32 PieceCountPasses = 3;
 }
 
-TOptional<double> FBowedPieceSolver::EvenlyTurningMiddleDrop(const FSideViewGap& Gap)
+TOptional<double> FBowedPieceSolver::EvenlyTurningMiddleDrop(const FSideViewGap &Gap)
 {
 	const double ChordLength = FMath::Sqrt(Gap.Span * Gap.Span + Gap.Drop * Gap.Drop);
 	const double TurnedPathLength = ChordLength * FMath::Max(1.0, 0.5 * FMath::Abs(Gap.EndTilt - Gap.StartTilt));
@@ -94,7 +94,7 @@ TOptional<FSideShape> FBowedPieceSolver::ShapeThroughMiddle(int32 PieceCount) co
 	return Rise ? ShapeWithRise(PieceCount, *Rise) : TOptional<FSideShape>();
 }
 
-int32 FBowedPieceSolver::SmoothPieceCount(const FSideShape& Shape) const
+int32 FBowedPieceSolver::SmoothPieceCount(const FSideShape &Shape) const
 {
 	const int32 PieceCount = Shape.Tilts.Num();
 	const double PathLength = Shape.VisibleLength * PieceCount;

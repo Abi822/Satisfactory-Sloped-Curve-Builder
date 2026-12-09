@@ -8,7 +8,7 @@ double FSmoothSlopeSolver::MiddleDipFor(double EaseInStep, double EaseOutStep)
 		0.5 * FMath::Max(FMath::Abs(EaseInStep), FMath::Abs(EaseOutStep)));
 }
 
-FSmoothSlopeSolver::FLanding FSmoothSlopeSolver::MeasureLanding(const FTiltShape& Shape) const
+FSmoothSlopeSolver::FLanding FSmoothSlopeSolver::MeasureLanding(const FTiltShape &Shape) const
 {
 	const int32 EaseOutSteps = Shape.EaseOutSteps();
 	const double EaseInStep = Shape.EaseInStep(Gap);
@@ -21,10 +21,7 @@ FSmoothSlopeSolver::FLanding FSmoothSlopeSolver::MeasureLanding(const FTiltShape
 
 	const FVector2D EaseInReach = FSideDirection::SumAlongSteps(Gap.StartTilt, EaseInStep, Shape.EaseInSteps - 1);
 	const FVector2D EaseOutReach = FSideDirection::SumAlongSteps(Peak, EaseOutStep, EaseOutSteps - 1);
-	FVector2D Reach = Gap.PieceLength * (EaseInReach
-		+ MiddleAtPeak * FSideDirection::Along(Peak)
-		+ MiddleDipped * FSideDirection::Along(DippedPeak)
-		+ EaseOutReach);
+	FVector2D Reach = Gap.PieceLength * (EaseInReach + MiddleAtPeak * FSideDirection::Along(Peak) + MiddleDipped * FSideDirection::Along(DippedPeak) + EaseOutReach);
 
 	if (EaseInStep < 0.0)
 	{
@@ -62,7 +59,7 @@ FSmoothSlopeSolver::FLanding FSmoothSlopeSolver::MeasureLanding(const FTiltShape
 	return Landing;
 }
 
-bool FSmoothSlopeSolver::SolvePeakTilt(FSlopeShape& Shape) const
+bool FSmoothSlopeSolver::SolvePeakTilt(FSlopeShape &Shape) const
 {
 	const auto MissAt = [this, &Shape](double Peak)
 	{
@@ -180,7 +177,7 @@ TOptional<FSlopeShape> FSmoothSlopeSolver::FindGentlestShape() const
 	return Best;
 }
 
-FSideProfile FSmoothSlopeSolver::ProfileOf(const FSlopeShape& Shape) const
+FSideProfile FSmoothSlopeSolver::ProfileOf(const FSlopeShape &Shape) const
 {
 	const double MiddleDip = MiddleDipFor(Shape.EaseInStep(Gap), Shape.EaseOutStep(Gap));
 	return FSideProfile::WholePieces(Shape.PieceTilts(Gap, MiddleDip), Gap, Shape.SpareJoint(), Shape.HiddenSpare);

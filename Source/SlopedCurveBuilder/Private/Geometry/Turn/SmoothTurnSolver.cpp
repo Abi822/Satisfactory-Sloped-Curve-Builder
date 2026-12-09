@@ -63,7 +63,7 @@ FTurnShape FSmoothTurnSolver::ShapeWith(int32 PieceCount) const
 	return Shape;
 }
 
-TArray<FTurnPiece> FSmoothTurnSolver::LayLane(const FTurnShape& Shape, double Depth) const
+TArray<FTurnPiece> FSmoothTurnSolver::LayLane(const FTurnShape &Shape, double Depth) const
 {
 	TArray<FVector2D> LaneCorners;
 	LaneCorners.Reserve(Shape.OuterCorners.Num());
@@ -78,9 +78,9 @@ TArray<FTurnPiece> FSmoothTurnSolver::LayLane(const FTurnShape& Shape, double De
 	Pieces.Reserve(Shape.PieceCount());
 	for (int32 Index = 0; Index < Shape.PieceCount(); ++Index)
 	{
-		const FVector2D& From = LaneCorners[Index];
-		const FVector2D& To = LaneCorners[Index + 1];
-		FTurnPiece& Piece = Pieces.AddDefaulted_GetRef();
+		const FVector2D &From = LaneCorners[Index];
+		const FVector2D &To = LaneCorners[Index + 1];
+		FTurnPiece &Piece = Pieces.AddDefaulted_GetRef();
 		Piece.Heading = Shape.Headings[Index];
 		Piece.Length = FVector2D::DotProduct(To - From, FSideDirection::Along(Piece.Heading));
 		Piece.Centre = 0.5 * (From + To) + (0.5 * Gap.PieceWidth) * FSideDirection::IntoPiece(Piece.Heading);
@@ -88,15 +88,13 @@ TArray<FTurnPiece> FSmoothTurnSolver::LayLane(const FTurnShape& Shape, double De
 	return Pieces;
 }
 
-bool FSmoothTurnSolver::StaysOnStartFoundation(const FTurnPiece& FirstPiece) const
+bool FSmoothTurnSolver::StaysOnStartFoundation(const FTurnPiece &FirstPiece) const
 {
-	const FVector2D BackInnerCorner = FirstPiece.Centre
-		- (0.5 * FirstPiece.Length) * FSideDirection::Along(FirstPiece.Heading)
-		+ (0.5 * Gap.PieceWidth) * FSideDirection::IntoPiece(FirstPiece.Heading);
+	const FVector2D BackInnerCorner = FirstPiece.Centre - (0.5 * FirstPiece.Length) * FSideDirection::Along(FirstPiece.Heading) + (0.5 * Gap.PieceWidth) * FSideDirection::IntoPiece(FirstPiece.Heading);
 	return BackInnerCorner.X >= -0.5 * Gap.PieceLength - 0.01;
 }
 
-TOptional<double> FSmoothTurnSolver::WorstStretchOf(const FTurnShape& Shape) const
+TOptional<double> FSmoothTurnSolver::WorstStretchOf(const FTurnShape &Shape) const
 {
 	double WorstStretch = 0.0;
 	for (const double Depth : Gap.LaneDepths)
@@ -106,7 +104,7 @@ TOptional<double> FSmoothTurnSolver::WorstStretchOf(const FTurnShape& Shape) con
 		{
 			return {};
 		}
-		for (const FTurnPiece& Piece : LanePieces)
+		for (const FTurnPiece &Piece : LanePieces)
 		{
 			const double Scale = Piece.Length / Gap.PieceLength;
 			if (Scale < FBuildLimits::TurnShortestScale || Scale > FBuildLimits::TurnLongestScale)

@@ -19,8 +19,8 @@ TOptional<double> FRootSearch::Between(FErrorAt ErrorAt, double Low, double High
 	{
 		const double ErrorGap = *HighError - *LowError;
 		Guess = FMath::Abs(ErrorGap) > UE_DOUBLE_SMALL_NUMBER
-			? (Low * *HighError - High * *LowError) / ErrorGap
-			: 0.5 * (Low + High);
+					? (Low * *HighError - High * *LowError) / ErrorGap
+					: 0.5 * (Low + High);
 		if (Guess <= FMath::Min(Low, High) || Guess >= FMath::Max(Low, High))
 		{
 			Guess = 0.5 * (Low + High);

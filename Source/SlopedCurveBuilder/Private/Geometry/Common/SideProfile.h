@@ -25,20 +25,20 @@ struct FSideLayout
 	TArray<FSidePose> Poses;
 	FVector2D End = FVector2D::ZeroVector;
 
-	bool LandsOn(const FVector2D& Target, double Tolerance) const;
+	bool LandsOn(const FVector2D &Target, double Tolerance) const;
 	void ContinueStraight(double Tilt, double StraightLength, int32 StraightCount, double PieceThickness);
 };
 
 class FSideProfile
 {
 public:
-	static FSideProfile WholePieces(TConstArrayView<double> Tilts, const FSideViewGap& Gap, int32 SpareJoint, double Spare);
-	static FSideProfile StretchedPieces(TConstArrayView<double> Tilts, const FSideViewGap& Gap, double VisibleLength);
+	static FSideProfile WholePieces(TConstArrayView<double> Tilts, const FSideViewGap &Gap, int32 SpareJoint, double Spare);
+	static FSideProfile StretchedPieces(TConstArrayView<double> Tilts, const FSideViewGap &Gap, double VisibleLength);
 
 	FSideLayout Lay() const;
 
 private:
-	FSideProfile(TConstArrayView<double> Tilts, const FSideViewGap& Gap);
+	FSideProfile(TConstArrayView<double> Tilts, const FSideViewGap &Gap);
 
 	TArray<FSidePiece> Pieces;
 	double PieceThickness = 100.0;

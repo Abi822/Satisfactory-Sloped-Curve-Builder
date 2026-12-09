@@ -29,35 +29,35 @@ struct FSessionCarryOver
 class FBuildModeSession
 {
 public:
-	FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver);
+	FBuildModeSession(AFGBuildableHologram &InHologram, const FSessionCarryOver &CarryOver);
 	virtual ~FBuildModeSession() = default;
 
-	bool IsOwnedBy(const AFGHologram* Candidate) const;
+	bool IsOwnedBy(const AFGHologram *Candidate) const;
 	bool IsStale() const { return !Hologram.IsValid(); }
 	bool WasReceivedFromClient() const { return bReceivedFromClient; }
 	bool IsBuildRequested() const { return bBuildRequested; }
 	virtual FSessionCarryOver CarryOver() const;
-	virtual void AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const;
+	virtual void AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const;
 
 	bool WantsVanillaSnap() const;
-	void RememberVanillaSnap(bool bSnapped, const FTransform& SnappedTransform);
-	bool PlaceHologram(const FHitResult& Hit);
-	void RefreshPreview(const FHitResult& Hit);
+	void RememberVanillaSnap(bool bSnapped, const FTransform &SnappedTransform);
+	bool PlaceHologram(const FHitResult &Hit);
+	void RefreshPreview(const FHitResult &Hit);
 	bool HandlePrimaryClick();
 	bool HandleSecondaryClick();
 	bool HandleScroll(int32 Delta);
 	int32 GetCostMultiplier();
 	void UpdatePlacementMessages();
-	AActor* Construct(TArray<AActor*>& OutChildren, FNetConstructionID ConstructionId);
-	void AcceptReceivedRequest(FArchive& Archive);
+	AActor *Construct(TArray<AActor *> &OutChildren, FNetConstructionID ConstructionId);
+	void AcceptReceivedRequest(FArchive &Archive);
 	virtual void End();
 
 	virtual EBuildShape GetShape() const = 0;
-	virtual void SerializeRequest(FArchive& Archive) = 0;
+	virtual void SerializeRequest(FArchive &Archive) = 0;
 
 protected:
 	virtual bool PinHologramForCurrentStep() = 0;
-	virtual void CollectPreview(TArray<FTransform>& OutWorldTransforms) = 0;
+	virtual void CollectPreview(TArray<FTransform> &OutWorldTransforms) = 0;
 	virtual bool TryChooseStart() = 0;
 	virtual void ScrollWhileChoosingEnd(int32 Delta) {}
 	virtual int32 PiecesBeforeStartIsChosen() const = 0;
@@ -68,13 +68,13 @@ protected:
 	virtual FBuildPlan PlanRequest() const = 0;
 	virtual FString DescribeBuild() const = 0;
 
-	AFGBuildableHologram* GetHologram() const { return Hologram.Get(); }
+	AFGBuildableHologram *GetHologram() const { return Hologram.Get(); }
 	FString BuildClassName() const;
 	bool ShowsWholePlan() const;
 	bool IsHeldInPlace() const;
 	void ReleaseHologramLock();
 	TOptional<FTransform> VanillaSnapThisFrame() const;
-	void PinHologramAt(const FTransform& Transform);
+	void PinHologramAt(const FTransform &Transform);
 	FVector NudgeSincePinned() const;
 	void ResetPlan(EBuildProblem Problem);
 	void ReturnToStart();
@@ -89,7 +89,7 @@ protected:
 	bool bHasPlannedRequest = false;
 
 private:
-	void RememberAim(const FHitResult& Hit);
+	void RememberAim(const FHitResult &Hit);
 	void ShowPreview();
 	void FollowWhileHeld();
 	void KeepPinnedRotation() const;

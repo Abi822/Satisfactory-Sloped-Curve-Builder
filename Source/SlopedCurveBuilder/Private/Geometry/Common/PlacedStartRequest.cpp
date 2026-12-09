@@ -9,23 +9,15 @@ FVector FPlacedStartRequest::Direction() const
 
 bool FPlacedStartRequest::IsStartWithinLimits() const
 {
-	return LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount
-		&& ExitSide >= 0 && ExitSide <= 3
-		&& FMath::IsFinite(YawDegrees)
-		&& !StartPivot.ContainsNaN()
-		&& StartPivot.GetAbsMax() < FBuildLimits::MaxCoordinate;
+	return LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount && ExitSide >= 0 && ExitSide <= 3 && FMath::IsFinite(YawDegrees) && !StartPivot.ContainsNaN() && StartPivot.GetAbsMax() < FBuildLimits::MaxCoordinate;
 }
 
-bool FPlacedStartRequest::HasSameStartAs(const FPlacedStartRequest& Other) const
+bool FPlacedStartRequest::HasSameStartAs(const FPlacedStartRequest &Other) const
 {
-	return StartPivot.Equals(Other.StartPivot, 0.01)
-		&& FMath::IsNearlyEqual(YawDegrees, Other.YawDegrees, 0.001)
-		&& ExitSide == Other.ExitSide
-		&& LaneCount == Other.LaneCount
-		&& PieceSize == Other.PieceSize;
+	return StartPivot.Equals(Other.StartPivot, 0.01) && FMath::IsNearlyEqual(YawDegrees, Other.YawDegrees, 0.001) && ExitSide == Other.ExitSide && LaneCount == Other.LaneCount && PieceSize == Other.PieceSize;
 }
 
-void FPlacedStartRequest::SerializeStart(FArchive& Archive)
+void FPlacedStartRequest::SerializeStart(FArchive &Archive)
 {
 	Archive << StartPivot;
 	Archive << YawDegrees;

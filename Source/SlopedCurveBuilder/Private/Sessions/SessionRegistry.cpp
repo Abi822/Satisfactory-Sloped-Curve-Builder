@@ -9,19 +9,19 @@
 #include "Sessions/SmoothSlopeSession.h"
 #include "Sessions/SmoothTurnSession.h"
 
-FSessionRegistry::FRegistryState& FSessionRegistry::State()
+FSessionRegistry::FRegistryState &FSessionRegistry::State()
 {
 	static FRegistryState RegistryState;
 	return RegistryState;
 }
 
-FBuildModeSession* FSessionRegistry::Find(const AFGHologram* Hologram)
+FBuildModeSession *FSessionRegistry::Find(const AFGHologram *Hologram)
 {
 	if (!Hologram)
 	{
 		return nullptr;
 	}
-	TUniquePtr<FBuildModeSession>* Session = State().Sessions.Find(Hologram);
+	TUniquePtr<FBuildModeSession> *Session = State().Sessions.Find(Hologram);
 	if (!Session)
 	{
 		return nullptr;
@@ -34,29 +34,29 @@ FBuildModeSession* FSessionRegistry::Find(const AFGHologram* Hologram)
 	return Session->Get();
 }
 
-FBuildModeSession* FSessionRegistry::FindPlayerSession(const AFGHologram* Hologram)
+FBuildModeSession *FSessionRegistry::FindPlayerSession(const AFGHologram *Hologram)
 {
-	FBuildModeSession* Session = Find(Hologram);
+	FBuildModeSession *Session = Find(Hologram);
 	return Session && !Session->WasReceivedFromClient() ? Session : nullptr;
 }
 
-FBuildModeSession* FSessionRegistry::SyncPlayerSession(AFGHologram* Hologram)
+FBuildModeSession *FSessionRegistry::SyncPlayerSession(AFGHologram *Hologram)
 {
-	FBuildModeSession* Session = Hologram ? SyncWithBuildMode(*Hologram) : nullptr;
+	FBuildModeSession *Session = Hologram ? SyncWithBuildMode(*Hologram) : nullptr;
 	return Session && !Session->WasReceivedFromClient() ? Session : nullptr;
 }
 
-FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
+FBuildModeSession *FSessionRegistry::SyncWithBuildMode(AFGHologram &Hologram)
 {
 	ForgetDestroyedHolograms();
-	FBuildModeSession* Existing = Find(&Hologram);
+	FBuildModeSession *Existing = Find(&Hologram);
 	if (Existing && Existing->WasReceivedFromClient())
 	{
 		return Existing;
 	}
 
 	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(&Hologram);
-	AFGBuildableHologram* EligibleHologram = Piece ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
+	AFGBuildableHologram *EligibleHologram = Piece ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
 	if (!EligibleHologram || !USlopeCurveBuildMode::IsActiveOn(Hologram))
 	{
 		if (Existing)
@@ -76,11 +76,11 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 	{
 		EndAndForget(Hologram);
 	}
-	TUniquePtr<FBuildModeSession>& Session = State().Sessions.Add(&Hologram, CreateSession(Shape, *EligibleHologram, CarryOver));
+	TUniquePtr<FBuildModeSession> &Session = State().Sessions.Add(&Hologram, CreateSession(Shape, *EligibleHologram, CarryOver));
 	return Session.Get();
 }
 
-void FSessionRegistry::AdoptReceived(AFGHologram& Hologram, TUniquePtr<FBuildModeSession> Session)
+void FSessionRegistry::AdoptReceived(AFGHologram &Hologram, TUniquePtr<FBuildModeSession> Session)
 {
 	if (Find(&Hologram))
 	{
@@ -89,7 +89,7 @@ void FSessionRegistry::AdoptReceived(AFGHologram& Hologram, TUniquePtr<FBuildMod
 	State().Sessions.Add(&Hologram, MoveTemp(Session));
 }
 
-TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildShape Shape, AFGBuildableHologram& Hologram, const FSessionCarryOver& CarryOver)
+TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildShape Shape, AFGBuildableHologram &Hologram, const FSessionCarryOver &CarryOver)
 {
 	switch (Shape)
 	{
@@ -110,7 +110,7 @@ TUniquePtr<FBuildModeSession> FSessionRegistry::CreateSession(EBuildShape Shape,
 
 void FSessionRegistry::ForgetDestroyedHolograms()
 {
-	FRegistryState& RegistryState = State();
+	FRegistryState &RegistryState = State();
 	if (RegistryState.LastCleanupFrame == GFrameCounter)
 	{
 		return;
@@ -125,9 +125,9 @@ void FSessionRegistry::ForgetDestroyedHolograms()
 	}
 }
 
-void FSessionRegistry::EndAndForget(const AFGHologram& Hologram)
+void FSessionRegistry::EndAndForget(const AFGHologram &Hologram)
 {
-	if (TUniquePtr<FBuildModeSession>* Session = State().Sessions.Find(&Hologram))
+	if (TUniquePtr<FBuildModeSession> *Session = State().Sessions.Find(&Hologram))
 	{
 		(*Session)->End();
 	}

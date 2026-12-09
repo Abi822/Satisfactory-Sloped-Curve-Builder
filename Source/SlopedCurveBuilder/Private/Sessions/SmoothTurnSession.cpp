@@ -19,7 +19,7 @@ FTurnRequest FSmoothTurnSession::RequestTowardsAim()
 
 FString FSmoothTurnSession::DescribeBuild() const
 {
-	const FShapeSummary& Shape = Plan.Summary;
+	const FShapeSummary &Shape = Plan.Summary;
 	return FString::Printf(
 		TEXT("Smooth Turn: built %d pieces of %s (turns %s, end %d ahead and %d aside, %d wide; %d turned pieces a lane, largest joint %.2f deg, %.3f to %.3f long)"),
 		Plan.Pieces.Num(), *BuildClassName(), PlannedRequest.bTurnsRight ? TEXT("right") : TEXT("left"),

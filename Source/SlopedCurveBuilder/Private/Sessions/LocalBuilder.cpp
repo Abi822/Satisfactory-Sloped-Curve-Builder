@@ -9,16 +9,16 @@
 #include "Pieces/BuildPiece.h"
 #include "Sessions/SessionRegistry.h"
 
-FBuildModeSession* FLocalBuilder::SyncSession(AFGHologram* Hologram)
+FBuildModeSession *FLocalBuilder::SyncSession(AFGHologram *Hologram)
 {
-	const APlayerController* Controller = Hologram ? ControllerOf(*Hologram) : nullptr;
+	const APlayerController *Controller = Hologram ? ControllerOf(*Hologram) : nullptr;
 	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(Hologram);
 	if (Controller && Piece && USlopeCurveBuildMode::IsActiveOn(*Hologram))
 	{
 		FBuilderKeys::Local().Poll(*Controller, Hologram->IsHologramLocked(), *Piece, FBuilderChoices::Local());
 	}
 
-	FBuildModeSession* Session = FSessionRegistry::SyncPlayerSession(Hologram);
+	FBuildModeSession *Session = FSessionRegistry::SyncPlayerSession(Hologram);
 	if (Session && Controller)
 	{
 		TArray<FKeyPanelRow> Rows;
@@ -28,9 +28,9 @@ FBuildModeSession* FLocalBuilder::SyncSession(AFGHologram* Hologram)
 	return Session;
 }
 
-APlayerController* FLocalBuilder::ControllerOf(const AFGHologram& Hologram)
+APlayerController *FLocalBuilder::ControllerOf(const AFGHologram &Hologram)
 {
-	const APawn* Builder = Hologram.GetConstructionInstigator();
-	APlayerController* Controller = Builder ? Cast<APlayerController>(Builder->GetController()) : nullptr;
+	const APawn *Builder = Hologram.GetConstructionInstigator();
+	APlayerController *Controller = Builder ? Cast<APlayerController>(Builder->GetController()) : nullptr;
 	return Controller && Controller->IsLocalController() ? Controller : nullptr;
 }

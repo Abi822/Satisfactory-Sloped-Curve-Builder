@@ -6,7 +6,7 @@ FVector FLevelDirections::FromYaw(double YawDegrees)
 	return FVector(FMath::Cos(Radians), FMath::Sin(Radians), 0.0);
 }
 
-double FLevelDirections::YawOf(const FVector& Direction)
+double FLevelDirections::YawOf(const FVector &Direction)
 {
 	return FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));
 }
@@ -26,17 +26,17 @@ FLevelDirections::FFourDirections FLevelDirections::GridAround(double YawDegrees
 	return Sides;
 }
 
-FVector FLevelDirections::RightOf(const FVector& Direction)
+FVector FLevelDirections::RightOf(const FVector &Direction)
 {
 	return FVector(-Direction.Y, Direction.X, 0.0);
 }
 
-FVector FLevelDirections::LevelPart(const FVector& Vector)
+FVector FLevelDirections::LevelPart(const FVector &Vector)
 {
 	return FVector(Vector.X, Vector.Y, 0.0).GetSafeNormal();
 }
 
-int32 FLevelDirections::IndexOfMostAligned(TConstArrayView<FVector> Candidates, const FVector& Direction)
+int32 FLevelDirections::IndexOfMostAligned(TConstArrayView<FVector> Candidates, const FVector &Direction)
 {
 	int32 BestIndex = 0;
 	double BestAlignment = -TNumericLimits<double>::Max();

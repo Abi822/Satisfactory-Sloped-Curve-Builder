@@ -6,7 +6,7 @@
 #include "Geometry/Common/VerticalFrame.h"
 #include "Geometry/Slope/SmoothSlopeSolver.h"
 
-FBuildPlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
+FBuildPlan FSmoothSlopePlanner::Plan(const FSlopeRequest &Request)
 {
 	const double PieceLength = Request.PieceSize.ClampedLength();
 	const double PieceThickness = Request.PieceSize.ClampedThickness();
@@ -15,7 +15,7 @@ FBuildPlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 	const double EndDrop = Request.EndDrop;
 	const double RampTilt = bEndsOnRamp ? FMath::DegreesToRadians(Request.RampTiltDegrees) : 0.0;
 	const FVector Direction = Request.Direction();
-	const FVector& StartPivot = Request.StartPivot;
+	const FVector &StartPivot = Request.StartPivot;
 	const FQuat Heading = FRotator(0.0, Request.YawDegrees, 0.0).Quaternion();
 
 	FBuildPlan Plan;
@@ -78,10 +78,10 @@ FBuildPlan FSmoothSlopePlanner::Plan(const FSlopeRequest& Request)
 		}
 		const double StartTop = Request.StartTopHeight();
 		const FVector Origin = bClimbs
-			? FVector(StartPivot.X, StartPivot.Y, StartTop - EndDrop) + Direction * EndEdgeDistance
-			: FVector(StartPivot.X, StartPivot.Y, StartTop) + Direction * (0.5 * PieceLength);
+								   ? FVector(StartPivot.X, StartPivot.Y, StartTop - EndDrop) + Direction * EndEdgeDistance
+								   : FVector(StartPivot.X, StartPivot.Y, StartTop) + Direction * (0.5 * PieceLength);
 		const FVerticalFrame Frame(Origin, bClimbs ? -Direction : Direction, Heading);
-		for (const FSidePose& Pose : Layout.Poses)
+		for (const FSidePose &Pose : Layout.Poses)
 		{
 			PlacedLane.Add(Frame.Place(Pose, PieceLength));
 		}

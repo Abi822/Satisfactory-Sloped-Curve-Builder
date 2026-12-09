@@ -6,5 +6,5 @@
 
 struct FSmoothTurnPlanner
 {
-	static FBuildPlan Plan(const FTurnRequest& Request);
+	static FBuildPlan Plan(const FTurnRequest &Request);
 };

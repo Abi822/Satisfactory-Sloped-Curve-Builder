@@ -1,7 +1,7 @@
 #include "Geometry/Common/StretchedPieceSolver.h"
 #include "Geometry/Common/BuildLimits.h"
 
-FVector2D FStretchedPieceSolver::ReachPerLength(const FTiltShape& Shape) const
+FVector2D FStretchedPieceSolver::ReachPerLength(const FTiltShape &Shape) const
 {
 	const FVector2D EaseInReach = FSideDirection::SumAlongSteps(Gap.StartTilt, Shape.EaseInStep(Gap), Shape.EaseInSteps - 1);
 	const FVector2D EaseOutReach = FSideDirection::SumAlongSteps(Shape.PeakTilt, Shape.EaseOutStep(Gap), Shape.EaseOutSteps() - 1);
@@ -48,8 +48,7 @@ TOptional<FStretchedShape> FStretchedPieceSolver::SolvePeakTilt(int32 PieceCount
 	const double LastTilt = Gap.EndTilt - EaseOutStep;
 	Shape.StretchedLength = Gap.Span / Reach.X;
 	Shape.LargestStep = FMath::Max(FMath::Abs(EaseInStep), FMath::Abs(EaseOutStep));
-	Shape.bEndsTuckUnder = (Gap.OpeningAtStart(FirstTilt) <= 1.e-12 || Gap.CanTuckUnderStart(FirstTilt))
-		&& (Gap.OpeningAtEnd(LastTilt) <= 1.e-12 || Gap.CanTuckUnderEnd(LastTilt));
+	Shape.bEndsTuckUnder = (Gap.OpeningAtStart(FirstTilt) <= 1.e-12 || Gap.CanTuckUnderStart(FirstTilt)) && (Gap.OpeningAtEnd(LastTilt) <= 1.e-12 || Gap.CanTuckUnderEnd(LastTilt));
 	return Shape;
 }
 
@@ -92,12 +91,12 @@ TOptional<FStretchedShape> FStretchedPieceSolver::FindGentlestShape() const
 	return Best;
 }
 
-FSideProfile FStretchedPieceSolver::ProfileOf(const FStretchedShape& Shape) const
+FSideProfile FStretchedPieceSolver::ProfileOf(const FStretchedShape &Shape) const
 {
 	return FSideProfile::StretchedPieces(Shape.PieceTilts(Gap, 0.0), Gap, Shape.StretchedLength);
 }
 
-FSideShape FStretchedPieceSolver::SideShapeOf(const FStretchedShape& Shape) const
+FSideShape FStretchedPieceSolver::SideShapeOf(const FStretchedShape &Shape) const
 {
 	return FSideShape{Shape.PieceTilts(Gap, 0.0), Shape.StretchedLength, Shape.Summarize()};
 }

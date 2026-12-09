@@ -5,7 +5,7 @@
 #include "Geometry/Common/StretchedPieceSolver.h"
 #include "Geometry/Common/VerticalFrame.h"
 
-FBuildPlan FCurvePlanner::Plan(const FCurveRequest& Request)
+FBuildPlan FCurvePlanner::Plan(const FCurveRequest &Request)
 {
 	const double PieceLength = Request.PieceSize.ClampedLength();
 	const double PieceThickness = Request.PieceSize.ClampedThickness();
@@ -52,7 +52,7 @@ FBuildPlan FCurvePlanner::Plan(const FCurveRequest& Request)
 	const FVector Direction = Request.Direction();
 	const FQuat Heading = FRotator(0.0, Request.YawDegrees, 0.0).Quaternion();
 	const FQuat HeadingAlongExit = FRotationMatrix::MakeFromX(Direction).ToQuat();
-	const FVector& StartPivot = Request.StartPivot;
+	const FVector &StartPivot = Request.StartPivot;
 	const int32 FlatCount = ReachCount - BendCount;
 	const double OuterEdgeZ = StartPivot.Z + (bClimbs ? -0.5 : 0.5) * PieceThickness;
 	const FVector BendOrigin = FVector(StartPivot.X, StartPivot.Y, OuterEdgeZ) + Direction * ((FlatCount + 0.5) * PieceLength);
@@ -68,7 +68,7 @@ FBuildPlan FCurvePlanner::Plan(const FCurveRequest& Request)
 	FBuildPlan Plan;
 	Plan.Summary = Shape->Summarize();
 	Plan.Summary.TiltedCount *= Request.BendCountAlongPath();
-	for (const FSidePose& Pose : Layout.Poses)
+	for (const FSidePose &Pose : Layout.Poses)
 	{
 		const FTransform Transform = Frame.Place(Pose, PieceLength);
 		PlacedLane.Add(Transform);
@@ -85,7 +85,7 @@ FBuildPlan FCurvePlanner::Plan(const FCurveRequest& Request)
 		}
 	}
 
-	for (FTransform& Transform : PlacedLane)
+	for (FTransform &Transform : PlacedLane)
 	{
 		Transform = TurnedIntoPlace(Transform, Request);
 	}
@@ -98,22 +98,23 @@ FBuildPlan FCurvePlanner::Plan(const FCurveRequest& Request)
 	return Plan;
 }
 
-FTransform FCurvePlanner::StartPiece(const FCurveRequest& Request)
+FTransform FCurvePlanner::StartPiece(const FCurveRequest &Request)
 {
 	return TurnedIntoPlace(FTransform(FRotator(0.0, Request.YawDegrees, 0.0), Request.StartPivot), Request);
 }
 
-FTransform FCurvePlanner::TurnedIntoPlace(const FTransform& Transform, const FCurveRequest& Request)
+FTransform FCurvePlanner::TurnedIntoPlace(const FTransform &Transform, const FCurveRequest &Request)
 {
 	const FQuat Turn = Request.TurnIntoPlace();
-	const FVector& Pivot = Request.StartPivot;
+	const FVector &Pivot = Request.StartPivot;
 	return FTransform(Turn * Transform.GetRotation(), Pivot + Turn.RotateVector(Transform.GetLocation() - Pivot), Transform.GetScale3D());
 }
 
-FTransform FCurvePlanner::MirroredAcrossLevelAt(const FTransform& Transform, double MirrorHeight)
+FTransform FCurvePlanner::MirroredAcrossLevelAt(const FTransform &Transform, double MirrorHeight)
 {
 	const FQuat Rotation = Transform.GetRotation();
-	const auto ReflectedThroughLevel = [](const FVector& Vector) { return FVector(Vector.X, Vector.Y, -Vector.Z); };
+	const auto ReflectedThroughLevel = [](const FVector &Vector)
+	{ return FVector(Vector.X, Vector.Y, -Vector.Z); };
 	const FMatrix MirroredAxes(
 		ReflectedThroughLevel(Rotation.GetAxisX()),
 		-ReflectedThroughLevel(Rotation.GetAxisY()),

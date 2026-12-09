@@ -8,7 +8,7 @@ class UStaticMeshComponent;
 class FHiddenHologramMeshes
 {
 public:
-	void Hide(AFGHologram& Hologram);
+	void Hide(AFGHologram &Hologram);
 	void Restore();
 
 private:

@@ -19,7 +19,7 @@ FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 		return OntoRamp;
 	}
 
-	const AFGBuildableHologram* Owner = GetHologram();
+	const AFGBuildableHologram *Owner = GetHologram();
 	if (Owner && FHologramAccess::IsSnapKeyHeld(*Owner))
 	{
 		EndHeightSteps = FBuildLimits::ClampEndHeightSteps(FMath::RoundToInt((Request.StartTopHeight() - AimedEnd().Z) / FBuildLimits::EndHeightStep));
@@ -40,7 +40,7 @@ void FSmoothSlopeSession::RememberAimedRamp()
 	}
 }
 
-bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
+bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest &Request) const
 {
 	if (!LastHit.bBlockingHit || LastHit.ImpactNormal.Z < 0.5 || !AimedRamp || !AimedRamp->IsRamp())
 	{
@@ -55,13 +55,13 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 		return false;
 	}
 
-	const FVector& StartPivot = Request.StartPivot;
-	const FPieceSize& Size = Piece.GetSize();
+	const FVector &StartPivot = Request.StartPivot;
+	const FPieceSize &Size = Piece.GetSize();
 	const FVector ToRamp = AimedRamp->GetLocation() - StartPivot;
 	const double RampAcross = FVector::DotProduct(ToRamp, Right);
 	const double LaneReach = FMath::Max(0.5 * (AimedRamp->SizeAlong(Right) - Size.ClampedWidth()), 0.0) + 50.0;
-	const bool bRampIsOnALane = FLaneLayout::Offsets(LaneCount(), Size.ClampedWidth()).ContainsByPredicate(
-		[RampAcross, LaneReach](double LaneOffset) { return FMath::Abs(RampAcross - LaneOffset) <= LaneReach; });
+	const bool bRampIsOnALane = FLaneLayout::Offsets(LaneCount(), Size.ClampedWidth()).ContainsByPredicate([RampAcross, LaneReach](double LaneOffset)
+																										   { return FMath::Abs(RampAcross - LaneOffset) <= LaneReach; });
 	if (!bRampIsOnALane)
 	{
 		return false;
@@ -88,7 +88,7 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	return true;
 }
 
-void FSmoothSlopeSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
+void FSmoothSlopeSession::AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const
 {
 	TPlacedStartSession::AddKeyPanelRows(OutRows);
 	const bool bEndsOnRamp = Step == ESessionStep::ChoosingEnd && bHasPlannedRequest && PlannedRequest.bEndsOnRamp;
@@ -102,10 +102,10 @@ void FSmoothSlopeSession::ScrollWhileChoosingEnd(int32 Delta)
 
 FString FSmoothSlopeSession::DescribeBuild() const
 {
-	const FShapeSummary& Shape = Plan.Summary;
+	const FShapeSummary &Shape = Plan.Summary;
 	const FString EndDescription = PlannedRequest.bEndsOnRamp
-		? FString::Printf(TEXT("onto a %.2f deg ramp %.0f cm along"), PlannedRequest.RampTiltDegrees, PlannedRequest.RampEdgeDistance)
-		: FString::Printf(TEXT("length %d"), PlannedRequest.LengthInPieces);
+									   ? FString::Printf(TEXT("onto a %.2f deg ramp %.0f cm along"), PlannedRequest.RampTiltDegrees, PlannedRequest.RampEdgeDistance)
+									   : FString::Printf(TEXT("length %d"), PlannedRequest.LengthInPieces);
 	return FString::Printf(
 		TEXT("Slope: built %d pieces of %s (%s, drop %.0f cm, %d wide; %d tilted: %d/%d/%d, largest step %.3f deg, steepest %.3f deg, spare %.0f cm)"),
 		Plan.Pieces.Num(), *BuildClassName(), *EndDescription, PlannedRequest.EndDrop, PlannedRequest.LaneCount,

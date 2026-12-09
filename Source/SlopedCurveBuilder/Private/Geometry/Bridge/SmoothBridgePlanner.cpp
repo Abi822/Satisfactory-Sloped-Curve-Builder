@@ -8,7 +8,7 @@
 #include "Geometry/Common/StretchedPieceSolver.h"
 #include "Geometry/Common/VerticalFrame.h"
 
-FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest& Request)
+FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest &Request)
 {
 	FBuildPlan PlacedLane = PlanLane(Request);
 	if (!PlacedLane.CanBuild() || Request.LaneCount <= 1)
@@ -21,7 +21,7 @@ FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest& Request)
 	}
 
 	TArray<FTransform> PlacedTransforms;
-	for (const FPlannedPiece& PlannedPiece : PlacedLane.Pieces)
+	for (const FPlannedPiece &PlannedPiece : PlacedLane.Pieces)
 	{
 		PlacedTransforms.Add(PlannedPiece.Transform);
 	}
@@ -31,7 +31,7 @@ FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest& Request)
 	return Plan;
 }
 
-FBuildPlan FSmoothBridgePlanner::PlanConcentricLanes(const FBridgeRequest& Request, FBuildPlan PlacedLane)
+FBuildPlan FSmoothBridgePlanner::PlanConcentricLanes(const FBridgeRequest &Request, FBuildPlan PlacedLane)
 {
 	const FVector StartRight = FLevelDirections::RightOf(Request.Direction());
 	const FVector EndRight = FLevelDirections::RightOf(Request.EntryDirection());
@@ -57,7 +57,7 @@ FBuildPlan FSmoothBridgePlanner::PlanConcentricLanes(const FBridgeRequest& Reque
 	return PlacedLane;
 }
 
-FBuildPlan FSmoothBridgePlanner::PlanLane(const FBridgeRequest& Request)
+FBuildPlan FSmoothBridgePlanner::PlanLane(const FBridgeRequest &Request)
 {
 	if (Request.bArches)
 	{
@@ -66,7 +66,7 @@ FBuildPlan FSmoothBridgePlanner::PlanLane(const FBridgeRequest& Request)
 	return Request.bBendsSideways ? PlanSideBend(Request) : PlanOverGap(Request);
 }
 
-FBuildPlan FSmoothBridgePlanner::PlanArch(const FBridgeRequest& Request)
+FBuildPlan FSmoothBridgePlanner::PlanArch(const FBridgeRequest &Request)
 {
 	const FBridgeStretch Stretch = Arching(Request);
 	if (!SpanFits(Stretch.Gap))
@@ -83,7 +83,7 @@ FBuildPlan FSmoothBridgePlanner::PlanArch(const FBridgeRequest& Request)
 	return Arch ? LayStretch(Request, *Arch) : FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 }
 
-FBuildPlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest& Request)
+FBuildPlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest &Request)
 {
 	if (!SpanFits(GapFrom(Request, Request.Start.TopEdge)))
 	{
@@ -103,7 +103,7 @@ FBuildPlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest& Request)
 	return Bowed ? LayStretch(Request, *Bowed) : FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 }
 
-TOptional<FBridgeStretch> FSmoothBridgePlanner::PlainStretch(const FBridgeRequest& Request)
+TOptional<FBridgeStretch> FSmoothBridgePlanner::PlainStretch(const FBridgeRequest &Request)
 {
 	const double Rise = Request.End.TopEdge.Z - Request.Start.TopEdge.Z;
 	if (Request.bCanLeaveVertically && FMath::Abs(Rise) > FBuildLimits::BridgeLevelHeightTolerance)
@@ -124,7 +124,7 @@ TOptional<FBridgeStretch> FSmoothBridgePlanner::PlainStretch(const FBridgeReques
 	return WithPlainShape(Flat);
 }
 
-TOptional<FBridgeStretch> FSmoothBridgePlanner::BowedStretch(const FBridgeRequest& Request, const FBridgeStretch& Plain, double MiddleHeight)
+TOptional<FBridgeStretch> FSmoothBridgePlanner::BowedStretch(const FBridgeRequest &Request, const FBridgeStretch &Plain, double MiddleHeight)
 {
 	const int32 FewestPieces = Plain.Shape.Tilts.Num();
 	if (Plain.bLeavesVertically)
@@ -168,7 +168,7 @@ TOptional<FBridgeStretch> FSmoothBridgePlanner::WithBowedShape(FBridgeStretch St
 	return Stretch;
 }
 
-FBridgeStretch FSmoothBridgePlanner::LeavingFlat(const FBridgeRequest& Request)
+FBridgeStretch FSmoothBridgePlanner::LeavingFlat(const FBridgeRequest &Request)
 {
 	FBridgeStretch Stretch;
 	Stretch.Origin = Request.Start.TopEdge;
@@ -176,7 +176,7 @@ FBridgeStretch FSmoothBridgePlanner::LeavingFlat(const FBridgeRequest& Request)
 	return Stretch;
 }
 
-FBridgeStretch FSmoothBridgePlanner::LeavingVertically(const FBridgeRequest& Request, bool bLeavesUpward)
+FBridgeStretch FSmoothBridgePlanner::LeavingVertically(const FBridgeRequest &Request, bool bLeavesUpward)
 {
 	const double Thickness = Request.PieceSize.ClampedThickness();
 	const double OriginShift = bLeavesUpward ? -(Request.UprightInset + 0.5 * Thickness) : Thickness;
@@ -192,7 +192,7 @@ FBridgeStretch FSmoothBridgePlanner::LeavingVertically(const FBridgeRequest& Req
 	return Stretch;
 }
 
-FBridgeStretch FSmoothBridgePlanner::Arching(const FBridgeRequest& Request)
+FBridgeStretch FSmoothBridgePlanner::Arching(const FBridgeRequest &Request)
 {
 	FBridgeStretch Stretch;
 	Stretch.Origin = Request.Start.TopEdge;
@@ -207,7 +207,7 @@ FBridgeStretch FSmoothBridgePlanner::Arching(const FBridgeRequest& Request)
 	return Stretch;
 }
 
-FSideViewGap FSmoothBridgePlanner::GapFrom(const FBridgeRequest& Request, const FVector& Origin)
+FSideViewGap FSmoothBridgePlanner::GapFrom(const FBridgeRequest &Request, const FVector &Origin)
 {
 	FSideViewGap Gap;
 	Gap.PieceLength = Request.PieceSize.ClampedLength();
@@ -221,26 +221,23 @@ FSideViewGap FSmoothBridgePlanner::GapFrom(const FBridgeRequest& Request, const 
 	return Gap;
 }
 
-bool FSmoothBridgePlanner::SpanFits(const FSideViewGap& Gap)
+bool FSmoothBridgePlanner::SpanFits(const FSideViewGap &Gap)
 {
 	return Gap.Span >= 1.0 && Gap.Span <= FBuildLimits::MaxLengthInPieces * Gap.PieceLength;
 }
 
-FBuildPlan FSmoothBridgePlanner::LayStretch(const FBridgeRequest& Request, const FBridgeStretch& Stretch)
+FBuildPlan FSmoothBridgePlanner::LayStretch(const FBridgeRequest &Request, const FBridgeStretch &Stretch)
 {
 	const FVerticalFrame Frame(Stretch.Origin, Request.Direction(), FRotator(0.0, Request.YawDegrees, 0.0).Quaternion());
 	const double PieceLength = Stretch.Gap.PieceLength;
-	return LayShape(Stretch.Gap, Stretch.Shape, [&Frame, PieceLength](const FSidePose& Pose)
-	{
-		return Frame.Place(Pose, PieceLength);
-	});
+	return LayShape(Stretch.Gap, Stretch.Shape, [&Frame, PieceLength](const FSidePose &Pose)
+					{ return Frame.Place(Pose, PieceLength); });
 }
 
-FBuildPlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
+FBuildPlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest &Request)
 {
 	const FVector Between = Request.End.TopEdge - Request.Start.TopEdge;
-	const bool bEndsAreLevel = Request.Start.IsLevel() && Request.End.IsLevel()
-		&& FMath::Abs(Between.Z) <= FBuildLimits::BridgeLevelHeightTolerance;
+	const bool bEndsAreLevel = Request.Start.IsLevel() && Request.End.IsLevel() && FMath::Abs(Between.Z) <= FBuildLimits::BridgeLevelHeightTolerance;
 	if (!bEndsAreLevel)
 	{
 		return FBuildPlan::Failed(EBuildProblem::BridgeBendNotLevel);
@@ -277,22 +274,18 @@ FBuildPlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
 		return FBuildPlan::Failed(EBuildProblem::BridgeEndNotAimed);
 	}
 
-	const FVector OuterCorner = Request.Start.TopEdge
-		- Right * (TurnSign * 0.5 * PieceWidth)
-		- FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
+	const FVector OuterCorner = Request.Start.TopEdge - Right * (TurnSign * 0.5 * PieceWidth) - FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
 	const TOptional<FSideShape> Shape = PlainShapeOver(Gap);
 	if (!Shape)
 	{
 		return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 	}
 	const FLevelFrame Frame = FLevelFrame::Turning(OuterCorner, Direction, TurnSign);
-	return LayShape(Gap, *Shape, [&Frame, PieceLength](const FSidePose& Pose)
-	{
-		return Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, PieceLength);
-	});
+	return LayShape(Gap, *Shape, [&Frame, PieceLength](const FSidePose &Pose)
+					{ return Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, PieceLength); });
 }
 
-TOptional<FSideShape> FSmoothBridgePlanner::PlainShapeOver(const FSideViewGap& Gap)
+TOptional<FSideShape> FSmoothBridgePlanner::PlainShapeOver(const FSideViewGap &Gap)
 {
 	const FStretchedPieceSolver Solver(Gap);
 	const TOptional<FStretchedShape> Shape = Solver.FindGentlestShape();
@@ -308,7 +301,7 @@ TOptional<FSideShape> FSmoothBridgePlanner::PlainShapeOver(const FSideViewGap& G
 	return SideShape;
 }
 
-FBuildPlan FSmoothBridgePlanner::LayShape(const FSideViewGap& Gap, const FSideShape& Shape, TFunctionRef<FTransform(const FSidePose&)> PlacePose)
+FBuildPlan FSmoothBridgePlanner::LayShape(const FSideViewGap &Gap, const FSideShape &Shape, TFunctionRef<FTransform(const FSidePose &)> PlacePose)
 {
 	const FSideLayout Layout = Shape.LayOver(Gap);
 	FBuildPlan Plan;

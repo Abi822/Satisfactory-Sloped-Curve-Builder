@@ -8,13 +8,13 @@
 #include "Windows/WindowsHWrapper.h"
 #endif
 
-FBuilderKeys& FBuilderKeys::Local()
+FBuilderKeys &FBuilderKeys::Local()
 {
 	static FBuilderKeys Keys;
 	return Keys;
 }
 
-bool FBuilderKeys::IsBendKeyHeld(const APlayerController& Controller)
+bool FBuilderKeys::IsBendKeyHeld(const APlayerController &Controller)
 {
 	return Controller.IsInputKeyDown(FBuilderConfig::BendKey()) || IsCapsLockHeldOnKeyboard();
 }
@@ -28,14 +28,14 @@ bool FBuilderKeys::IsCapsLockHeldOnKeyboard()
 #endif
 }
 
-int32 FBuilderKeys::WheelStepsThisFrame(const APlayerController& Controller)
+int32 FBuilderKeys::WheelStepsThisFrame(const APlayerController &Controller)
 {
 	const int32 StepsUp = Controller.WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
 	const int32 StepsDown = Controller.WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0;
 	return StepsUp - StepsDown;
 }
 
-bool FBuilderKeys::FPressDetector::WasPressed(const APlayerController& Controller, const FKey& Key)
+bool FBuilderKeys::FPressDetector::WasPressed(const APlayerController &Controller, const FKey &Key)
 {
 	const bool bIsDown = Controller.IsInputKeyDown(Key);
 	const bool bPressed = bIsDown && !bWasDown;
@@ -43,7 +43,7 @@ bool FBuilderKeys::FPressDetector::WasPressed(const APlayerController& Controlle
 	return bPressed;
 }
 
-void FBuilderKeys::Poll(const APlayerController& Controller, bool bHologramIsLocked, const FBuildPiece& Piece, FBuilderChoices& Choices)
+void FBuilderKeys::Poll(const APlayerController &Controller, bool bHologramIsLocked, const FBuildPiece &Piece, FBuilderChoices &Choices)
 {
 	if (LastPolledFrame == GFrameCounter)
 	{

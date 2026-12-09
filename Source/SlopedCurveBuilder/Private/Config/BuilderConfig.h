@@ -24,8 +24,8 @@ struct FBuilderConfig
 	static float KeyPanelTop();
 
 private:
-	static const UConfigProperty* Find(const FBuilderConfigEntry& Entry);
-	static FKey KeyOf(const FBuilderConfigEntry& Entry);
-	static bool ToggleOf(const FBuilderConfigEntry& Entry);
-	static float NumberOf(const FBuilderConfigEntry& Entry);
+	static const UConfigProperty *Find(const FBuilderConfigEntry &Entry);
+	static FKey KeyOf(const FBuilderConfigEntry &Entry);
+	static bool ToggleOf(const FBuilderConfigEntry &Entry);
+	static float NumberOf(const FBuilderConfigEntry &Entry);
 };

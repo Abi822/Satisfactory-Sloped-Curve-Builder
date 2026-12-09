@@ -12,19 +12,19 @@ FKeyPanelRow FKeyPanelRows::Shape(EBuildShape Shape)
 FKeyPanelRow FKeyPanelRows::Lanes(int32 LaneCount, bool bStacksUpward)
 {
 	const FText Label = bStacksUpward
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.Rows", "Height: {0} {0}|plural(one=row,other=rows)")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.Width", "Width: {0}");
+							? NSLOCTEXT("SlopedCurveBuilder", "Setting.Rows", "Height: {0} {0}|plural(one=row,other=rows)")
+							: NSLOCTEXT("SlopedCurveBuilder", "Setting.Width", "Width: {0}");
 	return FKeyPanelRow{
 		FText::Format(Label, LaneCount),
 		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.WidthKeys", "{0} / {1}"),
-			FBuilderConfig::WiderKey().GetDisplayName(), FBuilderConfig::NarrowerKey().GetDisplayName())};
+					  FBuilderConfig::WiderKey().GetDisplayName(), FBuilderConfig::NarrowerKey().GetDisplayName())};
 }
 
 FKeyPanelRow FKeyPanelRows::Placement(bool bIsHorizontal)
 {
 	const FText PlacementName = bIsHorizontal
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.Horizontal", "Horizontal")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.Vertical", "Vertical");
+									? NSLOCTEXT("SlopedCurveBuilder", "Setting.Horizontal", "Horizontal")
+									: NSLOCTEXT("SlopedCurveBuilder", "Setting.Vertical", "Vertical");
 	return FKeyPanelRow{
 		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.Placement", "Placement: {0}"), PlacementName),
 		FBuilderConfig::PlacementKey().GetDisplayName()};
@@ -33,8 +33,8 @@ FKeyPanelRow FKeyPanelRows::Placement(bool bIsHorizontal)
 FKeyPanelRow FKeyPanelRows::Facing(bool bFormsArch)
 {
 	const FText FacingName = bFormsArch
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.FacingDown", "Down")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.FacingSide", "Side");
+								 ? NSLOCTEXT("SlopedCurveBuilder", "Setting.FacingDown", "Down")
+								 : NSLOCTEXT("SlopedCurveBuilder", "Setting.FacingSide", "Side");
 	return FKeyPanelRow{
 		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.Facing", "Facing: {0}"), FacingName),
 		FBuilderConfig::FlipKey().GetDisplayName()};
@@ -43,8 +43,8 @@ FKeyPanelRow FKeyPanelRows::Facing(bool bFormsArch)
 FKeyPanelRow FKeyPanelRows::Side(bool bOnItsSide)
 {
 	const FText SideName = bOnItsSide
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.OnItsSide", "On its side")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.Upright", "Upright");
+							   ? NSLOCTEXT("SlopedCurveBuilder", "Setting.OnItsSide", "On its side")
+							   : NSLOCTEXT("SlopedCurveBuilder", "Setting.Upright", "Upright");
 	return FKeyPanelRow{
 		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.Side", "Piece: {0}"), SideName),
 		FBuilderConfig::SideKey().GetDisplayName()};
@@ -64,8 +64,8 @@ FKeyPanelRow FKeyPanelRows::BridgeBend(double MiddleLift)
 		return FKeyPanelRow{NSLOCTEXT("SlopedCurveBuilder", "Setting.BendAuto", "Bend: auto"), BendKeys()};
 	}
 	const FText Label = MiddleLift > 0.0
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.BendUp", "Bend: {0} m up")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.BendDown", "Bend: {0} m down");
+							? NSLOCTEXT("SlopedCurveBuilder", "Setting.BendUp", "Bend: {0} m up")
+							: NSLOCTEXT("SlopedCurveBuilder", "Setting.BendDown", "Bend: {0} m down");
 	return FKeyPanelRow{FText::Format(Label, WholeMetres(MiddleLift)), BendKeys()};
 }
 
@@ -96,8 +96,8 @@ FKeyPanelRow FKeyPanelRows::CurveHeight(double EndDrop)
 FKeyPanelRow FKeyPanelRows::CurveSideways(double EndDrop, bool bTurnsRight)
 {
 	const FText Label = bTurnsRight
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.SideRight", "Side: {0} m right")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.SideLeft", "Side: {0} m left");
+							? NSLOCTEXT("SlopedCurveBuilder", "Setting.SideRight", "Side: {0} m right")
+							: NSLOCTEXT("SlopedCurveBuilder", "Setting.SideLeft", "Side: {0} m left");
 	return FKeyPanelRow{FText::Format(Label, WholeMetres(EndDrop)), AimOrScroll()};
 }
 
@@ -122,8 +122,8 @@ FText FKeyPanelRows::HeightLabel(double EndDrop)
 		return NSLOCTEXT("SlopedCurveBuilder", "Setting.HeightLevel", "Height: level");
 	}
 	const FText Label = EndDrop < 0.0
-		? NSLOCTEXT("SlopedCurveBuilder", "Setting.HeightUp", "Height: {0} m up")
-		: NSLOCTEXT("SlopedCurveBuilder", "Setting.HeightDown", "Height: {0} m down");
+							? NSLOCTEXT("SlopedCurveBuilder", "Setting.HeightUp", "Height: {0} m up")
+							: NSLOCTEXT("SlopedCurveBuilder", "Setting.HeightDown", "Height: {0} m down");
 	return FText::Format(Label, WholeMetres(EndDrop));
 }
 

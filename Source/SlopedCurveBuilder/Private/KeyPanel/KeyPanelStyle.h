@@ -16,8 +16,8 @@ public:
 	FSlateFontInfo LabelFont() const;
 	FSlateFontInfo KeyFont() const;
 
-	const FSlateBrush* LabelBackground() const { return &LabelBrush; }
-	const FSlateBrush* KeyBackground() const { return &KeyBrush; }
+	const FSlateBrush *LabelBackground() const { return &LabelBrush; }
+	const FSlateBrush *KeyBackground() const { return &KeyBrush; }
 
 	static float ScreenHeight();
 	static FMargin PanelPadding();

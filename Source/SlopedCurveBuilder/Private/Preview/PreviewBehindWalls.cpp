@@ -7,22 +7,22 @@
 
 namespace PreviewBehindWallsLook
 {
-	const TCHAR* const MaterialPath = TEXT("/SlopedCurveBuilder/Preview/M_PreviewBehindWalls.M_PreviewBehindWalls");
+	const TCHAR *const MaterialPath = TEXT("/SlopedCurveBuilder/Preview/M_PreviewBehindWalls.M_PreviewBehindWalls");
 	const FName OpacityParameter(TEXT("Opacity"));
 }
 
-TStrongObjectPtr<UMaterialInstanceDynamic>& FPreviewBehindWalls::LoadedMaterial()
+TStrongObjectPtr<UMaterialInstanceDynamic> &FPreviewBehindWalls::LoadedMaterial()
 {
 	static TStrongObjectPtr<UMaterialInstanceDynamic> Material;
 	return Material;
 }
 
-UMaterialInstanceDynamic* FPreviewBehindWalls::LoadMaterial()
+UMaterialInstanceDynamic *FPreviewBehindWalls::LoadMaterial()
 {
-	TStrongObjectPtr<UMaterialInstanceDynamic>& Material = LoadedMaterial();
+	TStrongObjectPtr<UMaterialInstanceDynamic> &Material = LoadedMaterial();
 	if (!Material.IsValid())
 	{
-		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, PreviewBehindWallsLook::MaterialPath))
+		if (UMaterialInterface *Base = LoadObject<UMaterialInterface>(nullptr, PreviewBehindWallsLook::MaterialPath))
 		{
 			Material.Reset(UMaterialInstanceDynamic::Create(Base, GetTransientPackage()));
 		}
@@ -30,21 +30,21 @@ UMaterialInstanceDynamic* FPreviewBehindWalls::LoadMaterial()
 	return Material.Get();
 }
 
-void FPreviewBehindWalls::ShowOn(AActor& Hologram)
+void FPreviewBehindWalls::ShowOn(AActor &Hologram)
 {
 	if (!FBuilderConfig::ShowsPreviewBehindWalls())
 	{
 		RemoveFrom(Hologram);
 		return;
 	}
-	UMaterialInstanceDynamic* BehindWalls = LoadMaterial();
+	UMaterialInstanceDynamic *BehindWalls = LoadMaterial();
 	if (!BehindWalls)
 	{
 		return;
 	}
 	BehindWalls->SetScalarParameterValue(PreviewBehindWallsLook::OpacityParameter, FBuilderConfig::PreviewBehindWallsOpacity());
-	TInlineComponentArray<UMeshComponent*> Meshes(&Hologram);
-	for (UMeshComponent* Mesh : Meshes)
+	TInlineComponentArray<UMeshComponent *> Meshes(&Hologram);
+	for (UMeshComponent *Mesh : Meshes)
 	{
 		if (Mesh && Mesh->GetOverlayMaterial() != BehindWalls)
 		{
@@ -53,15 +53,15 @@ void FPreviewBehindWalls::ShowOn(AActor& Hologram)
 	}
 }
 
-void FPreviewBehindWalls::RemoveFrom(AActor& Hologram)
+void FPreviewBehindWalls::RemoveFrom(AActor &Hologram)
 {
-	const UMaterialInstanceDynamic* BehindWalls = LoadedMaterial().Get();
+	const UMaterialInstanceDynamic *BehindWalls = LoadedMaterial().Get();
 	if (!BehindWalls)
 	{
 		return;
 	}
-	TInlineComponentArray<UMeshComponent*> Meshes(&Hologram);
-	for (UMeshComponent* Mesh : Meshes)
+	TInlineComponentArray<UMeshComponent *> Meshes(&Hologram);
+	for (UMeshComponent *Mesh : Meshes)
 	{
 		if (Mesh && Mesh->GetOverlayMaterial() == BehindWalls)
 		{

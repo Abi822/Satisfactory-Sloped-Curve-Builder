@@ -9,8 +9,8 @@ FVector2D FSideDirection::SumAlongSteps(double FromTilt, double Step, int32 Coun
 	const double HalfStep = 0.5 * Step;
 	const double SinHalfStep = FMath::Sin(HalfStep);
 	const double Factor = FMath::Abs(SinHalfStep) < 1.e-12
-		? static_cast<double>(Count)
-		: FMath::Sin(Count * HalfStep) / SinHalfStep;
+							  ? static_cast<double>(Count)
+							  : FMath::Sin(Count * HalfStep) / SinHalfStep;
 	return Factor * Along(FromTilt + (Count + 1) * HalfStep);
 }
 
@@ -26,7 +26,7 @@ FShapeSummary FTiltShape::Summarize() const
 	return Summary;
 }
 
-TArray<double> FTiltShape::PieceTilts(const FSideViewGap& Gap, double MiddleDip) const
+TArray<double> FTiltShape::PieceTilts(const FSideViewGap &Gap, double MiddleDip) const
 {
 	const double InStep = EaseInStep(Gap);
 	const double OutStep = EaseOutStep(Gap);

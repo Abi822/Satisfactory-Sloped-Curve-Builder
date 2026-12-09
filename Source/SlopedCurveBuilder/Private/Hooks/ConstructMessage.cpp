@@ -6,12 +6,12 @@
 #include "Pieces/BuildPiece.h"
 #include "Sessions/SessionRegistry.h"
 
-bool FConstructMessage::IsCarriedBy(const AFGHologram& Hologram)
+bool FConstructMessage::IsCarriedBy(const AFGHologram &Hologram)
 {
 	return Hologram.IsA<AFGFoundationHologram>() || Hologram.IsA<AFGPillarHologram>() || Hologram.IsA<AFGWallHologram>();
 }
 
-void FConstructMessage::Serialize(FArchive& Archive, AFGHologram& Hologram)
+void FConstructMessage::Serialize(FArchive &Archive, AFGHologram &Hologram)
 {
 	if (Archive.IsLoading())
 	{
@@ -23,9 +23,9 @@ void FConstructMessage::Serialize(FArchive& Archive, AFGHologram& Hologram)
 	}
 }
 
-void FConstructMessage::Write(FArchive& Archive, const AFGHologram& Hologram)
+void FConstructMessage::Write(FArchive &Archive, const AFGHologram &Hologram)
 {
-	FBuildModeSession* Session = FSessionRegistry::Find(&Hologram);
+	FBuildModeSession *Session = FSessionRegistry::Find(&Hologram);
 	const EBuildShape Shape = Session && Session->IsBuildRequested() ? Session->GetShape() : EBuildShape::None;
 	uint8 ShapeByte = static_cast<uint8>(Shape);
 	Archive << ShapeByte;
@@ -35,12 +35,12 @@ void FConstructMessage::Write(FArchive& Archive, const AFGHologram& Hologram)
 	}
 }
 
-void FConstructMessage::Read(FArchive& Archive, AFGHologram& Hologram)
+void FConstructMessage::Read(FArchive &Archive, AFGHologram &Hologram)
 {
 	uint8 ShapeByte = 0;
 	Archive << ShapeByte;
 	const EBuildShape Shape = static_cast<EBuildShape>(ShapeByte);
-	AFGBuildableHologram* BuildableHologram = Cast<AFGBuildableHologram>(&Hologram);
+	AFGBuildableHologram *BuildableHologram = Cast<AFGBuildableHologram>(&Hologram);
 	if (Shape == EBuildShape::None || !BuildableHologram)
 	{
 		return;

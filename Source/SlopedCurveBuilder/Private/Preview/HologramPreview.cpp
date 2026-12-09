@@ -2,17 +2,17 @@
 #include "Hologram/FGBuildableHologram.h"
 #include "Preview/PreviewBehindWalls.h"
 
-void FHologramPreview::Show(AFGBuildableHologram& Hologram, TConstArrayView<FTransform> WorldTransforms)
+void FHologramPreview::Show(AFGBuildableHologram &Hologram, TConstArrayView<FTransform> WorldTransforms)
 {
 	const FTransform HologramTransform = Hologram.GetActorTransform();
 	TArray<FTransform> RelativeTransforms;
 	RelativeTransforms.Reserve(WorldTransforms.Num());
-	for (const FTransform& WorldTransform : WorldTransforms)
+	for (const FTransform &WorldTransform : WorldTransforms)
 	{
 		RelativeTransforms.Add(WorldTransform.GetRelativeTransform(HologramTransform));
 	}
 
-	const TArray<FTransform>& ShownTransforms = Hologram.GetZoopInstanceTransforms();
+	const TArray<FTransform> &ShownTransforms = Hologram.GetZoopInstanceTransforms();
 	bool bAlreadyShown = ShownTransforms.Num() == RelativeTransforms.Num();
 	for (int32 Index = 0; bAlreadyShown && Index < RelativeTransforms.Num(); ++Index)
 	{
@@ -21,7 +21,7 @@ void FHologramPreview::Show(AFGBuildableHologram& Hologram, TConstArrayView<FTra
 	if (!bAlreadyShown)
 	{
 		Hologram.ClearZoopInstances();
-		for (const FTransform& RelativeTransform : RelativeTransforms)
+		for (const FTransform &RelativeTransform : RelativeTransforms)
 		{
 			Hologram.GenerateZoopInstance(RelativeTransform);
 		}
@@ -29,7 +29,7 @@ void FHologramPreview::Show(AFGBuildableHologram& Hologram, TConstArrayView<FTra
 	FPreviewBehindWalls::ShowOn(Hologram);
 }
 
-void FHologramPreview::Clear(AFGBuildableHologram& Hologram)
+void FHologramPreview::Clear(AFGBuildableHologram &Hologram)
 {
 	if (Hologram.GetZoopInstanceTransforms().Num() > 0)
 	{

@@ -15,6 +15,6 @@ struct FSlopeRequest : FPlacedStartRequest
 
 	bool IsWithinLimits() const;
 
-	bool operator==(const FSlopeRequest& Other) const;
-	friend FArchive& operator<<(FArchive& Archive, FSlopeRequest& Request);
+	bool operator==(const FSlopeRequest &Other) const;
+	friend FArchive &operator<<(FArchive &Archive, FSlopeRequest &Request);
 };

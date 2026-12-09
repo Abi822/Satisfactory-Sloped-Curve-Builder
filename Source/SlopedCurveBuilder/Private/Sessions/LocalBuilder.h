@@ -8,6 +8,6 @@ class FBuildModeSession;
 
 struct FLocalBuilder
 {
-	static FBuildModeSession* SyncSession(AFGHologram* Hologram);
-	static APlayerController* ControllerOf(const AFGHologram& Hologram);
+	static FBuildModeSession *SyncSession(AFGHologram *Hologram);
+	static APlayerController *ControllerOf(const AFGHologram &Hologram);
 };

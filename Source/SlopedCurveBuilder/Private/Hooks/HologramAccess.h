@@ -6,12 +6,12 @@
 
 struct FHologramAccess : AFGBuildableHologram
 {
-	static bool IsSnapKeyHeld(const AFGHologram& Hologram)
+	static bool IsSnapKeyHeld(const AFGHologram &Hologram)
 	{
 		return Hologram.*(&FHologramAccess::mSnapToGuideLines);
 	}
 
-	static double GridSnapSize(const AFGBuildableHologram& Hologram)
+	static double GridSnapSize(const AFGBuildableHologram &Hologram)
 	{
 		return Hologram.*(&FHologramAccess::mGridSnapSize);
 	}
@@ -19,7 +19,7 @@ struct FHologramAccess : AFGBuildableHologram
 
 struct FWallHologramAccess : AFGWallHologram
 {
-	static void ForgetUpgradeTarget(AFGWallHologram& Hologram)
+	static void ForgetUpgradeTarget(AFGWallHologram &Hologram)
 	{
 		Hologram.*(&FWallHologramAccess::mUpgradeTarget) = nullptr;
 	}

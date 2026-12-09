@@ -6,7 +6,7 @@ USlopeCurveBuildMode::USlopeCurveBuildMode()
 	mDisplayName = NSLOCTEXT("SlopedCurveBuilder", "BuildMode.SlopeCurve", "Slope Curve");
 }
 
-bool USlopeCurveBuildMode::IsActiveOn(const AFGHologram& Hologram)
+bool USlopeCurveBuildMode::IsActiveOn(const AFGHologram &Hologram)
 {
 	return Hologram.IsCurrentBuildMode(StaticClass());
 }

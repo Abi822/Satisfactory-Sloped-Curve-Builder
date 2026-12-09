@@ -10,19 +10,19 @@ class FBuildPiece;
 class FBuilderKeys
 {
 public:
-	static FBuilderKeys& Local();
-	static bool IsBendKeyHeld(const APlayerController& Controller);
+	static FBuilderKeys &Local();
+	static bool IsBendKeyHeld(const APlayerController &Controller);
 
-	void Poll(const APlayerController& Controller, bool bHologramIsLocked, const FBuildPiece& Piece, FBuilderChoices& Choices);
+	void Poll(const APlayerController &Controller, bool bHologramIsLocked, const FBuildPiece &Piece, FBuilderChoices &Choices);
 
 private:
 	static bool IsCapsLockHeldOnKeyboard();
-	static int32 WheelStepsThisFrame(const APlayerController& Controller);
+	static int32 WheelStepsThisFrame(const APlayerController &Controller);
 
 	class FPressDetector
 	{
 	public:
-		bool WasPressed(const APlayerController& Controller, const FKey& Key);
+		bool WasPressed(const APlayerController &Controller, const FKey &Key);
 
 	private:
 		bool bWasDown = true;

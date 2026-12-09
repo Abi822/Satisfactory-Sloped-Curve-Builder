@@ -14,5 +14,5 @@ class USlopeCurveBuildMode : public UFGHologramBuildModeDescriptor
 public:
 	USlopeCurveBuildMode();
 
-	static bool IsActiveOn(const AFGHologram& Hologram);
+	static bool IsActiveOn(const AFGHologram &Hologram);
 };

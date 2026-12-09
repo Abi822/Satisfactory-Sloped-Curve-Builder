@@ -6,5 +6,5 @@
 
 struct FSmoothSlopePlanner
 {
-	static FBuildPlan Plan(const FSlopeRequest& Request);
+	static FBuildPlan Plan(const FSlopeRequest &Request);
 };

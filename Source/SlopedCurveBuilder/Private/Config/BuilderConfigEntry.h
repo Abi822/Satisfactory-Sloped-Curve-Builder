@@ -11,8 +11,8 @@ enum class EBuilderConfigType : uint8
 
 struct FBuilderConfigEntry
 {
-	const TCHAR* Section;
-	const TCHAR* Name;
+	const TCHAR *Section;
+	const TCHAR *Name;
 	EBuilderConfigType Type;
 	FText DisplayName;
 	FText Tooltip;

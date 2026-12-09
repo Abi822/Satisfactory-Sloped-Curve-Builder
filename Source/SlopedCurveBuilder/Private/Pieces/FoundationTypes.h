@@ -4,6 +4,6 @@
 
 struct FFoundationTypes
 {
-	static bool IsFoundation(const UClass* BuildableClass);
-	static bool IsRamp(const UClass* BuildableClass);
+	static bool IsFoundation(const UClass *BuildableClass);
+	static bool IsRamp(const UClass *BuildableClass);
 };

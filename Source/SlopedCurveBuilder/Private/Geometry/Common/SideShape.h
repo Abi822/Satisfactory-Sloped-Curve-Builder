@@ -11,7 +11,7 @@ struct FSideShape
 	FShapeSummary Summary;
 
 	double DropAt(double Along) const;
-	double LargestStep(const FSideViewGap& Gap) const;
-	double FirstStep(const FSideViewGap& Gap) const;
-	FSideLayout LayOver(const FSideViewGap& Gap) const;
+	double LargestStep(const FSideViewGap &Gap) const;
+	double FirstStep(const FSideViewGap &Gap) const;
+	FSideLayout LayOver(const FSideViewGap &Gap) const;
 };

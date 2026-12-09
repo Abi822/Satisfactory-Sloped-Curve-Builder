@@ -17,7 +17,7 @@ class TPlacedStartSession : public TPlannedBuildModeSession<RequestType, Planner
 	using Super = TPlannedBuildModeSession<RequestType, PlannerType>;
 
 public:
-	TPlacedStartSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
+	TPlacedStartSession(AFGBuildableHologram &InHologram, const FSessionCarryOver &CarryOver)
 		: Super(InHologram, CarryOver)
 	{
 		if (CarryOver.Start)
@@ -37,7 +37,7 @@ public:
 		return Carried;
 	}
 
-	virtual void AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const override
+	virtual void AddKeyPanelRows(TArray<FKeyPanelRow> &OutRows) const override
 	{
 		Super::AddKeyPanelRows(OutRows);
 		OutRows.Add(FKeyPanelRows::Lanes(LaneCount(), StartPose() == EStartPose::OnEdge));
@@ -53,7 +53,7 @@ protected:
 	virtual RequestType RequestTowardsAim() = 0;
 	virtual EStartPose StartPose() const { return EStartPose::Flat; }
 
-	virtual FTransform StartPieceTransform(const RequestType& Request) const
+	virtual FTransform StartPieceTransform(const RequestType &Request) const
 	{
 		return FTransform(FRotator(0.0, Request.YawDegrees, 0.0), Request.StartPivot);
 	}
@@ -82,7 +82,7 @@ protected:
 
 	RequestType RequestLeaving(int32 ExitSide) const
 	{
-		const FTransform& StartTransform = Start.GetTransform();
+		const FTransform &StartTransform = Start.GetTransform();
 		const double StartYaw = StartTransform.Rotator().Yaw;
 		const bool bTurnsAlongPath = this->Piece.FollowsPathHeading();
 		RequestType Request;
@@ -116,8 +116,8 @@ protected:
 		}
 		Start = *EdgeStartNearAim;
 		const FTransform PieceOnEdge = StartPose() == EStartPose::Flat
-			? EdgeStartNearAim->StandingOnEdge(this->Piece)
-			: StartPieceTransform(RequestTowardsAim());
+										   ? EdgeStartNearAim->StandingOnEdge(this->Piece)
+										   : StartPieceTransform(RequestTowardsAim());
 		this->PinHologramAt(this->Piece.ToBuildable(PieceOnEdge));
 		return true;
 	}
@@ -130,12 +130,12 @@ protected:
 		return this->UpdatePlan(RequestTowardsAim()) || bWasNudged;
 	}
 
-	virtual void CollectPreview(TArray<FTransform>& OutWorldTransforms) override
+	virtual void CollectPreview(TArray<FTransform> &OutWorldTransforms) override
 	{
 		if (this->Step == ESessionStep::ChoosingStart && !this->IsBuildRequested())
 		{
 			HiddenMeshes.Restore();
-			const AFGBuildableHologram* Owner = this->GetHologram();
+			const AFGBuildableHologram *Owner = this->GetHologram();
 			if (!Owner || StartPose() == EStartPose::OnEdge)
 			{
 				return;
@@ -148,11 +148,11 @@ protected:
 			FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Piece, OutWorldTransforms);
 			return;
 		}
-		if (AFGBuildableHologram* Owner = this->GetHologram())
+		if (AFGBuildableHologram *Owner = this->GetHologram())
 		{
 			HiddenMeshes.Hide(*Owner);
 		}
-		for (const FPlannedPiece& PlannedPiece : this->Plan.Pieces)
+		for (const FPlannedPiece &PlannedPiece : this->Plan.Pieces)
 		{
 			OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedPiece));
 		}
@@ -160,7 +160,7 @@ protected:
 
 	virtual bool TryChooseStart() override
 	{
-		AFGBuildableHologram* Owner = this->GetHologram();
+		AFGBuildableHologram *Owner = this->GetHologram();
 		if (!Owner || !Owner->CanConstruct())
 		{
 			return false;
@@ -187,7 +187,7 @@ protected:
 
 	virtual void ApplyPlacementMessages() override
 	{
-		AFGBuildableHologram* Owner = this->GetHologram();
+		AFGBuildableHologram *Owner = this->GetHologram();
 		if (!Owner || !this->ShowsWholePlan())
 		{
 			return;

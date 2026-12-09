@@ -30,25 +30,15 @@ EBuildProblem FCurveRequest::TooShortProblem() const
 bool FCurveRequest::IsWithinLimits() const
 {
 	const double MaxEndDrop = FBuildLimits::MaxEndHeightSteps * FBuildLimits::EndHeightStep + 1.0;
-	return IsStartWithinLimits()
-		&& BendInPieces >= 1 && BendInPieces <= FBuildLimits::MaxBendInPieces
-		&& ReachInPieces >= BendInPieces && ReachInPieces <= FBuildLimits::MaxLengthInPieces
-		&& FMath::IsFinite(EndDrop) && FMath::Abs(EndDrop) <= MaxEndDrop
-		&& static_cast<uint8>(Placement) <= static_cast<uint8>(ECurvePlacement::HorizontalRight);
+	return IsStartWithinLimits() && BendInPieces >= 1 && BendInPieces <= FBuildLimits::MaxBendInPieces && ReachInPieces >= BendInPieces && ReachInPieces <= FBuildLimits::MaxLengthInPieces && FMath::IsFinite(EndDrop) && FMath::Abs(EndDrop) <= MaxEndDrop && static_cast<uint8>(Placement) <= static_cast<uint8>(ECurvePlacement::HorizontalRight);
 }
 
-bool FCurveRequest::operator==(const FCurveRequest& Other) const
+bool FCurveRequest::operator==(const FCurveRequest &Other) const
 {
-	return HasSameStartAs(Other)
-		&& ReachInPieces == Other.ReachInPieces
-		&& BendInPieces == Other.BendInPieces
-		&& FMath::IsNearlyEqual(EndDrop, Other.EndDrop, 0.01)
-		&& bBendsBackOver == Other.bBendsBackOver
-		&& bOpensDown == Other.bOpensDown
-		&& Placement == Other.Placement;
+	return HasSameStartAs(Other) && ReachInPieces == Other.ReachInPieces && BendInPieces == Other.BendInPieces && FMath::IsNearlyEqual(EndDrop, Other.EndDrop, 0.01) && bBendsBackOver == Other.bBendsBackOver && bOpensDown == Other.bOpensDown && Placement == Other.Placement;
 }
 
-FArchive& operator<<(FArchive& Archive, FCurveRequest& Request)
+FArchive &operator<<(FArchive &Archive, FCurveRequest &Request)
 {
 	Request.SerializeStart(Archive);
 	Archive << Request.ReachInPieces;

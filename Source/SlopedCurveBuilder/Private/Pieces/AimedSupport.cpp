@@ -10,17 +10,15 @@
 #include "Pieces/FoundationTypes.h"
 #include "Pieces/WallTypes.h"
 
-FAimedSupport::FAimedSupport(UClass* InBuildableClass, const FTransform& InTransform, const FHitResult& InHit)
-	: BuildableClass(InBuildableClass)
-	, Transform(InTransform)
-	, Hit(InHit)
+FAimedSupport::FAimedSupport(UClass *InBuildableClass, const FTransform &InTransform, const FHitResult &InHit)
+	: BuildableClass(InBuildableClass), Transform(InTransform), Hit(InHit)
 {
 	const FVector Scale = Transform.GetScale3D().GetAbs();
 	Block = FTransform(Transform.GetRotation(), Transform.GetLocation());
-	const AFGBuildableWall* WallDefaults = FWallTypes::StraightWallDefaults(BuildableClass);
+	const AFGBuildableWall *WallDefaults = FWallTypes::StraightWallDefaults(BuildableClass);
 	if (!WallDefaults)
 	{
-		const AFGBuildableFoundation& Foundation = FoundationDefaults();
+		const AFGBuildableFoundation &Foundation = FoundationDefaults();
 		BlockSize = FVector(Foundation.mWidth, Foundation.mDepth, Foundation.mHeight) * Scale;
 		return;
 	}
@@ -40,29 +38,29 @@ FAimedSupport::FAimedSupport(UClass* InBuildableClass, const FTransform& InTrans
 	BlockSize = FVector(WallSize.Z, WallSize.Y, WallSize.X);
 }
 
-bool FAimedSupport::CanSupport(const UClass* BuildableClass)
+bool FAimedSupport::CanSupport(const UClass *BuildableClass)
 {
 	return FFoundationTypes::IsFoundation(BuildableClass) || FWallTypes::StraightWallDefaults(BuildableClass) != nullptr;
 }
 
-TOptional<FAimedSupport> FAimedSupport::FromHit(const FHitResult& Hit)
+TOptional<FAimedSupport> FAimedSupport::FromHit(const FHitResult &Hit)
 {
 	if (!Hit.bBlockingHit)
 	{
 		return {};
 	}
-	const AFGBuildable* BuildableActor = Cast<AFGBuildable>(Hit.GetActor());
+	const AFGBuildable *BuildableActor = Cast<AFGBuildable>(Hit.GetActor());
 	if (BuildableActor && CanSupport(BuildableActor->GetClass()))
 	{
 		return FAimedSupport(BuildableActor->GetClass(), BuildableActor->GetActorTransform(), Hit);
 	}
-	const UInstancedStaticMeshComponent* InstanceMeshes = Cast<UInstancedStaticMeshComponent>(Hit.GetComponent());
+	const UInstancedStaticMeshComponent *InstanceMeshes = Cast<UInstancedStaticMeshComponent>(Hit.GetComponent());
 	if (!InstanceMeshes)
 	{
 		return {};
 	}
 
-	AAbstractInstanceManager* InstanceManager = AAbstractInstanceManager::GetInstanceManager(InstanceMeshes->GetWorld());
+	AAbstractInstanceManager *InstanceManager = AAbstractInstanceManager::GetInstanceManager(InstanceMeshes->GetWorld());
 	FInstanceHandle InstanceHandle;
 	if (!InstanceManager || !InstanceManager->ResolveHit(Hit, InstanceHandle))
 	{
@@ -73,7 +71,7 @@ TOptional<FAimedSupport> FAimedSupport::FromHit(const FHitResult& Hit)
 	{
 		return {};
 	}
-	UClass* InstanceClass = LightweightInstance.GetBuildableClass();
+	UClass *InstanceClass = LightweightInstance.GetBuildableClass();
 	if (!CanSupport(InstanceClass))
 	{
 		return {};
@@ -81,7 +79,7 @@ TOptional<FAimedSupport> FAimedSupport::FromHit(const FHitResult& Hit)
 	return FAimedSupport(InstanceClass, LightweightInstance.GetBuildableTransform(), Hit);
 }
 
-const AFGBuildableFoundation& FAimedSupport::FoundationDefaults() const
+const AFGBuildableFoundation &FAimedSupport::FoundationDefaults() const
 {
 	return *GetDefault<AFGBuildableFoundation>(BuildableClass);
 }
@@ -126,25 +124,25 @@ FVector FAimedSupport::LeavingDirectionNearAim() const
 	return Directions[FLevelDirections::IndexOfMostAligned(Directions, FVector(Hit.ImpactPoint) - GetLocation())];
 }
 
-double FAimedSupport::OffsetNearAimAlong(const FVector& Axis, double PieceExtent, double GridStep) const
+double FAimedSupport::OffsetNearAimAlong(const FVector &Axis, double PieceExtent, double GridStep) const
 {
 	const double Room = FMath::Max(0.5 * (SizeAlong(Axis) - PieceExtent), 0.0);
 	return FMath::Clamp(FVector::DotProduct(GridPointNearAim(GridStep) - GetLocation(), Axis), -Room, Room);
 }
 
-bool FAimedSupport::RunsAlongLocalX(const FVector& Direction) const
+bool FAimedSupport::RunsAlongLocalX(const FVector &Direction) const
 {
 	const FVector LevelX = FLevelDirections::LevelPart(Block.GetUnitAxis(EAxis::X));
 	const FVector LevelY = FLevelDirections::LevelPart(Block.GetUnitAxis(EAxis::Y));
 	return FMath::Abs(FVector::DotProduct(LevelX, Direction)) >= FMath::Abs(FVector::DotProduct(LevelY, Direction));
 }
 
-double FAimedSupport::SizeAlong(const FVector& Direction) const
+double FAimedSupport::SizeAlong(const FVector &Direction) const
 {
 	return RunsAlongLocalX(Direction) ? BlockSize.X : BlockSize.Y;
 }
 
-double FAimedSupport::RampTopTilt(const FVector& Direction) const
+double FAimedSupport::RampTopTilt(const FVector &Direction) const
 {
 	const FVector Normal = FVector(Hit.ImpactNormal).GetSafeNormal();
 	const double MeasuredTilt = FMath::Atan2(FVector::DotProduct(Normal, Direction), Normal.Z);
@@ -163,7 +161,7 @@ double FAimedSupport::RampTopTilt(const FVector& Direction) const
 	return MeasuredTilt;
 }
 
-TOptional<FSupportEdge> FAimedSupport::EdgeFacing(const FVector& Direction, bool bFarEdge) const
+TOptional<FSupportEdge> FAimedSupport::EdgeFacing(const FVector &Direction, bool bFarEdge) const
 {
 	const FVector AxisX = Block.GetUnitAxis(EAxis::X);
 	const FVector AxisY = Block.GetUnitAxis(EAxis::Y);

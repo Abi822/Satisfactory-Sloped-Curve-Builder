@@ -36,17 +36,17 @@ int32 FLaneLayout::PlacedLaneIndex(int32 LaneCount)
 	return (ClampedLaneCount(LaneCount) - 1) / 2;
 }
 
-void FLaneLayout::SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector& Right, TArray<FPlannedPiece>& OutPieces)
+void FLaneLayout::SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector &Right, TArray<FPlannedPiece> &OutPieces)
 {
 	CopyAcross(PlacedLane, Offsets(LaneCount, LaneWidth), Right, OutPieces);
 }
 
-void FLaneLayout::StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece>& OutPieces)
+void FLaneLayout::StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece> &OutPieces)
 {
 	CopyAcross(PlacedLane, StackedOffsets(LaneCount, LaneHeight), FVector::UpVector, OutPieces);
 }
 
-void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector& Across, TArray<FPlannedPiece>& OutPieces)
+void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector &Across, TArray<FPlannedPiece> &OutPieces)
 {
 	OutPieces.Reserve(OutPieces.Num() + PlacedLane.Num() * LaneOffsets.Num());
 	for (int32 Lane = 0; Lane < LaneOffsets.Num(); ++Lane)

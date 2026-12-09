@@ -1,13 +1,13 @@
 #include "Pieces/WallTypes.h"
 #include "Buildables/FGBuildableWall.h"
 
-const AFGBuildableWall* FWallTypes::StraightWallDefaults(const UClass* BuildableClass)
+const AFGBuildableWall *FWallTypes::StraightWallDefaults(const UClass *BuildableClass)
 {
 	if (!BuildableClass || !BuildableClass->IsChildOf(AFGBuildableWall::StaticClass()))
 	{
 		return nullptr;
 	}
-	const AFGBuildableWall* Defaults = GetDefault<AFGBuildableWall>(const_cast<UClass*>(BuildableClass));
+	const AFGBuildableWall *Defaults = GetDefault<AFGBuildableWall>(const_cast<UClass *>(BuildableClass));
 	if (!Defaults)
 	{
 		return nullptr;
@@ -17,7 +17,7 @@ const AFGBuildableWall* FWallTypes::StraightWallDefaults(const UClass* Buildable
 	return bIsStraight && bHasUsableSize ? Defaults : nullptr;
 }
 
-double FWallTypes::Thickness(const AFGBuildableWall& Defaults)
+double FWallTypes::Thickness(const AFGBuildableWall &Defaults)
 {
 	return Defaults.GetCombinedClearanceBox().GetSize().X;
 }

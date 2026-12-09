@@ -12,9 +12,9 @@ class UBuilderConfigRegistrar : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	static const UConfigPropertySection* CurrentSettings();
+	static const UConfigPropertySection *CurrentSettings();
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Initialize(FSubsystemCollectionBase &Collection) override;
 	virtual void Deinitialize() override;
 
 private:

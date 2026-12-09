@@ -8,7 +8,7 @@ namespace SnappedEdgeLimits
 	constexpr double SmallestUpright = 0.99;
 }
 
-TOptional<FSnappedEdge> FSnappedEdge::On(const FAimedSupport& Support, const TOptional<FTransform>& VanillaWall, double ExtentAlongEdge, const FBuildPiece& Piece)
+TOptional<FSnappedEdge> FSnappedEdge::On(const FAimedSupport &Support, const TOptional<FTransform> &VanillaWall, double ExtentAlongEdge, const FBuildPiece &Piece)
 {
 	if (VanillaWall)
 	{
@@ -20,14 +20,14 @@ TOptional<FSnappedEdge> FSnappedEdge::On(const FAimedSupport& Support, const TOp
 	return NearAim(Support, ExtentAlongEdge, Piece);
 }
 
-FSnappedEdge FSnappedEdge::MovedBy(const FVector& Nudge) const
+FSnappedEdge FSnappedEdge::MovedBy(const FVector &Nudge) const
 {
 	FSnappedEdge Moved = *this;
 	Moved.Edge.TopEdge += Nudge;
 	return Moved;
 }
 
-FVector FSnappedEdge::CentreOfPiece(EStartPose Pose, const FPieceSize& Size) const
+FVector FSnappedEdge::CentreOfPiece(EStartPose Pose, const FPieceSize &Size) const
 {
 	if (Pose == EStartPose::Flat)
 	{
@@ -37,7 +37,7 @@ FVector FSnappedEdge::CentreOfPiece(EStartPose Pose, const FPieceSize& Size) con
 	return Edge.TopEdge - Outward * UprightInset + FVector::UpVector * (0.5 * StandingHeight);
 }
 
-TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport& Support, const FTransform& VanillaWall)
+TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport &Support, const FTransform &VanillaWall)
 {
 	const FVector Facing = FLevelDirections::LevelPart(VanillaWall.GetUnitAxis(EAxis::X));
 	if (VanillaWall.GetUnitAxis(EAxis::Z).Z < SnappedEdgeLimits::SmallestUpright || Facing.IsNearlyZero())
@@ -54,8 +54,7 @@ TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport& Supp
 	const FVector AlongEdge = FLevelDirections::RightOf(Outward);
 	Edge->TopEdge += AlongEdge * FVector::DotProduct(WallPivot - Edge->TopEdge, AlongEdge);
 	const double UprightInset = FVector::DotProduct(Edge->TopEdge - WallPivot, Outward);
-	const bool bStandsOnEdge = FMath::Abs(WallPivot.Z - Edge->TopEdge.Z) <= SnappedEdgeLimits::HeightTolerance
-		&& FMath::Abs(UprightInset) <= SnappedEdgeLimits::LargestInset;
+	const bool bStandsOnEdge = FMath::Abs(WallPivot.Z - Edge->TopEdge.Z) <= SnappedEdgeLimits::HeightTolerance && FMath::Abs(UprightInset) <= SnappedEdgeLimits::LargestInset;
 	if (!bStandsOnEdge)
 	{
 		return {};
@@ -63,7 +62,7 @@ TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport& Supp
 	return FSnappedEdge{Outward, *Edge, UprightInset};
 }
 
-TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport& Support, double ExtentAlongEdge, const FBuildPiece& Piece)
+TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport &Support, double ExtentAlongEdge, const FBuildPiece &Piece)
 {
 	const FVector Outward = Support.LeavingDirectionNearAim();
 	TOptional<FSupportEdge> Edge = Support.EdgeFacing(Outward, true);

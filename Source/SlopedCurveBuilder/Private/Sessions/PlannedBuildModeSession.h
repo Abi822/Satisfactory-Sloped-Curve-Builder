@@ -9,7 +9,7 @@ class TPlannedBuildModeSession : public FBuildModeSession
 public:
 	using FBuildModeSession::FBuildModeSession;
 
-	virtual void SerializeRequest(FArchive& Archive) override
+	virtual void SerializeRequest(FArchive &Archive) override
 	{
 		Archive << PlannedRequest;
 		bool bWidthAlongPath = Piece.LiesWidthAlongPath();
@@ -32,7 +32,7 @@ protected:
 		return PlannerType::Plan(PlannedRequest);
 	}
 
-	bool UpdatePlan(const RequestType& Request)
+	bool UpdatePlan(const RequestType &Request)
 	{
 		if (bHasPlannedRequest && PlannedRequest == Request)
 		{

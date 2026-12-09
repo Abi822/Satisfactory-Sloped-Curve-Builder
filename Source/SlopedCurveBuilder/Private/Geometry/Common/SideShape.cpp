@@ -16,7 +16,7 @@ double FSideShape::DropAt(double Along) const
 	return Joint.Y;
 }
 
-double FSideShape::LargestStep(const FSideViewGap& Gap) const
+double FSideShape::LargestStep(const FSideViewGap &Gap) const
 {
 	double Largest = 0.0;
 	double PreviousTilt = Gap.StartTilt;
@@ -28,12 +28,12 @@ double FSideShape::LargestStep(const FSideViewGap& Gap) const
 	return FMath::Max(Largest, FMath::Abs(Gap.EndTilt - PreviousTilt));
 }
 
-double FSideShape::FirstStep(const FSideViewGap& Gap) const
+double FSideShape::FirstStep(const FSideViewGap &Gap) const
 {
 	return Tilts.IsEmpty() ? 0.0 : FMath::Abs(Tilts[0] - Gap.StartTilt);
 }
 
-FSideLayout FSideShape::LayOver(const FSideViewGap& Gap) const
+FSideLayout FSideShape::LayOver(const FSideViewGap &Gap) const
 {
 	return FSideProfile::StretchedPieces(Tilts, Gap, VisibleLength).Lay();
 }

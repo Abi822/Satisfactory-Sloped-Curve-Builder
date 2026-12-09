@@ -21,14 +21,14 @@ struct FShapeSummary
 	double ShortestScale = 1.0;
 	double LongestScale = 1.0;
 
-	void NoteScaleOf(const FTransform& Transform)
+	void NoteScaleOf(const FTransform &Transform)
 	{
 		const double Scale = Transform.GetScale3D().X;
 		ShortestScale = FMath::Min(ShortestScale, Scale);
 		LongestScale = FMath::Max(LongestScale, Scale);
 	}
 
-	void NoteScalesOf(const FShapeSummary& Other)
+	void NoteScalesOf(const FShapeSummary &Other)
 	{
 		ShortestScale = FMath::Min(ShortestScale, Other.ShortestScale);
 		LongestScale = FMath::Max(LongestScale, Other.LongestScale);
