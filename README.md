@@ -11,14 +11,6 @@ walls such as the Frame Window. It builds five shapes:
 - **Bridge** fills the gap between two foundations, ramps or slopes, and bends sideways to reach a foundation off to
   one side.
 
-J and C Curves can also lie on their side as curved walls.
-
-Walls such as the Frame Window build J and C Curves only. Any straight wall works, and the curve is made of that
-wall.
-
-Everything it builds is a normal vanilla foundation, pillar or wall. There is nothing to unlock, and the pieces stay if
-you remove the mod.
-
 ## Install
 
 1. Install SML 3.12.1 or newer. Satisfactory Mod Manager (<https://smm.ficsit.app>) installs it with any mod, or
