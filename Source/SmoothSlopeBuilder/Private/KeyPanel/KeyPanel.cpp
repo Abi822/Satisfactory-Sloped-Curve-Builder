@@ -1,5 +1,4 @@
 #include "KeyPanel/KeyPanel.h"
-
 #include "Algo/Compare.h"
 #include "Config/BuilderConfig.h"
 #include "Engine/GameViewportClient.h"

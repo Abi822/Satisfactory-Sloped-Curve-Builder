@@ -1,5 +1,4 @@
 #include "Pieces/AimedFoundation.h"
-
 #include "AbstractInstanceManager.h"
 #include "Buildables/FGBuildableFoundation.h"
 #include "Components/InstancedStaticMeshComponent.h"

@@ -1,5 +1,4 @@
 #include "Preview/HologramPreview.h"
-
 #include "Hologram/FGBuildableHologram.h"
 #include "Preview/PreviewBehindWalls.h"
 

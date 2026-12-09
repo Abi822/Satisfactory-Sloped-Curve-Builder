@@ -1,5 +1,4 @@
 #include "SmoothSlopeBuilderModule.h"
-
 #include "Hooks/HologramHooks.h"
 
 DEFINE_LOG_CATEGORY(LogSmoothSlopeBuilder);

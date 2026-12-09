@@ -1,5 +1,4 @@
 #include "Sessions/PlacedStart.h"
-
 #include "Geometry/Common/LaneLayout.h"
 #include "Geometry/Common/LevelDirections.h"
 #include "Hologram/FGBuildableHologram.h"

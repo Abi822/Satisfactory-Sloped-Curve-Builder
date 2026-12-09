@@ -1,5 +1,4 @@
 #include "Geometry/Slope/SmoothSlopePlanner.h"
-
 #include "Algo/Reverse.h"
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LaneLayout.h"

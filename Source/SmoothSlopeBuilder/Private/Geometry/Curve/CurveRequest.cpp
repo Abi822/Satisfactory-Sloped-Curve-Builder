@@ -1,5 +1,4 @@
 #include "Geometry/Curve/CurveRequest.h"
-
 #include "Geometry/Common/BuildLimits.h"
 
 FQuat FCurveRequest::TurnIntoPlace() const

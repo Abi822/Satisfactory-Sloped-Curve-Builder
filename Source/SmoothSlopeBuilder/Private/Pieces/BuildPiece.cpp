@@ -1,5 +1,4 @@
 #include "Pieces/BuildPiece.h"
-
 #include "Buildables/FGBuildableFoundation.h"
 #include "Config/BuilderConfig.h"
 #include "FGBuildablePillar.h"

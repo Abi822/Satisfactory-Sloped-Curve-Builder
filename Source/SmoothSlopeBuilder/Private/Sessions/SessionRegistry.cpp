@@ -1,5 +1,4 @@
 #include "Sessions/SessionRegistry.h"
-
 #include "BuildGun/SmoothSlopeBuildMode.h"
 #include "Choices/BuilderChoices.h"
 #include "Hologram/FGBuildableHologram.h"

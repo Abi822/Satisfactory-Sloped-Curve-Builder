@@ -1,5 +1,4 @@
 #include "Geometry/Common/StretchedPieceSolver.h"
-
 #include "Geometry/Common/BuildLimits.h"
 
 FVector2D FStretchedPieceSolver::ReachPerLength(const FTiltShape& Shape) const

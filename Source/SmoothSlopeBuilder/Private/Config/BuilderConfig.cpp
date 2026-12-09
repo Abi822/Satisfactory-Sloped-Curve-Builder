@@ -1,5 +1,4 @@
 #include "Config/BuilderConfig.h"
-
 #include "Config/BuilderConfigEntries.h"
 #include "Config/BuilderConfigRegistrar.h"
 #include "Configuration/Properties/ConfigPropertyBool.h"

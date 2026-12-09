@@ -1,5 +1,4 @@
 #include "KeyPanel/KeyPanelStyle.h"
-
 #include "Config/BuilderConfig.h"
 #include "Engine/Font.h"
 #include "Styling/CoreStyle.h"

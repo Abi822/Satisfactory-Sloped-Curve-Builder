@@ -1,5 +1,4 @@
 #include "Geometry/Common/VerticalFrame.h"
-
 #include "Geometry/Common/SideProfile.h"
 
 FVerticalFrame::FVerticalFrame(const FVector& InOrigin, const FVector& InAlong, const FQuat& InHeading, bool bSideViewPointsUp)

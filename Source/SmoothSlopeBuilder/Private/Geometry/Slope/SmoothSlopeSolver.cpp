@@ -1,5 +1,4 @@
 #include "Geometry/Slope/SmoothSlopeSolver.h"
-
 #include "Geometry/Common/BuildLimits.h"
 
 double FSmoothSlopeSolver::MiddleDipFor(double EaseInStep, double EaseOutStep)

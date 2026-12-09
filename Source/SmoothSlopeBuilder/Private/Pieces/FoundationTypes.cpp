@@ -1,5 +1,4 @@
 #include "Pieces/FoundationTypes.h"
-
 #include "Buildables/FGBuildableFoundation.h"
 #include "Buildables/FGBuildableRamp.h"
 

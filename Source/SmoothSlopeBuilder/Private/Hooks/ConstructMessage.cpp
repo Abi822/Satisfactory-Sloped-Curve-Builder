@@ -1,5 +1,4 @@
 #include "Hooks/ConstructMessage.h"
-
 #include "Hologram/FGBuildableHologram.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"

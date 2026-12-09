@@ -1,5 +1,4 @@
 #include "Geometry/Common/PlacedStartRequest.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"
 

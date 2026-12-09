@@ -1,5 +1,4 @@
 #include "Geometry/Common/LevelFrame.h"
-
 #include "Geometry/Common/LevelDirections.h"
 
 FLevelFrame FLevelFrame::Turning(const FVector& Origin, const FVector& Along, double TurnSign)

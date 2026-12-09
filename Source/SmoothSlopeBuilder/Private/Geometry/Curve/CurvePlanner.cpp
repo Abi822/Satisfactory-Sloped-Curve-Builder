@@ -1,5 +1,4 @@
 #include "Geometry/Curve/CurvePlanner.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LaneLayout.h"
 #include "Geometry/Common/LevelDirections.h"

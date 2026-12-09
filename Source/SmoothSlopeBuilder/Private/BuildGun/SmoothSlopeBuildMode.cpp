@@ -1,5 +1,4 @@
 #include "BuildGun/SmoothSlopeBuildMode.h"
-
 #include "Hologram/FGHologram.h"
 
 USmoothSlopeBuildMode::USmoothSlopeBuildMode()

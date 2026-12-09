@@ -1,5 +1,4 @@
 #include "Sessions/SmoothBridgeSession.h"
-
 #include "BuildGun/PlacementProblems.h"
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"

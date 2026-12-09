@@ -1,5 +1,4 @@
 #include "Geometry/Turn/SmoothTurnSolver.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/SideView.h"
 

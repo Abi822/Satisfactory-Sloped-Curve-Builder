@@ -1,5 +1,4 @@
 #include "Sessions/BuildModeSession.h"
-
 #include "Buildables/FGBuildable.h"
 #include "Choices/BuilderChoices.h"
 #include "Choices/BuilderKeys.h"

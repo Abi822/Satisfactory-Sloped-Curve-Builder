@@ -1,5 +1,4 @@
 #include "Geometry/Turn/TurnRequest.h"
-
 #include "Geometry/Common/BuildLimits.h"
 
 bool FTurnRequest::IsWithinLimits() const

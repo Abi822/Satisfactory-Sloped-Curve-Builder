@@ -1,5 +1,4 @@
 #include "Sessions/SmoothTurnSession.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"
 

@@ -1,5 +1,4 @@
 #include "Preview/PreviewBehindWalls.h"
-
 #include "Components/MeshComponent.h"
 #include "Config/BuilderConfig.h"
 #include "GameFramework/Actor.h"

@@ -1,5 +1,4 @@
 #include "Hooks/HologramHooks.h"
-
 #include "BuildGun/SmoothSlopeBuildMode.h"
 #include "Engine/World.h"
 #include "Equipment/FGBuildGunBuild.h"

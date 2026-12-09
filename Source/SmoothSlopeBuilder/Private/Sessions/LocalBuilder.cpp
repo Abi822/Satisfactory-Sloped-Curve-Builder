@@ -1,5 +1,4 @@
 #include "Sessions/LocalBuilder.h"
-
 #include "BuildGun/SmoothSlopeBuildMode.h"
 #include "Choices/BuilderChoices.h"
 #include "Choices/BuilderKeys.h"

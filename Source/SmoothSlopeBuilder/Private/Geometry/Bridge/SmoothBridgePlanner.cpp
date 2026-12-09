@@ -1,5 +1,4 @@
 #include "Geometry/Bridge/SmoothBridgePlanner.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"
 #include "Geometry/Common/LevelFrame.h"

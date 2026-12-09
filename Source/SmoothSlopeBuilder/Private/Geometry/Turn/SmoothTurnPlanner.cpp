@@ -1,5 +1,4 @@
 #include "Geometry/Turn/SmoothTurnPlanner.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LaneLayout.h"
 #include "Geometry/Common/LevelFrame.h"

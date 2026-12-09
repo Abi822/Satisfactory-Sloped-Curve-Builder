@@ -1,5 +1,4 @@
 #include "Preview/HiddenHologramMeshes.h"
-
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Hologram/FGHologram.h"
 

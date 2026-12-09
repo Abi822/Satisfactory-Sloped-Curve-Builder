@@ -1,5 +1,4 @@
 #include "Choices/BuilderChoices.h"
-
 #include "Geometry/Common/BuildLimits.h"
 #include "Pieces/BuildPiece.h"
 

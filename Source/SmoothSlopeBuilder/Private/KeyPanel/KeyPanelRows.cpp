@@ -1,5 +1,4 @@
 #include "KeyPanel/KeyPanelRows.h"
-
 #include "Choices/BuilderChoices.h"
 #include "Config/BuilderConfig.h"
 

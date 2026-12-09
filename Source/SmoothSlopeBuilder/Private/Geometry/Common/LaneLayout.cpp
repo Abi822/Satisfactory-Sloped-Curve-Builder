@@ -1,5 +1,4 @@
 #include "Geometry/Common/LaneLayout.h"
-
 #include "Geometry/Common/BuildLimits.h"
 
 namespace

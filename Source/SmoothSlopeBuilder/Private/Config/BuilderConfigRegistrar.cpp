@@ -1,5 +1,4 @@
 #include "Config/BuilderConfigRegistrar.h"
-
 #include "Config/BuilderConfiguration.h"
 #include "Configuration/ConfigManager.h"
 #include "Engine/GameInstance.h"
