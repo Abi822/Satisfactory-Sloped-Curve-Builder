@@ -17,6 +17,7 @@ namespace BuildPieceTurns
 {
 	const FQuat HeightAlongPath(FVector(0.0, 1.0, 0.0), UE_DOUBLE_HALF_PI);
 	const FQuat TurnedAround(FVector(0.0, 0.0, 1.0), UE_DOUBLE_PI);
+	constexpr double LevelAcrossTolerance = 0.01;
 }
 
 TOptional<FBuildPiece> FBuildPiece::BuiltBy(const AFGHologram* Hologram)
@@ -128,6 +129,18 @@ bool FBuildPiece::SupportsShape(EBuildShape Shape) const
 	}
 }
 
+FBuildPiece FBuildPiece::LaidWidthAlongPath(bool bLaysWidthAlongPath) const
+{
+	if (!CanLieWidthAlongPath() || bLaysWidthAlongPath == bWidthAlongPath)
+	{
+		return *this;
+	}
+	FBuildPiece Laid = *this;
+	Laid.bWidthAlongPath = bLaysWidthAlongPath;
+	Swap(Laid.Size.Length, Laid.Size.Width);
+	return Laid;
+}
+
 bool FBuildPiece::LeavesOnlyAlongLength() const
 {
 	return Kind == EPieceKind::HalfFoundation || Kind == EPieceKind::Wall;
@@ -175,18 +188,52 @@ FTransform FBuildPiece::ToBuildable(const FPlannedPiece& Planned) const
 
 FTransform FBuildPiece::ToBuildable(const FTransform& PieceTransform) const
 {
+	return OwnPieceToBuildable(bWidthAlongPath ? TurnedSoWidthRunsAlongPath(PieceTransform) : PieceTransform);
+}
+
+FTransform FBuildPiece::TurnedSoWidthRunsAlongPath(const FTransform& PieceTransform) const
+{
+	const double AcrossRise = PieceTransform.GetRotation().GetAxisY().Z;
+	const double LengthGoesAcross = AcrossRise < -BuildPieceTurns::LevelAcrossTolerance ? -1.0 : 1.0;
+	const FQuat Turn(FVector::UpVector, LengthGoesAcross * UE_DOUBLE_HALF_PI);
+	const FVector Scale = PieceTransform.GetScale3D();
+	return FTransform(PieceTransform.GetRotation() * Turn, PieceTransform.GetTranslation(), FVector(Scale.Y, Scale.X, Scale.Z));
+}
+
+FTransform FBuildPiece::FillingBox(const FTransform& Box, const FVector& BoxSize) const
+{
+	const FVector Scale = BoxSize / BuildableSize().ComponentMax(FVector(1.0));
+	const double PivotBelowCentre = Kind == EPieceKind::Wall ? 0.5 * BoxSize.Z : 0.0;
+	const FVector Pivot = Box.GetLocation() - Box.GetUnitAxis(EAxis::Z) * PivotBelowCentre;
+	return FTransform(Box.GetRotation(), Pivot, Scale);
+}
+
+FVector FBuildPiece::BuildableSize() const
+{
 	switch (Kind)
 	{
 	case EPieceKind::Pillar:
-		return HeightLaidAlongPath(PieceTransform);
+	case EPieceKind::Wall:
+		return FVector(Size.Thickness, OwnWidth(), OwnLength());
+	default:
+		return FVector(Size.Width, Size.Length, Size.Thickness);
+	}
+}
+
+FTransform FBuildPiece::OwnPieceToBuildable(const FTransform& OwnPieceTransform) const
+{
+	switch (Kind)
+	{
+	case EPieceKind::Pillar:
+		return HeightLaidAlongPath(OwnPieceTransform);
 	case EPieceKind::Wall:
 	{
-		FTransform Wall = HeightLaidAlongPath(PieceTransform);
-		Wall.SetTranslation(PieceTransform.TransformPosition(FVector(-0.5 * Size.Length, 0.0, 0.0)));
+		FTransform Wall = HeightLaidAlongPath(OwnPieceTransform);
+		Wall.SetTranslation(OwnPieceTransform.TransformPosition(FVector(-0.5 * OwnLength(), 0.0, 0.0)));
 		return Wall;
 	}
 	default:
-		return PieceTransform;
+		return OwnPieceTransform;
 	}
 }
 

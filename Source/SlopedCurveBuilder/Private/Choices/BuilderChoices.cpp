@@ -75,6 +75,11 @@ void FBuilderChoices::ToggleFlip(EBuildShape Shape)
 	Toggle(FlippedShapes, Shape);
 }
 
+void FBuilderChoices::ToggleOnItsSide(EBuildShape Shape)
+{
+	Toggle(OnItsSideShapes, Shape);
+}
+
 void FBuilderChoices::Toggle(TSet<EBuildShape>& Shapes, EBuildShape Shape)
 {
 	if (Shapes.Remove(Shape) == 0)

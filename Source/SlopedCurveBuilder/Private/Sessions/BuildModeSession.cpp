@@ -14,8 +14,14 @@
 FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
 	: Piece(FBuildPiece::BuiltBy(&InHologram).Get(FBuildPiece()))
 	, EndHeightSteps(CarryOver.EndHeightSteps)
+	, PieceAsBuilt(Piece)
 	, Hologram(&InHologram)
 {
+}
+
+void FBuildModeSession::LayPieceWidthAlongPath(bool bLaysWidthAlongPath)
+{
+	Piece = PieceAsBuilt.LaidWidthAlongPath(bLaysWidthAlongPath);
 }
 
 FSessionCarryOver FBuildModeSession::CarryOver() const
@@ -134,6 +140,10 @@ bool FBuildModeSession::PlaceHologram(const FHitResult& Hit)
 	}
 	LastPlacementFrame = GFrameCounter;
 	RememberAim(Hit);
+	if (!bBuildRequested)
+	{
+		LayPieceWidthAlongPath(LaysWidthAlongPath());
+	}
 	bPinnedThisFrame = bBuildRequested || PinHologramForCurrentStep();
 	return bPinnedThisFrame;
 }

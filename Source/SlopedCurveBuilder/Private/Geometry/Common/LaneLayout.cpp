@@ -38,15 +38,15 @@ int32 FLaneLayout::PlacedLaneIndex(int32 LaneCount)
 
 void FLaneLayout::SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector& Right, TArray<FPlannedPiece>& OutPieces)
 {
-	CopyAcross(PlacedLane, Offsets(LaneCount, LaneWidth), PlacedLaneIndex(LaneCount), Right, OutPieces);
+	CopyAcross(PlacedLane, Offsets(LaneCount, LaneWidth), Right, OutPieces);
 }
 
 void FLaneLayout::StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece>& OutPieces)
 {
-	CopyAcross(PlacedLane, StackedOffsets(LaneCount, LaneHeight), 0, FVector::UpVector, OutPieces);
+	CopyAcross(PlacedLane, StackedOffsets(LaneCount, LaneHeight), FVector::UpVector, OutPieces);
 }
 
-void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, int32 PlacedLaneNumber, const FVector& Across, TArray<FPlannedPiece>& OutPieces)
+void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector& Across, TArray<FPlannedPiece>& OutPieces)
 {
 	OutPieces.Reserve(OutPieces.Num() + PlacedLane.Num() * LaneOffsets.Num());
 	for (int32 Lane = 0; Lane < LaneOffsets.Num(); ++Lane)
@@ -55,7 +55,7 @@ void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArray
 		{
 			FTransform Transform = PlacedLane[Index];
 			Transform.AddToTranslation(Across * LaneOffsets[Lane]);
-			OutPieces.Add(FPlannedPiece{Transform, Lane == PlacedLaneNumber && Index == 0, Index % 2 == 1});
+			OutPieces.Add(FPlannedPiece{Transform, Index % 2 == 1});
 		}
 	}
 }

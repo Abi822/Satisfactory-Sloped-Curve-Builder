@@ -10,6 +10,7 @@ struct FKeyPanelRows
 	static FKeyPanelRow Lanes(int32 LaneCount, bool bStacksUpward);
 	static FKeyPanelRow Placement(bool bIsHorizontal);
 	static FKeyPanelRow Facing(bool bFormsArch);
+	static FKeyPanelRow Side(bool bOnItsSide);
 	static FKeyPanelRow Bend(double Metres);
 	static FKeyPanelRow BridgeBend(double MiddleLift);
 	static FKeyPanelRow SlopeHeight(double EndDrop);

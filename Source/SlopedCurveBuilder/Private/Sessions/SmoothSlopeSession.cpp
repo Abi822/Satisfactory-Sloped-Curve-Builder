@@ -22,7 +22,7 @@ FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 	const AFGBuildableHologram* Owner = GetHologram();
 	if (Owner && FHologramAccess::IsSnapKeyHeld(*Owner))
 	{
-		EndHeightSteps = FBuildLimits::ClampEndHeightSteps(FMath::RoundToInt((Request.StartTopHeight() - AimPoint.Z) / FBuildLimits::EndHeightStep));
+		EndHeightSteps = FBuildLimits::ClampEndHeightSteps(FMath::RoundToInt((Request.StartTopHeight() - AimedEnd().Z) / FBuildLimits::EndHeightStep));
 	}
 	const double AimDistance = FVector::DotProduct(Request.Direction(), LevelOffsetToAim());
 	const int32 ShortestLength = EndHeightSteps != 0 ? FBuildLimits::MinTiltedLengthInPieces : 1;

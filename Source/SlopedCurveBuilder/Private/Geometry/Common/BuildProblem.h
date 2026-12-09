@@ -10,6 +10,7 @@ enum class EBuildProblem : uint8
 	RampSlopesWrongWay,
 	BridgeStartNotAimed,
 	BridgeEndNotAimed,
+	ArchEndNotAimed,
 	BridgeTooSharp,
 	BridgeBendNotLevel,
 	TurnTooTight,

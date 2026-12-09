@@ -7,6 +7,7 @@
 #include "Hologram/FGBuildableHologram.h"
 #include "KeyPanel/KeyPanelRows.h"
 #include "Pieces/StartPose.h"
+#include "Preview/HiddenHologramMeshes.h"
 #include "Sessions/PlacedStart.h"
 #include "Sessions/PlannedBuildModeSession.h"
 
@@ -42,6 +43,12 @@ public:
 		OutRows.Add(FKeyPanelRows::Lanes(LaneCount(), StartPose() == EStartPose::OnEdge));
 	}
 
+	virtual void End() override
+	{
+		HiddenMeshes.Restore();
+		Super::End();
+	}
+
 protected:
 	virtual RequestType RequestTowardsAim() = 0;
 	virtual EStartPose StartPose() const { return EStartPose::Flat; }
@@ -56,10 +63,16 @@ protected:
 		return FBuilderChoices::Local().GetWidth();
 	}
 
+	FVector AimedEnd() const
+	{
+		return this->AimPoint + EndNudge;
+	}
+
 	FVector LevelOffsetToAim() const
 	{
 		const FVector StartPivot = Start.GetTransform().GetLocation();
-		return FVector(this->AimPoint.X - StartPivot.X, this->AimPoint.Y - StartPivot.Y, 0.0);
+		const FVector EndAim = AimedEnd();
+		return FVector(EndAim.X - StartPivot.X, EndAim.Y - StartPivot.Y, 0.0);
 	}
 
 	int32 ExitSideTowardAim() const
@@ -87,6 +100,8 @@ protected:
 		{
 			return PinAtEdgeStartNearAim();
 		}
+		EndNudge = FVector::ZeroVector;
+		Start.FitTo(this->Piece, StartPose());
 		this->UpdatePlan(RequestTowardsAim());
 		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform(this->PlannedRequest)));
 		return true;
@@ -100,25 +115,18 @@ protected:
 			return false;
 		}
 		Start = *EdgeStartNearAim;
-		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform(RequestTowardsAim())));
+		const FTransform PieceOnEdge = StartPose() == EStartPose::Flat
+			? EdgeStartNearAim->StandingOnEdge(this->Piece)
+			: StartPieceTransform(RequestTowardsAim());
+		this->PinHologramAt(this->Piece.ToBuildable(PieceOnEdge));
 		return true;
 	}
 
 	virtual bool FollowLockedHologram() override
 	{
-		const AFGBuildableHologram* Owner = this->GetHologram();
-		if (!Owner)
-		{
-			return false;
-		}
-		const FVector PinnedLocation = this->bHasPlannedRequest ? this->Piece.ToBuildable(StartPieceTransform(this->PlannedRequest)).GetLocation() : Start.GetTransform().GetLocation();
-		const FVector NudgeOffset = Owner->GetActorLocation() - PinnedLocation;
-		const bool bWasNudged = !NudgeOffset.IsNearlyZero(0.01);
-		if (bWasNudged)
-		{
-			Start.MoveBy(NudgeOffset);
-			this->AimPoint += NudgeOffset;
-		}
+		const FVector NudgeNow = this->NudgeSincePinned();
+		const bool bWasNudged = !NudgeNow.Equals(EndNudge, 0.01);
+		EndNudge = NudgeNow;
 		return this->UpdatePlan(RequestTowardsAim()) || bWasNudged;
 	}
 
@@ -126,6 +134,7 @@ protected:
 	{
 		if (this->Step == ESessionStep::ChoosingStart && !this->IsBuildRequested())
 		{
+			HiddenMeshes.Restore();
 			const AFGBuildableHologram* Owner = this->GetHologram();
 			if (!Owner || StartPose() == EStartPose::OnEdge)
 			{
@@ -139,12 +148,13 @@ protected:
 			FPlacedStart::CollectLanesBeside(*Owner, this->LastHit, LaneCount(), this->Piece, OutWorldTransforms);
 			return;
 		}
+		if (AFGBuildableHologram* Owner = this->GetHologram())
+		{
+			HiddenMeshes.Hide(*Owner);
+		}
 		for (const FPlannedPiece& PlannedPiece : this->Plan.Pieces)
 		{
-			if (!PlannedPiece.bIsStartPiece)
-			{
-				OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedPiece));
-			}
+			OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedPiece));
 		}
 	}
 
@@ -165,6 +175,7 @@ protected:
 		{
 			Start = FPlacedStart::TakeFrom(*Owner, this->LastHit, this->Piece);
 		}
+		EndNudge = FVector::ZeroVector;
 		this->ReleaseHologramLock();
 		return true;
 	}
@@ -198,4 +209,6 @@ protected:
 
 	FPlacedStart Start;
 	TOptional<FPlacedStart> EdgeStartNearAim;
+	FVector EndNudge = FVector::ZeroVector;
+	FHiddenHologramMeshes HiddenMeshes;
 };

@@ -96,3 +96,8 @@ FSideProfile FStretchedPieceSolver::ProfileOf(const FStretchedShape& Shape) cons
 {
 	return FSideProfile::StretchedPieces(Shape.PieceTilts(Gap, 0.0), Gap, Shape.StretchedLength);
 }
+
+FSideShape FStretchedPieceSolver::SideShapeOf(const FStretchedShape& Shape) const
+{
+	return FSideShape{Shape.PieceTilts(Gap, 0.0), Shape.StretchedLength, Shape.Summarize()};
+}

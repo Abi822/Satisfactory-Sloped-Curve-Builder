@@ -69,7 +69,14 @@ const FBuilderConfigEntry& FBuilderConfigEntries::BendKey()
 const FBuilderConfigEntry& FBuilderConfigEntries::PlacementKey()
 {
 	static const FBuilderConfigEntry Entry = BuilderConfigSections::Key(TEXT("Placement"),
-		NSLOCTEXT("SlopedCurveBuilder", "Config.PlacementKey", "Placement"), TEXT("switches a J Curve or C Curve between Vertical and Horizontal"), TEXT("Delete"));
+		NSLOCTEXT("SlopedCurveBuilder", "Config.PlacementKey", "Placement"), TEXT("switches a J Curve, C Curve or Bridge between Vertical and Horizontal"), TEXT("Delete"));
+	return Entry;
+}
+
+const FBuilderConfigEntry& FBuilderConfigEntries::SideKey()
+{
+	static const FBuilderConfigEntry Entry = BuilderConfigSections::Key(TEXT("Side"),
+		NSLOCTEXT("SlopedCurveBuilder", "Config.SideKey", "Piece on its side"), TEXT("turns a wall or window of a J Curve, C Curve or Bridge on its side or back upright"), TEXT("End"));
 	return Entry;
 }
 
@@ -145,7 +152,7 @@ const FBuilderConfigEntry& FBuilderConfigEntries::KeyPanelTop()
 TArray<const FBuilderConfigEntry*> FBuilderConfigEntries::All()
 {
 	return {
-		&ShapeKey(), &WiderKey(), &NarrowerKey(), &BendKey(), &PlacementKey(), &FlipKey(),
+		&ShapeKey(), &WiderKey(), &NarrowerKey(), &BendKey(), &PlacementKey(), &SideKey(), &FlipKey(),
 		&MaxSlopeTilt(), &PairHalfFoundations(),
 		&ShowBehindWalls(), &BehindWallsOpacity(),
 		&ShowKeyPanel(), &KeyPanelSize(), &KeyPanelTop()};

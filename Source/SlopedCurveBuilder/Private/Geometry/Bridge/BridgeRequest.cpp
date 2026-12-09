@@ -57,6 +57,7 @@ bool FBridgeRequest::IsWithinLimits() const
 		&& End.IsWithinLimits()
 		&& EndQuarterTurns >= -1 && EndQuarterTurns <= 1
 		&& (bBendsSideways || EndQuarterTurns == 0)
+		&& !(bArches && bBendsSideways)
 		&& LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount
 		&& FMath::Abs(MiddleLiftSteps) <= FBuildLimits::MaxBridgeMiddleLiftSteps
 		&& FMath::IsFinite(UprightInset) && FMath::Abs(UprightInset) <= FBuildLimits::MaxBridgeUprightInset
@@ -69,6 +70,7 @@ bool FBridgeRequest::operator==(const FBridgeRequest& Other) const
 		&& Start == Other.Start
 		&& End == Other.End
 		&& bBendsSideways == Other.bBendsSideways
+		&& bArches == Other.bArches
 		&& EndQuarterTurns == Other.EndQuarterTurns
 		&& LaneCount == Other.LaneCount
 		&& bCanLeaveVertically == Other.bCanLeaveVertically
@@ -83,6 +85,7 @@ FArchive& operator<<(FArchive& Archive, FBridgeRequest& Request)
 	Archive << Request.Start;
 	Archive << Request.End;
 	Archive << Request.bBendsSideways;
+	Archive << Request.bArches;
 	Archive << Request.EndQuarterTurns;
 	Archive << Request.LaneCount;
 	Archive << Request.bCanLeaveVertically;

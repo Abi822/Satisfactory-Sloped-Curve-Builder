@@ -22,6 +22,7 @@ struct FBridgeRequest
 	FBridgeEnd Start;
 	FBridgeEnd End;
 	bool bBendsSideways = false;
+	bool bArches = false;
 	int32 EndQuarterTurns = 0;
 	int32 LaneCount = 1;
 	bool bCanLeaveVertically = false;

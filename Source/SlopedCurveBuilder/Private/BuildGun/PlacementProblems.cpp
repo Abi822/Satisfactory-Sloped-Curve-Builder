@@ -25,6 +25,11 @@ UBridgeEndNotAimedDisqualifier::UBridgeEndNotAimedDisqualifier()
 	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeEndNotAimed", "Aim at the top of a foundation, ramp or slope, or at a wall, across the gap in front of the first one and lined up with it");
 }
 
+UArchEndNotAimedDisqualifier::UArchEndNotAimedDisqualifier()
+{
+	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.ArchEndNotAimed", "Aim at the top of a foundation, ramp or slope, or at a wall, in front of or behind the first piece");
+}
+
 UBridgeTooSharpDisqualifier::UBridgeTooSharpDisqualifier()
 {
 	mDisqfualifyingText = NSLOCTEXT("SlopedCurveBuilder", "Problem.BridgeTooSharp", "The two ends differ too much in angle, height or sideways offset to bridge over this length");
@@ -74,6 +79,8 @@ TSubclassOf<UFGConstructDisqualifier> FPlacementProblems::DisqualifierFor(EBuild
 		return UBridgeStartNotAimedDisqualifier::StaticClass();
 	case EBuildProblem::BridgeEndNotAimed:
 		return UBridgeEndNotAimedDisqualifier::StaticClass();
+	case EBuildProblem::ArchEndNotAimed:
+		return UArchEndNotAimedDisqualifier::StaticClass();
 	case EBuildProblem::BridgeTooSharp:
 		return UBridgeTooSharpDisqualifier::StaticClass();
 	case EBuildProblem::BridgeBendNotLevel:

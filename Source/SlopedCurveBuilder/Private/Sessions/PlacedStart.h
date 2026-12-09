@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/HitResult.h"
 
+#include "Pieces/SnappedEdge.h"
 #include "Pieces/StartPose.h"
 
 class AFGBuildableHologram;
@@ -20,12 +21,17 @@ public:
 	int32 GetSideFacingAway() const { return SideFacingAway; }
 	bool LeavesFixedSide() const { return bLeavesFixedSide; }
 	FVector LaneRight() const;
-	void MoveBy(const FVector& Offset) { Transform.AddToTranslation(Offset); }
+	void MoveBy(const FVector& Offset);
+	void FitTo(const FBuildPiece& Piece, EStartPose Pose);
+	FTransform StandingOnEdge(const FBuildPiece& Piece) const;
 
 private:
 	static int32 SideFacingAwayFrom(double YawDegrees, const FHitResult& Aim, const FBuildPiece& Piece);
+	static FTransform OnEdge(const FSnappedEdge& Edge, const FVector& ViewDirection, const FBuildPiece& Piece, EStartPose Pose);
 
 	FTransform Transform;
+	TOptional<FSnappedEdge> SnappedEdge;
+	FVector ViewDirection = FVector::ZeroVector;
 	int32 SideFacingAway = 0;
 	bool bLeavesFixedSide = false;
 };

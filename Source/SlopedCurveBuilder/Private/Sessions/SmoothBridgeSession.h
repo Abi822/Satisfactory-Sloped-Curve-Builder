@@ -23,21 +23,26 @@ protected:
 	virtual bool TryChooseStart() override;
 	virtual int32 PiecesBeforeStartIsChosen() const override { return 1; }
 	virtual bool FollowLockedHologram() override;
+	virtual bool LaysWidthAlongPath() const override;
 	virtual void ApplyPlacementMessages() override;
 	virtual FString DescribeBuild() const override;
 
 private:
 	bool CanPickAimedSupport() const;
+	bool BuildsArch() const;
+	EBuildProblem EndNotAimedProblem() const;
+	bool IsEndAimed() const;
 	void UpdatePlanToAimedSupport();
+	void UpdateArchPlanToAimedSupport();
 	double RoomAcross(const FAimedSupport& Support, const FVector& Across) const;
 	double SidewaysOffsetFittingBoth(const FVector& StartRight, const FVector& EndRight) const;
 	FVector SpotOn(const FAimedSupport& Support) const;
-	FTransform MarkerAt(const FAimedSupport& Support, const FVector& Spot) const;
+	FTransform MarkerOn(const FAimedSupport& Support) const;
 	bool SnapsToChosenEdge(const FAimedSupport& Support) const;
 	bool ShowsHologramAsStart() const;
 	TOptional<FSnappedEdge> SnappedEdgeOn(const FAimedSupport& Support) const;
 	TOptional<FTransform> LeavingPieceOn(const TOptional<FSnappedEdge>& Edge) const;
-	void AddMarker(const FAimedSupport& Support, const FVector& Spot, const TOptional<FTransform>& EdgePiece, TArray<FTransform>& OutWorldTransforms) const;
+	void AddMarker(const FAimedSupport& Support, const TOptional<FTransform>& EdgePiece, TArray<FTransform>& OutWorldTransforms) const;
 	static FBridgeEnd RoundedBridgeEnd(const FSupportEdge& Edge);
 	static TOptional<FVector> EntryDirectionInto(const FAimedSupport& EndSupport, const FVector& Direction, const FVector& StartEdge);
 	static int32 QuarterTurnsBetween(const FVector& Direction, const FVector& EntryDirection);
@@ -48,7 +53,6 @@ private:
 	TOptional<FSnappedEdge> PickedEdge;
 	TOptional<FSnappedEdge> LeavingEdge;
 	FVector EndNudge = FVector::ZeroVector;
-	FVector LandingSpot = FVector::ZeroVector;
 	TOptional<FTransform> EndEdgePiece;
 	FHiddenHologramMeshes HiddenMeshes;
 };

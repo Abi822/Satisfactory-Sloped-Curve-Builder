@@ -6,7 +6,6 @@
 struct FPlannedPiece
 {
 	FTransform Transform;
-	bool bIsStartPiece = false;
 	bool bIsSecondOfPair = false;
 };
 

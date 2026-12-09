@@ -62,6 +62,7 @@ protected:
 	virtual void ScrollWhileChoosingEnd(int32 Delta) {}
 	virtual int32 PiecesBeforeStartIsChosen() const = 0;
 	virtual bool FollowLockedHologram() { return false; }
+	virtual bool LaysWidthAlongPath() const { return false; }
 	virtual void ApplyPlacementMessages() = 0;
 	virtual bool IsRequestWithinLimits() const = 0;
 	virtual FBuildPlan PlanRequest() const = 0;
@@ -77,6 +78,7 @@ protected:
 	FVector NudgeSincePinned() const;
 	void ResetPlan(EBuildProblem Problem);
 	void ReturnToStart();
+	void LayPieceWidthAlongPath(bool bLaysWidthAlongPath);
 
 	FBuildPiece Piece;
 	ESessionStep Step = ESessionStep::ChoosingStart;
@@ -94,6 +96,7 @@ private:
 	void PlanReceivedRequestOnce();
 	void ScheduleReturnToStart();
 
+	FBuildPiece PieceAsBuilt;
 	TWeakObjectPtr<AFGBuildableHologram> Hologram;
 	bool bBuildRequested = false;
 	bool bReceivedFromClient = false;

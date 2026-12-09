@@ -32,6 +32,7 @@ private:
 	FPressDetector WiderPress;
 	FPressDetector NarrowerPress;
 	FPressDetector PlacementPress;
+	FPressDetector SidePress;
 	FPressDetector FlipPress;
 	uint64 LastPolledFrame = 0;
 };

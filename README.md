@@ -7,7 +7,8 @@ walls such as the Frame Window. It builds five shapes:
 - **J Curve** bends from flat into a vertical wall, up or down.
 - **C Curve** goes up and curves back over the top, like a C. Flipped, it becomes an arch.
 - **Turn** bends a level block 90°.
-- **Bridge** fills the gap between two foundations, ramps, slopes or walls, and can bend sideways.
+- **Bridge** fills the gap between two foundations, ramps, slopes or walls, and can bend sideways. Set to Vertical, it
+  builds an arch between two points.
 
 ## Install
 
@@ -30,7 +31,8 @@ walls show as a faint outline.
 | Key | What it does |
 | --- | --- |
 | **Left Alt** | Switch shape: Slope, J Curve, C Curve, Turn, Bridge |
-| **Delete** | Placement of a J Curve or C Curve, Vertical or Horizontal |
+| **Delete** | Placement of a J Curve, C Curve or Bridge, Vertical or Horizontal |
+| **End** | Turn a wall or window of a J Curve, C Curve or Bridge on its side, or back upright |
 | **Backspace** | Flip a Vertical C Curve between the normal C and an arch |
 | **Page Up** / **Page Down** | Width, 1 to 32 lanes (Slope, J Curve, C Curve, Turn and Bridge); rows of a Horizontal curve |
 | **Caps Lock** + mouse wheel | Bend size of the J and C Curve, 1 to 16 pieces, shown in metres. On the Bridge it lifts or drops the middle |
@@ -39,8 +41,10 @@ walls show as a faint outline.
 
 These are the default keys. Switching shape keeps the start foundation you placed.
 
-To move a shape after the first click, lock the hologram (**H**) and nudge it. While locked, the shape stops following
-your aim and the keys above do their normal jobs instead, except the mouse wheel, which still moves the end.
+Every shape uses the hologram lock the same way. Lock it (**H**) before the first click and nudge it like in vanilla to
+move the start, and the click keeps the nudge. After the first click, aim at the end, lock again and nudge to move only
+the end. The shape follows the nudge while the start stays put. While locked, the keys above do their normal jobs
+instead, except the mouse wheel, which still moves the end.
 
 ## Slope
 
@@ -65,15 +69,17 @@ The steepest tilt is 40°, which you can change in the settings. If the slope do
 3. Aim at the height where the curve should end. Aim below the start to bend down.
    - How far away you aim sets where the wall stands.
    - **Mouse wheel** raises or lowers the height by 1 m.
-   - **Caps Lock + mouse wheel** sets the bend size. A bigger bend is gentler.
+   - **Caps Lock + mouse wheel** sets the bend size. It starts at the tightest bend, one piece. A bigger bend is gentler.
 4. Click to build. Right-click goes back to step 2.
 
-The height must be at least the bend size. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away,
+If you aim lower than the bend needs, the curve takes the smallest height that fits the bend, so you can aim at the
+floor and scroll up from there. Limits: a bend of up to 16 foundations, a wall up to 128 foundations away,
 and 200 m up or down.
 
-With a wall or window, aim near an edge of a foundation, ramp or wall to start there, the same edges vanilla snaps to.
-The first piece lies flat off that edge, or stands on it for an arch or a horizontal curve, and the curve always
-leaves away from it. This works for the C Curve too.
+With a wall or window, aim near an edge of a foundation, ramp or wall to start there. Before the first click the
+hologram stands on that edge exactly where vanilla snaps it, like the Bridge, so you can lock and nudge it. The first
+piece then lies flat off that edge, or stands on it for an arch or a horizontal curve, and the curve always leaves away
+from it. This works for the C Curve too.
 
 ## C Curve
 
@@ -85,7 +91,7 @@ it downward instead.
 3. Aim at the height of the top of the C. Everything else works as for a J Curve.
 4. Click to build. Right-click goes back to step 2.
 
-The height must be at least twice the bend size.
+The C needs at least twice the bend size in height. Aiming lower, even at the floor, gives that smallest height.
 
 ## C Curve arch
 
@@ -96,19 +102,27 @@ Press **Backspace** while the C Curve is Vertical to flip it into an arch. Press
 3. Aim higher or lower to set the height. **Mouse wheel** changes it by one foundation.
 4. Click to build. Right-click goes back to step 1.
 
-The span must be at least twice the bend size. Width builds arches side by side.
+The span is at least twice the bend size. Aiming closer gives that smallest span. Width builds arches side by side.
 
 ## Horizontal J and C Curves
 
 Press **Delete** to switch between **Vertical** and **Horizontal**. Horizontal lays the curve on its side as a curved
 wall.
 
-- After the first click the start foundation stands on its edge.
+- After the first click the start foundation stands on its edge. A wall or window stays upright, standing on the
+  edge exactly where vanilla snaps it.
 - The wall bends toward the side you aim at. A J turns 90° and a C makes a U-turn.
 - Aim ahead to set where the bend ends and to the side to set how far the wall reaches. **Mouse wheel** moves it 1 m.
 - **Page Up** / **Page Down** stack the wall 1 to 32 rows tall.
 
-The sideways reach must be at least the bend size, or twice it for a C.
+The sideways reach is at least the bend size, or twice it for a C. Aiming closer gives that smallest reach.
+
+## Walls and windows on their side
+
+Placement only decides which way the curve or bridge runs. A wall or window keeps standing upright the way vanilla
+places it, in both Vertical and Horizontal. Press **End** to roll it a quarter turn onto its side, and press it again
+to stand it back up. The panel shows **Piece: Upright** or
+**Piece: On its side**. Each shape remembers its own choice, and you can change it after the first click.
 
 ## Turn
 
@@ -129,20 +143,29 @@ where the bend overlaps on the inside. Wider turns need more room. Limits: up to
 
 The pieces stretch or shrink to fill the gap exactly, and the bridge can climb or drop steeply, up to straight up or
 down in the middle. **Page Up** / **Page Down** add lanes side by side. **Caps Lock** + mouse wheel lifts the middle of the
-bridge 1 m at a time, or drops it when you go below auto, up to the length of the bridge. It also works while the
-hologram is locked with **H**.
+bridge 1 m at a time, or drops it below the auto shape, up to the length of the bridge. The whole bridge bows smoothly
+through the new middle. It also works while the hologram is locked with **H**.
 
 When you build with a wall or window, or aim at one, the bridge leaves from the edge you click. A wall or window stands
 up on that edge like in vanilla. If the other end is higher the bridge goes straight up from there and bends over to it,
-if it is lower it hangs straight down, and if it is level or too close for that it leaves flat. On a standing wall the
-edge is its top, on the side you aim at. On a wall lying flat it is one of the long edges, the same edges vanilla snaps
-to.
+if it is lower it hangs straight down, and if it is level or too close for that it leaves flat. Lifting the middle above
+the start makes it go up instead of down. On a standing wall the edge is its top, on the side you aim at. On a wall lying
+flat it is one of the long edges, the same edges vanilla snaps to.
 
 To move the start, lock the hologram (**H**) before the first click and nudge it like in vanilla. The end gets the
 same nudge sideways and up or down, so the bridge stays lined up.
 
 If the far end is off to one side, the bridge bends sideways, either in an S or around a corner. Both ends must then be
 flat and at the same height, and short gaps can only shift a little.
+
+### Arch
+
+Press **Delete** to switch the Bridge from **Horizontal** to **Vertical**. Vertical builds an arch. The first piece stands
+up on the edge you click, and the arch curves over and comes straight down onto the foundation, ramp, slope or wall you
+aim at next. The end can be in front of or behind the first piece, and both ends can be on the same floor. The end lands
+on the edge that faces the start, in line with the first piece. **Caps Lock** + mouse wheel makes the arch taller or
+flatter, and **Page Up** / **Page Down** add arches side by side. Lock the end with **H** to nudge it forward, back, up
+or down.
 
 ## Multiplayer and saves
 

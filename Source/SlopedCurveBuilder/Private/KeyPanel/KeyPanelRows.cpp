@@ -40,6 +40,16 @@ FKeyPanelRow FKeyPanelRows::Facing(bool bFormsArch)
 		FBuilderConfig::FlipKey().GetDisplayName()};
 }
 
+FKeyPanelRow FKeyPanelRows::Side(bool bOnItsSide)
+{
+	const FText SideName = bOnItsSide
+		? NSLOCTEXT("SlopedCurveBuilder", "Setting.OnItsSide", "On its side")
+		: NSLOCTEXT("SlopedCurveBuilder", "Setting.Upright", "Upright");
+	return FKeyPanelRow{
+		FText::Format(NSLOCTEXT("SlopedCurveBuilder", "Setting.Side", "Piece: {0}"), SideName),
+		FBuilderConfig::SideKey().GetDisplayName()};
+}
+
 FKeyPanelRow FKeyPanelRows::Bend(double Metres)
 {
 	return FKeyPanelRow{

@@ -20,6 +20,8 @@ public:
 
 	const FTransform& GetTransform() const { return Transform; }
 	FVector GetLocation() const { return Block.GetLocation(); }
+	const FTransform& GetBlock() const { return Block; }
+	const FVector& GetBlockSize() const { return BlockSize; }
 
 	bool IsRamp() const;
 	bool IsWall() const { return bIsWall; }

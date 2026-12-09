@@ -42,9 +42,21 @@ void FCurveSession::AimReachAlong(FCurveRequest& Request) const
 
 void FCurveSession::AimEndAbove(FCurveRequest& Request) const
 {
-	const int32 AimedSteps = FMath::RoundToInt((Request.StartTopHeight() - AimPoint.Z) / FBuildLimits::EndHeightStep) - WheelSteps;
+	const int32 AimedSteps = FMath::RoundToInt((Request.StartTopHeight() - AimedEnd().Z) / FBuildLimits::EndHeightStep) - WheelSteps;
+	const int32 EndSteps = FBuildLimits::ClampEndHeightSteps(AimedSteps);
+	const bool bClimbs = EndSteps <= 0;
+	const int32 FewestSteps = FewestEndSteps(Request, bClimbs);
+	const int32 FittingSteps = FMath::Abs(EndSteps) < FewestSteps ? (bClimbs ? -FewestSteps : FewestSteps) : EndSteps;
 	Request.Placement = ECurvePlacement::Vertical;
-	Request.EndDrop = FBuildLimits::ClampEndHeightSteps(AimedSteps) * FBuildLimits::EndHeightStep;
+	Request.EndDrop = FittingSteps * FBuildLimits::EndHeightStep;
+}
+
+int32 FCurveSession::FewestEndSteps(const FCurveRequest& Request, bool bClimbs) const
+{
+	const FPieceSize& Size = Piece.GetSize();
+	const double BendSize = Request.BendInPieces * Size.ClampedLength();
+	const double NeededHeight = Request.BendCountAlongPath() * BendSize - (bClimbs ? Size.ClampedThickness() : 0.0);
+	return FMath::Clamp(FMath::CeilToInt((NeededHeight - 0.5) / FBuildLimits::EndHeightStep), 0, FBuildLimits::MaxEndHeightSteps);
 }
 
 void FCurveSession::AimEndBeside(FCurveRequest& Request) const
@@ -52,7 +64,7 @@ void FCurveSession::AimEndBeside(FCurveRequest& Request) const
 	const double Aside = FVector::DotProduct(LevelOffsetToAim(), FLevelDirections::RightOf(Request.Direction()));
 	const double InnerFace = 0.5 * Piece.GetSize().ClampedThickness();
 	const int32 AimedSteps = -FMath::RoundToInt((FMath::Abs(Aside) - InnerFace) / FBuildLimits::EndHeightStep) - WheelSteps;
-	const int32 EndSteps = FMath::Clamp(AimedSteps, -FBuildLimits::MaxEndHeightSteps, 0);
+	const int32 EndSteps = FMath::Clamp(AimedSteps, -FBuildLimits::MaxEndHeightSteps, -FewestEndSteps(Request, true));
 	Request.Placement = Aside >= 0.0 ? ECurvePlacement::HorizontalRight : ECurvePlacement::HorizontalLeft;
 	Request.EndDrop = EndSteps * FBuildLimits::EndHeightStep;
 }
@@ -64,9 +76,9 @@ void FCurveSession::AimArch(FCurveRequest& Request) const
 	Request.Placement = ECurvePlacement::Vertical;
 	const double Across = FVector::DotProduct(Request.TowardEnd(), LevelOffsetToAim());
 	const int32 SpanSteps = FMath::RoundToInt((Across - 0.5 * Size.ClampedThickness()) / FBuildLimits::EndHeightStep);
-	Request.EndDrop = -FMath::Clamp(SpanSteps, 0, FBuildLimits::MaxEndHeightSteps) * FBuildLimits::EndHeightStep;
+	Request.EndDrop = -FMath::Clamp(SpanSteps, FewestEndSteps(Request, true), FBuildLimits::MaxEndHeightSteps) * FBuildLimits::EndHeightStep;
 	const double FootHeight = Request.StartPivot.Z - 0.5 * PieceLength;
-	const int32 AimedReach = FMath::RoundToInt((AimPoint.Z - FootHeight) / PieceLength) - 1 + WheelSteps;
+	const int32 AimedReach = FMath::RoundToInt((AimedEnd().Z - FootHeight) / PieceLength) - 1 + WheelSteps;
 	Request.ReachInPieces = FMath::Clamp(AimedReach, Request.BendInPieces, FBuildLimits::MaxLengthInPieces);
 }
 
@@ -78,6 +90,12 @@ EStartPose FCurveSession::StartPose() const
 		return EStartPose::OnEdge;
 	}
 	return FBuilderChoices::CanFlip(GetShape()) && Choices.IsFlipped(GetShape()) ? EStartPose::Upright : EStartPose::Flat;
+}
+
+bool FCurveSession::LaysWidthAlongPath() const
+{
+	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	return Choices.IsHorizontal(GetShape()) != Choices.IsOnItsSide(GetShape());
 }
 
 FTransform FCurveSession::StartPieceTransform(const FCurveRequest& Request) const
@@ -106,6 +124,10 @@ void FCurveSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
 	const FBuilderChoices& Choices = FBuilderChoices::Local();
 	const bool bIsHorizontal = Choices.IsHorizontal(GetShape());
 	OutRows.Add(FKeyPanelRows::Placement(bIsHorizontal));
+	if (Piece.CanLieWidthAlongPath())
+	{
+		OutRows.Add(FKeyPanelRows::Side(Choices.IsOnItsSide(GetShape())));
+	}
 	if (FBuilderChoices::CanFlip(GetShape()) && !bIsHorizontal)
 	{
 		OutRows.Add(FKeyPanelRows::Facing(Choices.IsFlipped(GetShape())));

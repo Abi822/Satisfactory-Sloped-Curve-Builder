@@ -11,6 +11,7 @@ FKey FBuilderConfig::WiderKey() { return KeyOf(FBuilderConfigEntries::WiderKey()
 FKey FBuilderConfig::NarrowerKey() { return KeyOf(FBuilderConfigEntries::NarrowerKey()); }
 FKey FBuilderConfig::BendKey() { return KeyOf(FBuilderConfigEntries::BendKey()); }
 FKey FBuilderConfig::PlacementKey() { return KeyOf(FBuilderConfigEntries::PlacementKey()); }
+FKey FBuilderConfig::SideKey() { return KeyOf(FBuilderConfigEntries::SideKey()); }
 FKey FBuilderConfig::FlipKey() { return KeyOf(FBuilderConfigEntries::FlipKey()); }
 bool FBuilderConfig::PairsHalfFoundations() { return ToggleOf(FBuilderConfigEntries::PairHalfFoundations()); }
 double FBuilderConfig::MaxSlopeTiltDegrees() { return NumberOf(FBuilderConfigEntries::MaxSlopeTilt()); }

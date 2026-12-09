@@ -10,6 +10,7 @@ struct FBuilderConfigEntries
 	static const FBuilderConfigEntry& NarrowerKey();
 	static const FBuilderConfigEntry& BendKey();
 	static const FBuilderConfigEntry& PlacementKey();
+	static const FBuilderConfigEntry& SideKey();
 	static const FBuilderConfigEntry& FlipKey();
 	static const FBuilderConfigEntry& MaxSlopeTilt();
 	static const FBuilderConfigEntry& PairHalfFoundations();

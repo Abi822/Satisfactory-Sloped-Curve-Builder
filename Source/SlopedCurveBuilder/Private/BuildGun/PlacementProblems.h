@@ -51,6 +51,15 @@ public:
 };
 
 UCLASS()
+class UArchEndNotAimedDisqualifier : public UFGConstructDisqualifier
+{
+	GENERATED_BODY()
+
+public:
+	UArchEndNotAimedDisqualifier();
+};
+
+UCLASS()
 class UBridgeTooSharpDisqualifier : public UFGConstructDisqualifier
 {
 	GENERATED_BODY()

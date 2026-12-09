@@ -14,5 +14,5 @@ struct FLaneLayout
 	static void StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece>& OutPieces);
 
 private:
-	static void CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, int32 PlacedLaneNumber, const FVector& Across, TArray<FPlannedPiece>& OutPieces);
+	static void CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector& Across, TArray<FPlannedPiece>& OutPieces);
 };

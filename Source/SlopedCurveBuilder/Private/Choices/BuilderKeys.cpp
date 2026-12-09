@@ -2,6 +2,7 @@
 #include "Choices/BuilderChoices.h"
 #include "Config/BuilderConfig.h"
 #include "GameFramework/PlayerController.h"
+#include "Pieces/BuildPiece.h"
 
 #if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
@@ -61,6 +62,7 @@ void FBuilderKeys::Poll(const APlayerController& Controller, bool bHologramIsLoc
 	const bool bWiderPressed = WiderPress.WasPressed(Controller, FBuilderConfig::WiderKey());
 	const bool bNarrowerPressed = NarrowerPress.WasPressed(Controller, FBuilderConfig::NarrowerKey());
 	const bool bPlacementPressed = PlacementPress.WasPressed(Controller, FBuilderConfig::PlacementKey());
+	const bool bSidePressed = SidePress.WasPressed(Controller, FBuilderConfig::SideKey());
 	const bool bFlipPressed = FlipPress.WasPressed(Controller, FBuilderConfig::FlipKey());
 	if (bMissedFrames || bHologramIsLocked)
 	{
@@ -71,9 +73,13 @@ void FBuilderKeys::Poll(const APlayerController& Controller, bool bHologramIsLoc
 		Choices.NextShape(Piece);
 	}
 	const EBuildShape Shape = Choices.ShapeFor(Piece);
-	if (bPlacementPressed && FBuilderChoices::IsCurve(Shape))
+	if (bPlacementPressed && FBuilderChoices::HasPlacement(Shape))
 	{
 		Choices.TogglePlacement(Shape);
+	}
+	if (bSidePressed && FBuilderChoices::HasPlacement(Shape) && Piece.CanLieWidthAlongPath())
+	{
+		Choices.ToggleOnItsSide(Shape);
 	}
 	if (bFlipPressed && FBuilderChoices::CanFlip(Shape) && !Choices.IsHorizontal(Shape))
 	{

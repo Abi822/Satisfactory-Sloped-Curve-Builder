@@ -13,6 +13,7 @@ struct FBuilderConfig
 	static FKey NarrowerKey();
 	static FKey BendKey();
 	static FKey PlacementKey();
+	static FKey SideKey();
 	static FKey FlipKey();
 	static double MaxSlopeTiltDegrees();
 	static bool PairsHalfFoundations();

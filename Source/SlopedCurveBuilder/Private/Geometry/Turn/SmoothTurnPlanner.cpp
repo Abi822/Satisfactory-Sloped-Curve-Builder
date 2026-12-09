@@ -49,7 +49,6 @@ FBuildPlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 	const FQuat EndRotation = FRotator(0.0, Request.YawDegrees + TurnSign * 90.0, 0.0).Quaternion();
 	const FLevelFrame StartFrame = FLevelFrame::Turning(Request.StartPivot, Direction, TurnSign);
 	const FLevelFrame TurnFrame = FLevelFrame::Turning(StartFrame.Locate(FVector2D(StraightsBefore * PieceLength, 0.0)), Direction, TurnSign);
-	const int32 PlacedLaneIndex = FLaneLayout::PlacedLaneIndex(Request.LaneCount);
 
 	FBuildPlan Plan;
 	Plan.Summary.TiltedCount = Shape->PieceCount();
@@ -61,18 +60,18 @@ FBuildPlan FSmoothTurnPlanner::Plan(const FTurnRequest& Request)
 		for (int32 Straight = 0; Straight <= StraightsBefore; ++Straight)
 		{
 			const FVector Location = StartFrame.Locate(FVector2D(Straight * PieceLength, InwardOffset));
-			Plan.Pieces.Add(FPlannedPiece{FTransform(StartRotation, Location), Lane == PlacedLaneIndex && Straight == 0, IndexAlongLane++ % 2 == 1});
+			Plan.Pieces.Add(FPlannedPiece{FTransform(StartRotation, Location), IndexAlongLane++ % 2 == 1});
 		}
 		for (const FTurnPiece& Piece : Solver.LayLane(*Shape, Gap.LaneDepths[Lane]))
 		{
 			const FTransform Transform = TurnFrame.Place(Piece.Centre, Piece.Heading, Piece.Length, PieceLength);
-			Plan.Pieces.Add(FPlannedPiece{Transform, false, IndexAlongLane++ % 2 == 1});
+			Plan.Pieces.Add(FPlannedPiece{Transform, IndexAlongLane++ % 2 == 1});
 			Plan.Summary.NoteScaleOf(Transform);
 		}
 		for (int32 Straight = 0; Straight <= StraightsAfter; ++Straight)
 		{
 			const FVector2D Centre(TurnSize * PieceLength - InwardOffset, (TurnSize + Straight) * PieceLength);
-			Plan.Pieces.Add(FPlannedPiece{FTransform(EndRotation, TurnFrame.Locate(Centre)), false, IndexAlongLane++ % 2 == 1});
+			Plan.Pieces.Add(FPlannedPiece{FTransform(EndRotation, TurnFrame.Locate(Centre)), IndexAlongLane++ % 2 == 1});
 		}
 	}
 	return Plan;

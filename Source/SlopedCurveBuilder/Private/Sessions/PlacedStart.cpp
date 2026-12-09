@@ -5,6 +5,7 @@
 #include "Pieces/AimedSupport.h"
 #include "Pieces/BuildPiece.h"
 #include "Pieces/SnappedEdge.h"
+#include "Pieces/SupportEdgePiece.h"
 
 FPlacedStart FPlacedStart::TakeFrom(AFGBuildableHologram& Hologram, const FHitResult& Aim, const FBuildPiece& Piece)
 {
@@ -29,26 +30,52 @@ TOptional<FPlacedStart> FPlacedStart::OnSupportEdgeNearAim(const FHitResult& Aim
 		return {};
 	}
 	const FPieceSize& Size = Piece.GetSize();
-	const bool bRunsAlongEdge = Pose == EStartPose::OnEdge;
-	const TOptional<FSnappedEdge> Snapped = FSnappedEdge::On(*Support, VanillaWall, bRunsAlongEdge ? Size.ClampedLength() : Size.ClampedWidth(), Piece);
+	const TOptional<FSnappedEdge> Snapped = FSnappedEdge::On(*Support, VanillaWall, Pose == EStartPose::OnEdge ? Size.ClampedLength() : Size.ClampedWidth(), Piece);
 	if (!Snapped)
 	{
 		return {};
 	}
 
-	FVector PathDirection = Snapped->Outward;
-	if (bRunsAlongEdge)
-	{
-		const FVector AlongEdge = FLevelDirections::RightOf(Snapped->Outward);
-		const FVector ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
-		PathDirection = FVector::DotProduct(ViewDirection, AlongEdge) >= 0.0 ? AlongEdge : -AlongEdge;
-	}
-
 	FPlacedStart Start;
-	const FVector StartPivot = Snapped->CentreOfPiece(Pose, Size) - FVector::UpVector * Piece.StartLift(Pose);
-	Start.Transform = FTransform(FRotator(0.0, FLevelDirections::YawOf(PathDirection), 0.0), StartPivot);
+	Start.SnappedEdge = Snapped;
+	Start.ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
+	Start.Transform = OnEdge(*Snapped, Start.ViewDirection, Piece, Pose);
 	Start.bLeavesFixedSide = true;
 	return Start;
+}
+
+FTransform FPlacedStart::OnEdge(const FSnappedEdge& Edge, const FVector& ViewDirection, const FBuildPiece& Piece, EStartPose Pose)
+{
+	FVector PathDirection = Edge.Outward;
+	if (Pose == EStartPose::OnEdge)
+	{
+		const FVector AlongEdge = FLevelDirections::RightOf(Edge.Outward);
+		PathDirection = FVector::DotProduct(ViewDirection, AlongEdge) >= 0.0 ? AlongEdge : -AlongEdge;
+	}
+	const FVector StartPivot = Edge.CentreOfPiece(Pose, Piece.GetSize()) - FVector::UpVector * Piece.StartLift(Pose);
+	return FTransform(FRotator(0.0, FLevelDirections::YawOf(PathDirection), 0.0), StartPivot);
+}
+
+void FPlacedStart::MoveBy(const FVector& Offset)
+{
+	Transform.AddToTranslation(Offset);
+	if (SnappedEdge)
+	{
+		SnappedEdge = SnappedEdge->MovedBy(Offset);
+	}
+}
+
+FTransform FPlacedStart::StandingOnEdge(const FBuildPiece& Piece) const
+{
+	return SnappedEdge ? FSupportEdgePiece::StandingUp(*SnappedEdge, Piece.GetSize()) : Transform;
+}
+
+void FPlacedStart::FitTo(const FBuildPiece& Piece, EStartPose Pose)
+{
+	if (SnappedEdge)
+	{
+		Transform = OnEdge(*SnappedEdge, ViewDirection, Piece, Pose);
+	}
 }
 
 FVector FPlacedStart::LaneRight() const
