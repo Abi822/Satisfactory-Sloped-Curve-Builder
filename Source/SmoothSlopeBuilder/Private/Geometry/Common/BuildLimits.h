@@ -6,7 +6,7 @@ struct FBuildLimits
 {
 	static constexpr int32 MaxLengthInPieces = 128;
 	static constexpr int32 MinTiltedLengthInPieces = 4;
-	static constexpr int32 MaxLaneCount = 4;
+	static constexpr int32 MaxLaneCount = 32;
 	static constexpr double EndHeightStep = 100.0;
 	static constexpr int32 MaxEndHeightSteps = 200;
 	static constexpr double DefaultPeakTiltDegrees = 40.0;

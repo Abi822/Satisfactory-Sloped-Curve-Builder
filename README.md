@@ -41,7 +41,7 @@ preview hidden behind walls or floors show as a faint outline, so you always see
 | **Left Alt** | Switch shape: Slope, J Curve, C Curve, Turn, Bridge |
 | **Delete** | Placement of a J Curve or C Curve, Vertical or Horizontal |
 | **Backspace** | Flip a Vertical C Curve between the normal C and an arch |
-| **Page Up** / **Page Down** | Width, 1 to 4 lanes (Slope, J Curve, C Curve and Turn); rows of a Horizontal curve |
+| **Page Up** / **Page Down** | Width, 1 to 32 lanes (Slope, J Curve, C Curve and Turn); rows of a Horizontal curve |
 | **Caps Lock** + mouse wheel | Bend size of the J and C Curve, 1 to 16 pieces, shown in metres |
 | Mouse wheel | Move the end by 1 m (Slope, J Curve and C Curve), or raise and lower an arch by one foundation |
 | Hold **Left Ctrl** | Put the end of a Slope at the height you aim at |
