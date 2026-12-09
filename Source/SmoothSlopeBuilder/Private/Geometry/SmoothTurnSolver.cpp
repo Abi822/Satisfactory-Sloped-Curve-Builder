@@ -84,7 +84,7 @@ TArray<FTurnPiece> FSmoothTurnSolver::LayLane(const FTurnShape& Shape, double De
 		FTurnPiece& Piece = Pieces.AddDefaulted_GetRef();
 		Piece.Heading = Shape.Headings[Index];
 		Piece.Length = FVector2D::DotProduct(To - From, FSideDirection::Along(Piece.Heading));
-		Piece.Centre = 0.5 * (From + To) + (0.5 * Gap.FoundationLength) * FSideDirection::IntoPiece(Piece.Heading);
+		Piece.Centre = 0.5 * (From + To) + (0.5 * Gap.FoundationWidth) * FSideDirection::IntoPiece(Piece.Heading);
 	}
 	return Pieces;
 }
@@ -93,7 +93,7 @@ bool FSmoothTurnSolver::StaysOnStartFoundation(const FTurnPiece& FirstPiece) con
 {
 	const FVector2D BackInnerCorner = FirstPiece.Centre
 		- (0.5 * FirstPiece.Length) * FSideDirection::Along(FirstPiece.Heading)
-		+ (0.5 * Gap.FoundationLength) * FSideDirection::IntoPiece(FirstPiece.Heading);
+		+ (0.5 * Gap.FoundationWidth) * FSideDirection::IntoPiece(FirstPiece.Heading);
 	return BackInnerCorner.X >= -0.5 * Gap.FoundationLength - 0.01;
 }
 

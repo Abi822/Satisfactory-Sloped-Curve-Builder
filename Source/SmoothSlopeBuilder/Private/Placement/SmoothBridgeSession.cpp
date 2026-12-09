@@ -90,7 +90,7 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	const FVector ToEnd = AimedFoundation->GetLocation() - PickedFoundation->GetLocation();
 	const FLevelDirections::FFourDirections Axes = PickedFoundation->LevelAxes();
 	const FVector Direction = Axes[FLevelDirections::IndexOfMostAligned(Axes, ToEnd)];
-	const TOptional<FFoundationEdge> StartEdge = Direction.IsNearlyZero() ? TOptional<FFoundationEdge>() : PickedFoundation->EdgeFacing(Direction, true);
+	TOptional<FFoundationEdge> StartEdge = Direction.IsNearlyZero() ? TOptional<FFoundationEdge>() : PickedFoundation->EdgeFacing(Direction, true);
 	if (!StartEdge)
 	{
 		ResetPlan(ESlopeProblem::BridgeEndNotAimed);
@@ -100,12 +100,20 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	const double EndOffAxis = FVector::DotProduct(ToEnd, FLevelDirections::RightOf(Direction));
 	const bool bBendsSideways = FMath::Abs(EndOffAxis) > FSlopeLimits::BridgeInLineTolerance;
 	const TOptional<FVector> EntryDirection = bBendsSideways ? EntryDirectionInto(*AimedFoundation, Direction, StartEdge->TopEdge) : Direction;
-	const TOptional<FFoundationEdge> EndEdge = EntryDirection ? AimedFoundation->EdgeFacing(*EntryDirection, false) : TOptional<FFoundationEdge>();
+	TOptional<FFoundationEdge> EndEdge = EntryDirection ? AimedFoundation->EdgeFacing(*EntryDirection, false) : TOptional<FFoundationEdge>();
 	if (!EndEdge)
 	{
 		ResetPlan(ESlopeProblem::BridgeEndNotAimed);
 		return;
 	}
+
+	const FVector StartRight = FLevelDirections::RightOf(Direction);
+	const FVector EndRight = FLevelDirections::RightOf(*EntryDirection);
+	const double Room = FMath::Min(RoomAcross(*PickedFoundation, StartRight), RoomAcross(*AimedFoundation, EndRight));
+	const double Offset = FMath::Clamp(FVector::DotProduct(SpotOn(*PickedFoundation) - PickedFoundation->GetLocation(), StartRight), -Room, Room);
+	StartEdge->TopEdge += StartRight * Offset;
+	EndEdge->TopEdge += EndRight * Offset;
+	LandingSpot = AimedFoundation->GetLocation() + EndRight * Offset;
 
 	FBridgeRequest Request;
 	Request.YawDegrees = FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));
@@ -122,6 +130,31 @@ void FSmoothBridgeSession::UpdatePlanToAimedFoundation()
 	UpdatePlan(Request);
 }
 
+double FSmoothBridgeSession::RoomAcross(const FAimedFoundation& Foundation, const FVector& Across) const
+{
+	return FMath::Max(0.5 * (Foundation.SizeAlong(Across) - Piece.GetSize().ClampedWidth()), 0.0);
+}
+
+FVector FSmoothBridgeSession::SpotOn(const FAimedFoundation& Foundation) const
+{
+	const FVector Centre = Foundation.GetLocation();
+	const FVector ToAim = FVector(Foundation.GetHit().ImpactPoint) - Centre;
+	const FLevelDirections::FFourDirections Axes = Foundation.LevelAxes();
+	FVector Spot = Centre;
+	for (const FVector& Axis : {Axes[0], Axes[2]})
+	{
+		const double Room = RoomAcross(Foundation, Axis);
+		Spot += Axis * FMath::Clamp(FVector::DotProduct(ToAim, Axis), -Room, Room);
+	}
+	return Spot;
+}
+
+FTransform FSmoothBridgeSession::MarkerAt(const FAimedFoundation& Foundation, const FVector& Spot) const
+{
+	const FTransform& Transform = Foundation.GetTransform();
+	return FTransform(Transform.GetRotation(), Spot, Transform.GetScale3D() * 1.02);
+}
+
 void FSmoothBridgeSession::CollectPreview(TArray<FTransform>& OutWorldTransforms)
 {
 	if (AFGBuildableHologram* Owner = GetHologram())
@@ -129,32 +162,26 @@ void FSmoothBridgeSession::CollectPreview(TArray<FTransform>& OutWorldTransforms
 		HiddenMeshes.Hide(*Owner);
 	}
 
-	const auto AddMarker = [&OutWorldTransforms](const FAimedFoundation& Marked)
-	{
-		const FTransform& Transform = Marked.GetTransform();
-		OutWorldTransforms.Add(FTransform(Transform.GetRotation(), Transform.GetLocation(), Transform.GetScale3D() * 1.02));
-	};
-
 	if (Step == ESessionStep::ChoosingStart && !IsBuildRequested())
 	{
 		if (AimedFoundation)
 		{
-			AddMarker(*AimedFoundation);
+			OutWorldTransforms.Add(MarkerAt(*AimedFoundation, SpotOn(*AimedFoundation)));
 		}
 		return;
 	}
 
 	if (PickedFoundation)
 	{
-		AddMarker(*PickedFoundation);
+		OutWorldTransforms.Add(MarkerAt(*PickedFoundation, SpotOn(*PickedFoundation)));
 	}
 	for (const FPlannedFoundation& PlannedFoundation : Plan.Foundations)
 	{
-		OutWorldTransforms.Add(PlannedFoundation.Transform);
+		OutWorldTransforms.Add(Piece.ToBuildable(PlannedFoundation));
 	}
 	if (!IsBuildRequested() && AimedFoundation && Plan.Problem != ESlopeProblem::BridgeEndNotAimed)
 	{
-		AddMarker(*AimedFoundation);
+		OutWorldTransforms.Add(MarkerAt(*AimedFoundation, LandingSpot));
 	}
 }
 

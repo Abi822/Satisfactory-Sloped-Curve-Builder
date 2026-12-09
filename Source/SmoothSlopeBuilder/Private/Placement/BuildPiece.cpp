@@ -85,11 +85,7 @@ TOptional<FBuildPiece> FBuildPiece::FromPillar(const UClass* BuildClass)
 
 bool FBuildPiece::SupportsShape(EBuildKind Shape) const
 {
-	return Kind == EPieceKind::SquareFoundation
-		|| Shape == EBuildKind::SmoothSlope
-		|| Shape == EBuildKind::SmoothBridge
-		|| Shape == EBuildKind::JCurve
-		|| Shape == EBuildKind::CCurve;
+	return Kind != EPieceKind::Pillar || Shape != EBuildKind::SmoothTurn;
 }
 
 int32 FBuildPiece::ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const

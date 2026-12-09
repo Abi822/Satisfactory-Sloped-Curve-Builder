@@ -7,6 +7,7 @@ struct FTurnGap
 	double OuterReach = 0.0;
 	double OuterEdge = 0.0;
 	double FoundationLength = 800.0;
+	double FoundationWidth = 800.0;
 	TArray<double, TInlineAllocator<4>> LaneDepths;
 };
 
