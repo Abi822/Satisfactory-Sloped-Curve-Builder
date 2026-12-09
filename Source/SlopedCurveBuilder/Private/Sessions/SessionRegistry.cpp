@@ -1,5 +1,5 @@
 #include "Sessions/SessionRegistry.h"
-#include "BuildGun/SmoothSlopeBuildMode.h"
+#include "BuildGun/SlopeCurveBuildMode.h"
 #include "Choices/BuilderChoices.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Pieces/BuildPiece.h"
@@ -57,7 +57,7 @@ FBuildModeSession* FSessionRegistry::SyncWithBuildMode(AFGHologram& Hologram)
 
 	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(&Hologram);
 	AFGBuildableHologram* EligibleHologram = Piece ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
-	if (!EligibleHologram || !USmoothSlopeBuildMode::IsActiveOn(Hologram))
+	if (!EligibleHologram || !USlopeCurveBuildMode::IsActiveOn(Hologram))
 	{
 		if (Existing)
 		{

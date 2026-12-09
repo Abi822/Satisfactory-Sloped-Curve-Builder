@@ -1,8 +1,8 @@
 using UnrealBuildTool;
 
-public class SmoothSlopeBuilder : ModuleRules
+public class SlopedCurveBuilder : ModuleRules
 {
-	public SmoothSlopeBuilder(ReadOnlyTargetRules Target) : base(Target)
+	public SlopedCurveBuilder(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		CppStandard = CppStandardVersion.Cpp20;

@@ -107,7 +107,7 @@ FString FSmoothSlopeSession::DescribeBuild() const
 		? FString::Printf(TEXT("onto a %.2f deg ramp %.0f cm along"), PlannedRequest.RampTiltDegrees, PlannedRequest.RampEdgeDistance)
 		: FString::Printf(TEXT("length %d"), PlannedRequest.LengthInPieces);
 	return FString::Printf(
-		TEXT("Smooth Slope: built %d pieces of %s (%s, drop %.0f cm, %d wide; %d tilted: %d/%d/%d, largest step %.3f deg, steepest %.3f deg, spare %.0f cm)"),
+		TEXT("Slope: built %d pieces of %s (%s, drop %.0f cm, %d wide; %d tilted: %d/%d/%d, largest step %.3f deg, steepest %.3f deg, spare %.0f cm)"),
 		Plan.Pieces.Num(), *BuildClassName(), *EndDescription, PlannedRequest.EndDrop, PlannedRequest.LaneCount,
 		Shape.TiltedCount, Shape.EaseInSteps, Shape.MiddleCount, Shape.EaseOutSteps,
 		Shape.LargestStepDegrees, Shape.PeakTiltDegrees, Shape.HiddenSpare);

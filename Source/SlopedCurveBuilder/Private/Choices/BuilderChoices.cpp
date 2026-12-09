@@ -25,15 +25,15 @@ FText FBuilderChoices::NameOf(EBuildShape Shape)
 	switch (Shape)
 	{
 	case EBuildShape::SmoothSlope:
-		return NSLOCTEXT("SmoothSlopeBuilder", "Shape.Slope", "Slope");
+		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Slope", "Slope");
 	case EBuildShape::JCurve:
-		return NSLOCTEXT("SmoothSlopeBuilder", "Shape.JCurve", "J Curve");
+		return NSLOCTEXT("SlopedCurveBuilder", "Shape.JCurve", "J Curve");
 	case EBuildShape::CCurve:
-		return NSLOCTEXT("SmoothSlopeBuilder", "Shape.CCurve", "C Curve");
+		return NSLOCTEXT("SlopedCurveBuilder", "Shape.CCurve", "C Curve");
 	case EBuildShape::SmoothTurn:
-		return NSLOCTEXT("SmoothSlopeBuilder", "Shape.Turn", "Turn");
+		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Turn", "Turn");
 	case EBuildShape::SmoothBridge:
-		return NSLOCTEXT("SmoothSlopeBuilder", "Shape.Bridge", "Bridge");
+		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Bridge", "Bridge");
 	default:
 		return FText::GetEmpty();
 	}

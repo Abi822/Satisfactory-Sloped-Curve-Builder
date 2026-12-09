@@ -1,6 +1,6 @@
-# Smooth Slope Builder
+# Sloped Curve Builder
 
-A Satisfactory mod that adds one build mode, **Smooth Slope**, to square foundations, half foundations and pillars. It
+A Satisfactory mod that adds one build mode, **Slope Curve**, to square foundations, half foundations and pillars. It
 builds five shapes:
 
 - **Slope** climbs or drops between two heights in a smooth curve instead of a hard ramp.
@@ -20,20 +20,20 @@ remove the mod.
 
 1. Install SML 3.12.1 or newer. Satisfactory Mod Manager (<https://smm.ficsit.app>) installs it with any mod, or
    download it from <https://ficsit.app/mod/SML>.
-2. Download [SmoothSlopeBuilder.zip](https://github.com/Abi822/Satisfactory-Sloped-Curve-Builder/releases/latest/download/SmoothSlopeBuilder.zip)
+2. Download [SlopedCurveBuilder.zip](https://github.com/Abi822/Satisfactory-Sloped-Curve-Builder/releases/latest/download/SlopedCurveBuilder.zip)
    from the latest release.
 3. Unzip it into `<game folder>\FactoryGame\Mods`. You should end up with
-   `FactoryGame\Mods\SmoothSlopeBuilder\SmoothSlopeBuilder.uplugin`.
+   `FactoryGame\Mods\SlopedCurveBuilder\SlopedCurveBuilder.uplugin`.
 4. Start the game.
 
 The download works on the Windows game from Steam and from Epic. It has no dedicated server build.
 
-To remove the mod, delete the `SmoothSlopeBuilder` folder.
+To remove the mod, delete the `SlopedCurveBuilder` folder.
 
 ## Using it
 
 Pick a square foundation, half foundation or pillar in the build menu and switch build mode (**R** by default) to
-**Smooth Slope**. A panel on the left of the screen shows the current settings and the key for each one. Parts of the
+**Slope Curve**. A panel on the left of the screen shows the current settings and the key for each one. Parts of the
 preview hidden behind walls or floors show as a faint outline, so you always see the whole shape.
 
 | Key | What it does |
@@ -57,7 +57,7 @@ rotate a locked hologram.
 
 ## Settings
 
-Open the pause menu, then **Mods**, **Smooth Slope Builder**. Changes apply straight away.
+Open the pause menu, then **Mods**, **Sloped Curve Builder**. Changes apply straight away.
 
 - **Keys** changes any of the six keys in the table above. Type the Unreal name of the key, like `LeftAlt`, `PageUp`,
   `Delete`, `BackSpace`, `CapsLock`, `F` or `One`. A name the game does not know falls back to the default.
@@ -196,6 +196,6 @@ The mod stores nothing in the save. Bridge foundations keep their stretch in the
 You need the Satisfactory modding toolchain from the **Getting Started** guide at <https://docs.ficsit.app>:
 Visual Studio 2022 with MSVC v14.38, Unreal Engine 5.6.1-CSS, Wwise and the SML 3.12.1 starter project.
 
-1. Put this folder in the starter project as `Mods\SmoothSlopeBuilder` (a copy or a junction).
+1. Put this folder in the starter project as `Mods\SlopedCurveBuilder` (a copy or a junction).
 2. Right-click `FactoryGame.uproject` and choose **Generate Visual Studio project files**.
 3. Close the game and package the mod. Change the four paths to yours:

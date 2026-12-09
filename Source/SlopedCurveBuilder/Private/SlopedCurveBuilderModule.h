@@ -3,9 +3,9 @@
 #include "CoreMinimal.h"
 #include "Modules/ModuleManager.h"
 
-DECLARE_LOG_CATEGORY_EXTERN(LogSmoothSlopeBuilder, Log, All);
+DECLARE_LOG_CATEGORY_EXTERN(LogSlopedCurveBuilder, Log, All);
 
-class FSmoothSlopeBuilderModule : public IModuleInterface
+class FSlopedCurveBuilderModule : public IModuleInterface
 {
 public:
 	virtual void StartupModule() override;

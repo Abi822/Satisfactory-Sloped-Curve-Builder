@@ -25,12 +25,12 @@ namespace BuilderConfigurationWidgets
 UBuilderConfiguration::UBuilderConfiguration()
 {
 	ConfigId = Id();
-	DisplayName = NSLOCTEXT("SmoothSlopeBuilder", "Config.Title", "Smooth Slope Builder");
+	DisplayName = NSLOCTEXT("SlopedCurveBuilder", "Config.Title", "Sloped Curve Builder");
 }
 
 FConfigId UBuilderConfiguration::Id()
 {
-	return FConfigId{TEXT("SmoothSlopeBuilder"), TEXT("")};
+	return FConfigId{TEXT("SlopedCurveBuilder"), TEXT("")};
 }
 
 void UBuilderConfiguration::DescribeSettings()

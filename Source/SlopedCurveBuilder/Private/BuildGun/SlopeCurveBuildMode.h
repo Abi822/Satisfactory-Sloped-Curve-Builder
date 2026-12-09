@@ -2,17 +2,17 @@
 
 #include "CoreMinimal.h"
 #include "Hologram/FGHologramBuildModeDescriptor.h"
-#include "SmoothSlopeBuildMode.generated.h"
+#include "SlopeCurveBuildMode.generated.h"
 
 class AFGHologram;
 
 UCLASS()
-class USmoothSlopeBuildMode : public UFGHologramBuildModeDescriptor
+class USlopeCurveBuildMode : public UFGHologramBuildModeDescriptor
 {
 	GENERATED_BODY()
 
 public:
-	USmoothSlopeBuildMode();
+	USlopeCurveBuildMode();
 
 	static bool IsActiveOn(const AFGHologram& Hologram);
 };

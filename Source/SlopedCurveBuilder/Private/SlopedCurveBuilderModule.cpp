@@ -1,13 +1,13 @@
-#include "SmoothSlopeBuilderModule.h"
+#include "SlopedCurveBuilderModule.h"
 #include "Hooks/HologramHooks.h"
 
-DEFINE_LOG_CATEGORY(LogSmoothSlopeBuilder);
+DEFINE_LOG_CATEGORY(LogSlopedCurveBuilder);
 
-void FSmoothSlopeBuilderModule::StartupModule()
+void FSlopedCurveBuilderModule::StartupModule()
 {
 #if !WITH_EDITOR
 	FHologramHooks::Install();
 #endif
 }
 
-IMPLEMENT_GAME_MODULE(FSmoothSlopeBuilderModule, SmoothSlopeBuilder);
+IMPLEMENT_GAME_MODULE(FSlopedCurveBuilderModule, SlopedCurveBuilder);

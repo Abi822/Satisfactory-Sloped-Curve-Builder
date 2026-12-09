@@ -7,7 +7,7 @@
 
 namespace PreviewBehindWallsLook
 {
-	const TCHAR* const MaterialPath = TEXT("/SmoothSlopeBuilder/Preview/M_PreviewBehindWalls.M_PreviewBehindWalls");
+	const TCHAR* const MaterialPath = TEXT("/SlopedCurveBuilder/Preview/M_PreviewBehindWalls.M_PreviewBehindWalls");
 	const FName OpacityParameter(TEXT("Opacity"));
 }
 

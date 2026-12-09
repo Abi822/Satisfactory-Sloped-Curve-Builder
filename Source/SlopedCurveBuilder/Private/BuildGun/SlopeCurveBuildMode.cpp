@@ -1,12 +1,12 @@
-#include "BuildGun/SmoothSlopeBuildMode.h"
+#include "BuildGun/SlopeCurveBuildMode.h"
 #include "Hologram/FGHologram.h"
 
-USmoothSlopeBuildMode::USmoothSlopeBuildMode()
+USlopeCurveBuildMode::USlopeCurveBuildMode()
 {
-	mDisplayName = NSLOCTEXT("SmoothSlopeBuilder", "BuildMode.SmoothSlope", "Smooth Slope");
+	mDisplayName = NSLOCTEXT("SlopedCurveBuilder", "BuildMode.SlopeCurve", "Slope Curve");
 }
 
-bool USmoothSlopeBuildMode::IsActiveOn(const AFGHologram& Hologram)
+bool USlopeCurveBuildMode::IsActiveOn(const AFGHologram& Hologram)
 {
 	return Hologram.IsCurrentBuildMode(StaticClass());
 }

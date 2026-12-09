@@ -4,8 +4,8 @@
 	"VersionName": "1.0",
 	"SemVersion": "1.0",
 	"GameVersion": ">=520140",
-	"FriendlyName": "Smooth Slope Builder",
-	"Description": "Smooth slopes, curves, turns and bridges built from vanilla foundations. Keys and options are in Mods, Smooth Slope Builder.",
+	"FriendlyName": "Sloped Curve Builder",
+	"Description": "Smooth slopes, curves, turns and bridges built from vanilla foundations. Keys and options are in Mods, Sloped Curve Builder.",
 	"Category": "Modding",
 	"CreatedBy": "Yuuri",
 	"CreatedByURL": "",
@@ -18,7 +18,7 @@
 	"Installed": false,
 	"Modules": [
 		{
-			"Name": "SmoothSlopeBuilder",
+			"Name": "SlopedCurveBuilder",
 			"Type": "Runtime",
 			"LoadingPhase": "PostDefault"
 		}

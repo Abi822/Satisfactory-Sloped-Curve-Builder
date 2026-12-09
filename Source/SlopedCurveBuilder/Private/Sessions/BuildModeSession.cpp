@@ -8,7 +8,7 @@
 #include "Preview/HologramPreview.h"
 #include "Sessions/LocalBuilder.h"
 #include "Sessions/SessionRegistry.h"
-#include "SmoothSlopeBuilderModule.h"
+#include "SlopedCurveBuilderModule.h"
 #include "TimerManager.h"
 
 FBuildModeSession::FBuildModeSession(AFGBuildableHologram& InHologram, const FSessionCarryOver& CarryOver)
@@ -229,7 +229,7 @@ AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstruct
 			FirstBuilt = Built;
 		}
 	}
-	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("%s"), *DescribeBuild());
+	UE_LOG(LogSlopedCurveBuilder, Log, TEXT("%s"), *DescribeBuild());
 	return FirstBuilt;
 }
 

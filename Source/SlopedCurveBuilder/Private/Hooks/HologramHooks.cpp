@@ -1,5 +1,5 @@
 #include "Hooks/HologramHooks.h"
-#include "BuildGun/SmoothSlopeBuildMode.h"
+#include "BuildGun/SlopeCurveBuildMode.h"
 #include "Engine/World.h"
 #include "Equipment/FGBuildGunBuild.h"
 #include "Hologram/FGFoundationHologram.h"
@@ -11,7 +11,7 @@
 #include "Pieces/BuildPiece.h"
 #include "Sessions/LocalBuilder.h"
 #include "Sessions/SessionRegistry.h"
-#include "SmoothSlopeBuilderModule.h"
+#include "SlopedCurveBuilderModule.h"
 
 namespace HologramPlacementHooks
 {
@@ -29,7 +29,7 @@ namespace HologramPlacementHooks
 			{
 				if (Self->IsA(HologramType::StaticClass()) && FBuildPiece::BuiltBy(Self))
 				{
-					OutModes.AddUnique(USmoothSlopeBuildMode::StaticClass());
+					OutModes.AddUnique(USlopeCurveBuildMode::StaticClass());
 				}
 			});
 
@@ -155,5 +155,5 @@ void FHologramHooks::Install()
 			}
 		});
 
-	UE_LOG(LogSmoothSlopeBuilder, Log, TEXT("Smooth Slope Builder: Smooth Slope build mode added to foundations, pillars and walls"));
+	UE_LOG(LogSlopedCurveBuilder, Log, TEXT("Sloped Curve Builder: Slope Curve build mode added to foundations, pillars and walls"));
 }

@@ -1,5 +1,5 @@
 #include "Sessions/LocalBuilder.h"
-#include "BuildGun/SmoothSlopeBuildMode.h"
+#include "BuildGun/SlopeCurveBuildMode.h"
 #include "Choices/BuilderChoices.h"
 #include "Choices/BuilderKeys.h"
 #include "GameFramework/Pawn.h"
@@ -13,7 +13,7 @@ FBuildModeSession* FLocalBuilder::SyncSession(AFGHologram* Hologram)
 {
 	const APlayerController* Controller = Hologram ? ControllerOf(*Hologram) : nullptr;
 	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(Hologram);
-	if (Controller && Piece && USmoothSlopeBuildMode::IsActiveOn(*Hologram))
+	if (Controller && Piece && USlopeCurveBuildMode::IsActiveOn(*Hologram))
 	{
 		FBuilderKeys::Local().Poll(*Controller, Hologram->IsHologramLocked(), *Piece, FBuilderChoices::Local());
 	}
