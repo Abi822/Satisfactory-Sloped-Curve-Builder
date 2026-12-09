@@ -30,33 +30,23 @@ TOptional<FPlacedStart> FPlacedStart::OnSupportEdgeNearAim(const FHitResult& Aim
 	}
 	const FPieceSize& Size = Piece.GetSize();
 	const bool bRunsAlongEdge = Pose == EStartPose::OnEdge;
-	const double ExtentAlongEdge = bRunsAlongEdge ? Size.ClampedLength() : Size.ClampedWidth();
-	const TOptional<FSnappedEdge> Snapped = FSnappedEdge::On(*Support, VanillaWall, ExtentAlongEdge, Piece.GetGridStep(), Size.ClampedThickness());
+	const TOptional<FSnappedEdge> Snapped = FSnappedEdge::On(*Support, VanillaWall, bRunsAlongEdge ? Size.ClampedLength() : Size.ClampedWidth(), Piece);
 	if (!Snapped)
 	{
 		return {};
 	}
 
-	const FVector& Outward = Snapped->Outward;
-	const FVector& EdgeSpot = Snapped->Edge.TopEdge;
-	const FVector UnderUprightPiece = EdgeSpot - Outward * Snapped->UprightInset;
-	FVector PathDirection = Outward;
-	FVector PieceCentre = EdgeSpot + Outward * (0.5 * Size.ClampedLength()) - FVector::UpVector * (0.5 * Size.ClampedThickness());
-	if (Pose == EStartPose::Upright)
-	{
-		PieceCentre = UnderUprightPiece + FVector::UpVector * (0.5 * Size.ClampedLength());
-	}
+	FVector PathDirection = Snapped->Outward;
 	if (bRunsAlongEdge)
 	{
-		const FVector AlongEdge = FLevelDirections::RightOf(Outward);
+		const FVector AlongEdge = FLevelDirections::RightOf(Snapped->Outward);
 		const FVector ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
 		PathDirection = FVector::DotProduct(ViewDirection, AlongEdge) >= 0.0 ? AlongEdge : -AlongEdge;
-		PieceCentre = UnderUprightPiece + FVector::UpVector * (0.5 * Size.ClampedWidth());
 	}
 
 	FPlacedStart Start;
-	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(PathDirection.Y, PathDirection.X));
-	Start.Transform = FTransform(FRotator(0.0, Yaw, 0.0), PieceCentre - FVector::UpVector * Piece.StartLift(Pose));
+	const FVector StartPivot = Snapped->CentreOfPiece(Pose, Size) - FVector::UpVector * Piece.StartLift(Pose);
+	Start.Transform = FTransform(FRotator(0.0, FLevelDirections::YawOf(PathDirection), 0.0), StartPivot);
 	Start.bLeavesFixedSide = true;
 	return Start;
 }

@@ -6,6 +6,11 @@ FVector FLevelDirections::FromYaw(double YawDegrees)
 	return FVector(FMath::Cos(Radians), FMath::Sin(Radians), 0.0);
 }
 
+double FLevelDirections::YawOf(const FVector& Direction)
+{
+	return FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));
+}
+
 FVector FLevelDirections::OfGridSide(double YawDegrees, int32 Side)
 {
 	return FromYaw(YawDegrees + 90.0 * Side);

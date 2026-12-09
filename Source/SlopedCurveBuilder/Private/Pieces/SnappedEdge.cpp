@@ -1,10 +1,23 @@
 #include "Pieces/SnappedEdge.h"
+#include "Pieces/BuildPiece.h"
 
 namespace SnappedEdgeLimits
 {
 	constexpr double HeightTolerance = 10.0;
 	constexpr double LargestInset = 200.0;
 	constexpr double SmallestUpright = 0.99;
+}
+
+TOptional<FSnappedEdge> FSnappedEdge::On(const FAimedSupport& Support, const TOptional<FTransform>& VanillaWall, double ExtentAlongEdge, const FBuildPiece& Piece)
+{
+	if (VanillaWall)
+	{
+		if (TOptional<FSnappedEdge> Snapped = UnderVanillaWall(Support, *VanillaWall))
+		{
+			return Snapped;
+		}
+	}
+	return NearAim(Support, ExtentAlongEdge, Piece);
 }
 
 FSnappedEdge FSnappedEdge::MovedBy(const FVector& Nudge) const
@@ -14,16 +27,14 @@ FSnappedEdge FSnappedEdge::MovedBy(const FVector& Nudge) const
 	return Moved;
 }
 
-TOptional<FSnappedEdge> FSnappedEdge::On(const FAimedSupport& Support, const TOptional<FTransform>& VanillaWall, double ExtentAlongEdge, double GridStep, double UprightThickness)
+FVector FSnappedEdge::CentreOfPiece(EStartPose Pose, const FPieceSize& Size) const
 {
-	if (VanillaWall)
+	if (Pose == EStartPose::Flat)
 	{
-		if (TOptional<FSnappedEdge> Snapped = UnderVanillaWall(Support, *VanillaWall))
-		{
-			return Snapped;
-		}
+		return Edge.TopEdge + Outward * (0.5 * Size.ClampedLength()) - FVector::UpVector * (0.5 * Size.ClampedThickness());
 	}
-	return NearAim(Support, ExtentAlongEdge, GridStep, UprightThickness);
+	const double StandingHeight = Pose == EStartPose::Upright ? Size.ClampedLength() : Size.ClampedWidth();
+	return Edge.TopEdge - Outward * UprightInset + FVector::UpVector * (0.5 * StandingHeight);
 }
 
 TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport& Support, const FTransform& VanillaWall)
@@ -52,7 +63,7 @@ TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport& Supp
 	return FSnappedEdge{Outward, *Edge, UprightInset};
 }
 
-TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport& Support, double ExtentAlongEdge, double GridStep, double UprightThickness)
+TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport& Support, double ExtentAlongEdge, const FBuildPiece& Piece)
 {
 	const FVector Outward = Support.LeavingDirectionNearAim();
 	TOptional<FSupportEdge> Edge = Support.EdgeFacing(Outward, true);
@@ -61,6 +72,6 @@ TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport& Support, doub
 		return {};
 	}
 	const FVector AlongEdge = FLevelDirections::RightOf(Outward);
-	Edge->TopEdge += AlongEdge * Support.OffsetNearAimAlong(AlongEdge, ExtentAlongEdge, GridStep);
-	return FSnappedEdge{Outward, *Edge, 0.5 * UprightThickness};
+	Edge->TopEdge += AlongEdge * Support.OffsetNearAimAlong(AlongEdge, ExtentAlongEdge, Piece.GetGridStep());
+	return FSnappedEdge{Outward, *Edge, 0.5 * Piece.GetSize().ClampedThickness()};
 }

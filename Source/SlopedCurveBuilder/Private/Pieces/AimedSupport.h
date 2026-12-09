@@ -20,14 +20,12 @@ public:
 
 	const FTransform& GetTransform() const { return Transform; }
 	FVector GetLocation() const { return Block.GetLocation(); }
-	const FHitResult& GetHit() const { return Hit; }
 
 	bool IsRamp() const;
 	bool IsWall() const { return bIsWall; }
 	bool IsAimedAtTop() const;
 	FLevelDirections::FFourDirections LevelAxes() const;
 	FLevelDirections::FFourDirections LeavingDirections() const;
-	FVector GridPointNearAim(double GridStep) const;
 	FVector LeavingDirectionNearAim() const;
 	double OffsetNearAimAlong(const FVector& Axis, double PieceExtent, double GridStep) const;
 	double SizeAlong(const FVector& Direction) const;
@@ -40,6 +38,7 @@ private:
 	static bool CanSupport(const UClass* BuildableClass);
 	const AFGBuildableFoundation& FoundationDefaults() const;
 	bool RunsAlongLocalX(const FVector& Direction) const;
+	FVector GridPointNearAim(double GridStep) const;
 
 	UClass* BuildableClass = nullptr;
 	FTransform Transform;

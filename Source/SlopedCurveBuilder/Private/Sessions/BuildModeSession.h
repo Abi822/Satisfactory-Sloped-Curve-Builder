@@ -74,6 +74,7 @@ protected:
 	void ReleaseHologramLock();
 	TOptional<FTransform> VanillaSnapThisFrame() const;
 	void PinHologramAt(const FTransform& Transform);
+	FVector NudgeSincePinned() const;
 	void ResetPlan(EBuildProblem Problem);
 	void ReturnToStart();
 
@@ -99,6 +100,7 @@ private:
 	bool bReceivedRequestPlanned = false;
 	uint64 LastPlacementFrame = 0;
 	TOptional<FQuat> PinnedRotation;
+	FVector PinnedLocation = FVector::ZeroVector;
 	bool bPinnedThisFrame = false;
 	FTransform VanillaSnap;
 	uint64 VanillaSnapFrame = 0;

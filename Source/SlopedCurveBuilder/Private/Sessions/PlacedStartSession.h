@@ -100,9 +100,7 @@ protected:
 			return false;
 		}
 		Start = *EdgeStartNearAim;
-		const FTransform PinnedTransform = this->Piece.ToBuildable(StartPieceTransform(RequestTowardsAim()));
-		EdgeStartPinnedLocation = PinnedTransform.GetLocation();
-		this->PinHologramAt(PinnedTransform);
+		this->PinHologramAt(this->Piece.ToBuildable(StartPieceTransform(RequestTowardsAim())));
 		return true;
 	}
 
@@ -161,7 +159,7 @@ protected:
 		if (EdgeStartNearAim)
 		{
 			Start = *EdgeStartNearAim;
-			Start.MoveBy(Owner->GetActorLocation() - EdgeStartPinnedLocation);
+			Start.MoveBy(this->NudgeSincePinned());
 		}
 		else
 		{
@@ -200,5 +198,4 @@ protected:
 
 	FPlacedStart Start;
 	TOptional<FPlacedStart> EdgeStartNearAim;
-	FVector EdgeStartPinnedLocation = FVector::ZeroVector;
 };

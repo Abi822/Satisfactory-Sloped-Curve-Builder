@@ -64,10 +64,17 @@ void FBuildModeSession::ReleaseHologramLock()
 void FBuildModeSession::PinHologramAt(const FTransform& Transform)
 {
 	PinnedRotation = Transform.GetRotation();
+	PinnedLocation = Transform.GetLocation();
 	if (AFGBuildableHologram* Owner = GetHologram())
 	{
 		Owner->SetActorLocationAndRotation(Transform.GetLocation(), Transform.GetRotation());
 	}
+}
+
+FVector FBuildModeSession::NudgeSincePinned() const
+{
+	const AFGBuildableHologram* Owner = GetHologram();
+	return Owner ? Owner->GetActorLocation() - PinnedLocation : FVector::ZeroVector;
 }
 
 void FBuildModeSession::KeepPinnedRotation() const

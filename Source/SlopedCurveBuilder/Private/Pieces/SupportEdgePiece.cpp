@@ -18,10 +18,8 @@ FTransform FSupportEdgePiece::Lying(const FSupportEdge& Edge, const FVector& Pat
 	return FTransform(FRotationMatrix::MakeFromXZ(AlongTop, TopNormal).ToQuat(), Centre);
 }
 
-FTransform FSupportEdgePiece::StandingUp(const FSupportEdge& Edge, const FVector& PathDirection, double UprightInset, const FPieceSize& Size)
+FTransform FSupportEdgePiece::StandingUp(const FSnappedEdge& Edge, const FPieceSize& Size)
 {
-	const FVector Centre = Edge.TopEdge
-		- PathDirection * UprightInset
-		+ FVector::UpVector * (0.5 * Size.ClampedLength() + SupportEdgePiece::LiftAboveTop);
-	return FTransform(FRotationMatrix::MakeFromXZ(FVector::UpVector, -PathDirection).ToQuat(), Centre);
+	const FQuat FacingOutward = FRotationMatrix::MakeFromXZ(FVector::UpVector, -Edge.Outward).ToQuat();
+	return FTransform(FacingOutward, Edge.CentreOfPiece(EStartPose::Upright, Size));
 }

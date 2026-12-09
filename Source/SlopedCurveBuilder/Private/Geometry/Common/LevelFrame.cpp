@@ -7,7 +7,7 @@ FLevelFrame FLevelFrame::Turning(const FVector& Origin, const FVector& Along, do
 	Frame.Origin = Origin;
 	Frame.Along = Along;
 	Frame.Inward = FLevelDirections::RightOf(Along) * TurnSign;
-	Frame.AlongYawDegrees = FMath::RadiansToDegrees(FMath::Atan2(Along.Y, Along.X));
+	Frame.AlongYawDegrees = FLevelDirections::YawOf(Along);
 	Frame.TurnSign = TurnSign;
 	return Frame;
 }
