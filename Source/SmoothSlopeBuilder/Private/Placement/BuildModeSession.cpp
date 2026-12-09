@@ -224,7 +224,7 @@ AActor* FBuildModeSession::Construct(TArray<AActor*>& OutChildren, FNetConstruct
 	int32 InstanceCounter = 0;
 	for (const FPlannedFoundation& PlannedFoundation : Plan.Foundations)
 	{
-		const FTransform RelativeTransform = Piece.ToBuildable(PlannedFoundation.Transform).GetRelativeTransform(HologramTransform);
+		const FTransform RelativeTransform = Piece.ToBuildable(PlannedFoundation).GetRelativeTransform(HologramTransform);
 		AFGBuildable* Built = Owner->ConstructInstance(RelativeTransform, OutChildren, ConstructionId, InstanceCounter++);
 		if (!FirstBuilt)
 		{

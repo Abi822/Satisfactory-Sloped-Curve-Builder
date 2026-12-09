@@ -7,6 +7,7 @@ struct FPlannedFoundation
 {
 	FTransform Transform;
 	bool bIsStartFoundation = false;
+	bool bIsSecondOfPair = false;
 };
 
 struct FShapeSummary

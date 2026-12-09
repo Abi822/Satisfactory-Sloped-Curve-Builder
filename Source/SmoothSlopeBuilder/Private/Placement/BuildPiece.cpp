@@ -1,8 +1,10 @@
 #include "Placement/BuildPiece.h"
 
 #include "Buildables/FGBuildableFoundation.h"
+#include "Config/BuilderConfig.h"
 #include "FGBuildablePillar.h"
 #include "Geometry/LevelDirections.h"
+#include "Geometry/SlopePlan.h"
 #include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPillarHologram.h"
 #include "Placement/FoundationTypes.h"
@@ -10,6 +12,7 @@
 namespace BuildPieceTurns
 {
 	const FQuat PillarLyingAlongX(FVector::YAxisVector, UE_DOUBLE_HALF_PI);
+	const FQuat TurnedAround(FVector::ZAxisVector, UE_DOUBLE_PI);
 }
 
 TOptional<FBuildPiece> FBuildPiece::BuiltBy(const AFGHologram* Hologram)
@@ -84,6 +87,7 @@ bool FBuildPiece::SupportsShape(EBuildKind Shape) const
 {
 	return Kind == EPieceKind::SquareFoundation
 		|| Shape == EBuildKind::SmoothSlope
+		|| Shape == EBuildKind::SmoothBridge
 		|| Shape == EBuildKind::JCurve
 		|| Shape == EBuildKind::CCurve;
 }
@@ -105,6 +109,17 @@ double FBuildPiece::StartLift(EStartPose Pose) const
 	const double RestingHalfHeight = 0.5 * RestingHeight;
 	const double HologramHalfHeight = 0.5 * (Kind == EPieceKind::Pillar ? Size.Length : Size.Thickness);
 	return RestingHalfHeight - HologramHalfHeight;
+}
+
+FTransform FBuildPiece::ToBuildable(const FPlannedFoundation& Foundation) const
+{
+	const bool bFacesItsPair = Kind == EPieceKind::HalfFoundation && Foundation.bIsSecondOfPair && FBuilderConfig::PairsHalfFoundations();
+	if (!bFacesItsPair)
+	{
+		return ToBuildable(Foundation.Transform);
+	}
+	const FTransform& Transform = Foundation.Transform;
+	return FTransform(Transform.GetRotation() * BuildPieceTurns::TurnedAround, Transform.GetTranslation(), Transform.GetScale3D());
 }
 
 FTransform FBuildPiece::ToBuildable(const FTransform& PieceTransform) const

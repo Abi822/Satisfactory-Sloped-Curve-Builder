@@ -132,7 +132,7 @@ protected:
 		{
 			if (!PlannedFoundation.bIsStartFoundation)
 			{
-				OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedFoundation.Transform));
+				OutWorldTransforms.Add(this->Piece.ToBuildable(PlannedFoundation));
 			}
 		}
 	}

@@ -50,14 +50,15 @@ FSlopePlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
 	const FVector Direction = Request.Direction();
 	const FVector Right = FLevelDirections::RightOf(Direction);
 	const double PieceLength = Request.PieceSize.ClampedLength();
+	const double PieceWidth = Request.PieceSize.ClampedWidth();
 	const double Aside = FVector::DotProduct(Between, Right);
 	const bool bTurnsCorner = Request.EndQuarterTurns != 0;
 	const double TurnSign = bTurnsCorner ? static_cast<double>(Request.EndQuarterTurns) : (Aside >= 0.0 ? 1.0 : -1.0);
-	const double CornerReach = bTurnsCorner ? 0.5 * PieceLength : 0.0;
+	const double CornerReach = bTurnsCorner ? 0.5 * PieceWidth : 0.0;
 
 	FSideViewGap Gap;
 	Gap.FoundationLength = PieceLength;
-	Gap.FoundationHeight = PieceLength;
+	Gap.FoundationHeight = PieceWidth;
 	Gap.Span = FVector::DotProduct(Between, Direction) + CornerReach;
 	Gap.Drop = TurnSign * Aside + CornerReach;
 	Gap.bSharesSagOverlap = true;
@@ -78,7 +79,7 @@ FSlopePlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest& Request)
 	}
 
 	const FVector OuterCorner = Request.Start.TopEdge
-		- Right * (TurnSign * 0.5 * PieceLength)
+		- Right * (TurnSign * 0.5 * PieceWidth)
 		- FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
 	const FLevelFrame Frame = FLevelFrame::Turning(OuterCorner, Direction, TurnSign);
 	return LayAcross(Gap, [&Frame, PieceLength](const FSidePose& Pose)
@@ -105,10 +106,10 @@ FSlopePlan FSmoothBridgePlanner::LayAcross(const FSideViewGap& Gap, TFunctionRef
 	FShapeSummary& Summary = Plan.Summary;
 	Summary.ShortestScale = TNumericLimits<double>::Max();
 	Summary.LongestScale = 0.0;
-	for (const FSidePose& Pose : Layout.Poses)
+	for (int32 Index = 0; Index < Layout.Poses.Num(); ++Index)
 	{
-		const FTransform Transform = PlacePose(Pose);
-		Plan.Foundations.Add(FPlannedFoundation{Transform, false});
+		const FTransform Transform = PlacePose(Layout.Poses[Index]);
+		Plan.Foundations.Add(FPlannedFoundation{Transform, false, Index % 2 == 1});
 		Summary.ShortestScale = FMath::Min(Summary.ShortestScale, Transform.GetScale3D().X);
 		Summary.LongestScale = FMath::Max(Summary.LongestScale, Transform.GetScale3D().X);
 	}

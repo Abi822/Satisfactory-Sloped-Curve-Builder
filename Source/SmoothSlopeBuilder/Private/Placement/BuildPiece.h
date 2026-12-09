@@ -6,6 +6,7 @@
 #include "Placement/StartPose.h"
 
 class AFGHologram;
+struct FPlannedFoundation;
 
 enum class EPieceKind : uint8
 {
@@ -26,6 +27,7 @@ public:
 	int32 ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const;
 	double StartLift(EStartPose Pose) const;
 	FTransform ToBuildable(const FTransform& PieceTransform) const;
+	FTransform ToBuildable(const FPlannedFoundation& Foundation) const;
 
 private:
 	static TOptional<FBuildPiece> FromFoundation(const UClass* BuildClass);

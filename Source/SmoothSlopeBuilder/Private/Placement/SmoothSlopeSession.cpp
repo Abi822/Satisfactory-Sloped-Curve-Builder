@@ -19,7 +19,7 @@ FSlopeRequest FSmoothSlopeSession::RequestTowardsAim()
 	const FPieceSize& Size = Piece.GetSize();
 
 	FSlopeRequest OntoRamp = Request;
-	if (Piece.IsFoundation() && TryEndOnAimedRamp(OntoRamp) && OntoRamp.IsWithinLimits())
+	if (TryEndOnAimedRamp(OntoRamp) && OntoRamp.IsWithinLimits())
 	{
 		return OntoRamp;
 	}
@@ -72,8 +72,9 @@ bool FSmoothSlopeSession::TryEndOnAimedRamp(FSlopeRequest& Request) const
 	const FPieceSize& Size = Piece.GetSize();
 	const FVector ToRamp = Ramp->GetLocation() - StartPivot;
 	const double RampAcross = FVector::DotProduct(ToRamp, Right);
+	const double LaneReach = FMath::Max(0.5 * (Ramp->SizeAlong(Right) - Size.ClampedWidth()), 0.0) + 50.0;
 	const bool bRampIsOnALane = FSlopeLanes::Offsets(LaneCount(), Size.ClampedWidth()).ContainsByPredicate(
-		[RampAcross](double LaneOffset) { return FMath::Abs(RampAcross - LaneOffset) <= 50.0; });
+		[RampAcross, LaneReach](double LaneOffset) { return FMath::Abs(RampAcross - LaneOffset) <= LaneReach; });
 	if (!bRampIsOnALane)
 	{
 		return false;

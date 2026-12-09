@@ -56,7 +56,7 @@ void FSlopeLanes::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArray
 		{
 			FTransform Transform = PlacedLane[Index];
 			Transform.AddToTranslation(Across * LaneOffsets[Lane]);
-			OutFoundations.Add(FPlannedFoundation{Transform, Lane == PlacedLaneNumber && Index == 0});
+			OutFoundations.Add(FPlannedFoundation{Transform, Lane == PlacedLaneNumber && Index == 0, Index % 2 == 1});
 		}
 	}
 }

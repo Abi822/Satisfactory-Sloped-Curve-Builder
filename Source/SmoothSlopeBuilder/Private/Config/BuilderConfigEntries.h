@@ -12,6 +12,7 @@ struct FBuilderConfigEntries
 	static const FBuilderConfigEntry& PlacementKey();
 	static const FBuilderConfigEntry& FlipKey();
 	static const FBuilderConfigEntry& MaxSlopeTilt();
+	static const FBuilderConfigEntry& PairHalfFoundations();
 	static const FBuilderConfigEntry& ShowBehindWalls();
 	static const FBuilderConfigEntry& BehindWallsOpacity();
 	static const FBuilderConfigEntry& ShowKeyPanel();

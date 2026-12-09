@@ -61,22 +61,24 @@ Open the pause menu, then **Mods**, **Smooth Slope Builder**. Changes apply stra
 
 - **Keys** changes any of the six keys in the table above. Type the Unreal name of the key, like `LeftAlt`, `PageUp`,
   `Delete`, `BackSpace`, `CapsLock`, `F` or `One`. A name the game does not know falls back to the default.
-- **Building** sets the steepest tilt of a Slope, from 10° to 60°. It is 40° by default.
+- **Building** sets the steepest tilt of a Slope, from 10° to 60°. It is 40° by default. It also turns pairing of
+  half foundations on or off.
 - **Preview** turns the outline behind walls on or off and sets how strong it is.
 - **Key panel** hides the panel or changes its size and how far down the screen it sits.
 
 ## Half foundations and pillars
 
-Half foundations and pillars build Slope, J Curve and C Curve. Left Alt skips Turn and Bridge while one is picked. In the steps
-below, "foundation" means whichever piece you picked.
+Half foundations are laid in pairs. Every second one is turned around so each pair faces each other and looks like
+one full foundation.
+
+Half foundations and pillars build Slope, J Curve, C Curve and Bridge. Left Alt skips Turn while one is picked. In the
+steps below, "foundation" means whichever piece you picked.
 
 - **Half foundations** run with their 4 m side along the road, so the road is 8 m wide and each step is 4 m long. Width
   adds 8 m lanes. The road leaves through the front or back of the start half foundation, never its sides.
 - **Pillars** lie on their side along the road. Place the start pillar standing up as usual. After the first click it
   lies down on the same spot, resting on what it stood on and pointing the way the road leaves. Width adds pillars side
   by side. A J Curve of pillars runs along the floor, bends, and carries on as a normal stack of upright pillars.
-
-A Slope of pillars cannot end on a ramp.
 
 ## Slope
 

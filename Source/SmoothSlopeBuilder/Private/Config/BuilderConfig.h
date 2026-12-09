@@ -15,6 +15,7 @@ struct FBuilderConfig
 	static FKey PlacementKey();
 	static FKey FlipKey();
 	static double MaxSlopeTiltDegrees();
+	static bool PairsHalfFoundations();
 	static bool ShowsPreviewBehindWalls();
 	static float PreviewBehindWallsOpacity();
 	static bool ShowsKeyPanel();

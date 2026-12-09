@@ -89,6 +89,15 @@ const FBuilderConfigEntry& FBuilderConfigEntries::MaxSlopeTilt()
 	return Entry;
 }
 
+const FBuilderConfigEntry& FBuilderConfigEntries::PairHalfFoundations()
+{
+	static const FBuilderConfigEntry Entry = BuilderConfigSections::Toggle(BuilderConfigSections::Building, TEXT("PairHalfFoundations"),
+		NSLOCTEXT("SmoothSlopeBuilder", "Config.PairHalfFoundations", "Pair half foundations"),
+		NSLOCTEXT("SmoothSlopeBuilder", "Config.PairHalfFoundationsTip", "Turns every second half foundation around so each pair faces each other and looks like one full foundation"),
+		true);
+	return Entry;
+}
+
 const FBuilderConfigEntry& FBuilderConfigEntries::ShowBehindWalls()
 {
 	static const FBuilderConfigEntry Entry = BuilderConfigSections::Toggle(BuilderConfigSections::Preview, TEXT("ShowBehindWalls"),
@@ -137,7 +146,7 @@ TArray<const FBuilderConfigEntry*> FBuilderConfigEntries::All()
 {
 	return {
 		&ShapeKey(), &WiderKey(), &NarrowerKey(), &BendKey(), &PlacementKey(), &FlipKey(),
-		&MaxSlopeTilt(),
+		&MaxSlopeTilt(), &PairHalfFoundations(),
 		&ShowBehindWalls(), &BehindWallsOpacity(),
 		&ShowKeyPanel(), &KeyPanelSize(), &KeyPanelTop()};
 }

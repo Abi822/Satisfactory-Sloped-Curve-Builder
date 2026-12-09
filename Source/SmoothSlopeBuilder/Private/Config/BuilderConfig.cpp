@@ -13,6 +13,7 @@ FKey FBuilderConfig::NarrowerKey() { return KeyOf(FBuilderConfigEntries::Narrowe
 FKey FBuilderConfig::BendKey() { return KeyOf(FBuilderConfigEntries::BendKey()); }
 FKey FBuilderConfig::PlacementKey() { return KeyOf(FBuilderConfigEntries::PlacementKey()); }
 FKey FBuilderConfig::FlipKey() { return KeyOf(FBuilderConfigEntries::FlipKey()); }
+bool FBuilderConfig::PairsHalfFoundations() { return ToggleOf(FBuilderConfigEntries::PairHalfFoundations()); }
 double FBuilderConfig::MaxSlopeTiltDegrees() { return NumberOf(FBuilderConfigEntries::MaxSlopeTilt()); }
 bool FBuilderConfig::ShowsPreviewBehindWalls() { return ToggleOf(FBuilderConfigEntries::ShowBehindWalls()); }
 float FBuilderConfig::PreviewBehindWallsOpacity() { return NumberOf(FBuilderConfigEntries::BehindWallsOpacity()); }
