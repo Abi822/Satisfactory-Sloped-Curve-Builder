@@ -1,0 +1,37 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Choices/BuildShape.h"
+#include "Geometry/Common/PieceSize.h"
+#include "Pieces/StartPose.h"
+
+class AFGHologram;
+struct FPlannedPiece;
+
+enum class EPieceKind : uint8
+{
+	SquareFoundation,
+	HalfFoundation,
+	Pillar,
+};
+
+class FBuildPiece
+{
+public:
+	static TOptional<FBuildPiece> BuiltBy(const AFGHologram* Hologram);
+
+	const FPieceSize& GetSize() const { return Size; }
+	bool FollowsPathHeading() const { return Kind != EPieceKind::SquareFoundation; }
+	bool SupportsShape(EBuildShape Shape) const;
+	int32 ExitSideToward(TConstArrayView<FVector> GridSides, const FVector& LevelDirection) const;
+	double StartLift(EStartPose Pose) const;
+	FTransform ToBuildable(const FTransform& PieceTransform) const;
+	FTransform ToBuildable(const FPlannedPiece& Planned) const;
+
+private:
+	static TOptional<FBuildPiece> FromFoundation(const UClass* BuildClass);
+	static TOptional<FBuildPiece> FromPillar(const UClass* BuildClass);
+
+	EPieceKind Kind = EPieceKind::SquareFoundation;
+	FPieceSize Size;
+};

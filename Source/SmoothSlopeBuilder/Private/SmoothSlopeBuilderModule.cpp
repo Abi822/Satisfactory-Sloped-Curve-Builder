@@ -1,7 +1,6 @@
 #include "SmoothSlopeBuilderModule.h"
 
-#include "Diagnostics/LockDiagnostics.h"
-#include "Placement/HologramHooks.h"
+#include "Hooks/HologramHooks.h"
 
 DEFINE_LOG_CATEGORY(LogSmoothSlopeBuilder);
 
@@ -9,7 +8,6 @@ void FSmoothSlopeBuilderModule::StartupModule()
 {
 #if !WITH_EDITOR
 	FHologramHooks::Install();
-	FLockDiagnostics::Install();
 #endif
 }
 

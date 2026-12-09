@@ -1,0 +1,156 @@
+#include "Sessions/CurveSession.h"
+
+#include "Geometry/Common/BuildLimits.h"
+#include "Geometry/Common/LevelDirections.h"
+
+FCurveRequest FCurveSession::RequestTowardsAim()
+{
+	const EStartPose Pose = StartPose();
+	if (Pose != WheelStepsPose)
+	{
+		WheelSteps = 0;
+		WheelStepsPose = Pose;
+	}
+	const int32 SideTowardAim = Pose == EStartPose::OnEdge ? Start.GetSideFacingAway() : ExitSideTowardAim();
+	FCurveRequest Request = RequestLeaving(Pose == EStartPose::Upright ? (SideTowardAim + 2) % 4 : SideTowardAim);
+	Request.BendInPieces = FBuilderChoices::Local().GetBendSize();
+	Request.bBendsBackOver = BendsBackOver();
+	Request.bOpensDown = Pose == EStartPose::Upright;
+	switch (Pose)
+	{
+	case EStartPose::OnEdge:
+		AimReachAlong(Request);
+		AimEndBeside(Request);
+		break;
+	case EStartPose::Upright:
+		AimArch(Request);
+		break;
+	default:
+		AimReachAlong(Request);
+		AimEndAbove(Request);
+		break;
+	}
+	return Request;
+}
+
+void FCurveSession::AimReachAlong(FCurveRequest& Request) const
+{
+	const double AimAlong = FVector::DotProduct(Request.Direction(), LevelOffsetToAim());
+	const double PieceLength = Piece.GetSize().ClampedLength();
+	const int32 AimedReach = FMath::RoundToInt((AimAlong - 0.5 * PieceLength) / PieceLength);
+	Request.ReachInPieces = FMath::Clamp(AimedReach, Request.BendInPieces, FBuildLimits::MaxLengthInPieces);
+}
+
+void FCurveSession::AimEndAbove(FCurveRequest& Request) const
+{
+	const int32 AimedSteps = FMath::RoundToInt((Request.StartTopHeight() - AimPoint.Z) / FBuildLimits::EndHeightStep) - WheelSteps;
+	Request.Placement = ECurvePlacement::Vertical;
+	Request.EndDrop = FBuildLimits::ClampEndHeightSteps(AimedSteps) * FBuildLimits::EndHeightStep;
+}
+
+void FCurveSession::AimEndBeside(FCurveRequest& Request) const
+{
+	const double Aside = FVector::DotProduct(LevelOffsetToAim(), FLevelDirections::RightOf(Request.Direction()));
+	const double InnerFace = 0.5 * Piece.GetSize().ClampedThickness();
+	const int32 AimedSteps = -FMath::RoundToInt((FMath::Abs(Aside) - InnerFace) / FBuildLimits::EndHeightStep) - WheelSteps;
+	const int32 EndSteps = FMath::Clamp(AimedSteps, -FBuildLimits::MaxEndHeightSteps, 0);
+	Request.Placement = Aside >= 0.0 ? ECurvePlacement::HorizontalRight : ECurvePlacement::HorizontalLeft;
+	Request.EndDrop = EndSteps * FBuildLimits::EndHeightStep;
+}
+
+void FCurveSession::AimArch(FCurveRequest& Request) const
+{
+	const FPieceSize& Size = Piece.GetSize();
+	const double PieceLength = Size.ClampedLength();
+	Request.Placement = ECurvePlacement::Vertical;
+	const double Across = FVector::DotProduct(Request.TowardEnd(), LevelOffsetToAim());
+	const int32 SpanSteps = FMath::RoundToInt((Across - 0.5 * Size.ClampedThickness()) / FBuildLimits::EndHeightStep);
+	Request.EndDrop = -FMath::Clamp(SpanSteps, 0, FBuildLimits::MaxEndHeightSteps) * FBuildLimits::EndHeightStep;
+	const double FootHeight = Request.StartPivot.Z - 0.5 * PieceLength;
+	const int32 AimedReach = FMath::RoundToInt((AimPoint.Z - FootHeight) / PieceLength) - 1 + WheelSteps;
+	Request.ReachInPieces = FMath::Clamp(AimedReach, Request.BendInPieces, FBuildLimits::MaxLengthInPieces);
+}
+
+EStartPose FCurveSession::StartPose() const
+{
+	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	if (Choices.IsHorizontal(GetShape()))
+	{
+		return EStartPose::OnEdge;
+	}
+	return FBuilderChoices::CanFlip(GetShape()) && Choices.IsFlipped(GetShape()) ? EStartPose::Upright : EStartPose::Flat;
+}
+
+FTransform FCurveSession::StartPieceTransform() const
+{
+	return FCurvePlanner::StartPiece(PlannedRequest);
+}
+
+bool FCurveSession::TryChooseStart()
+{
+	if (!TPlacedStartSession::TryChooseStart())
+	{
+		return false;
+	}
+	WheelSteps = 0;
+	return true;
+}
+
+void FCurveSession::ScrollWhileChoosingEnd(int32 Delta)
+{
+	WheelSteps += Delta > 0 ? 1 : -1;
+}
+
+void FCurveSession::AddKeyPanelRows(TArray<FKeyPanelRow>& OutRows) const
+{
+	TPlacedStartSession::AddKeyPanelRows(OutRows);
+	const FBuilderChoices& Choices = FBuilderChoices::Local();
+	const bool bIsHorizontal = Choices.IsHorizontal(GetShape());
+	OutRows.Add(FKeyPanelRows::Placement(bIsHorizontal));
+	if (FBuilderChoices::CanFlip(GetShape()) && !bIsHorizontal)
+	{
+		OutRows.Add(FKeyPanelRows::Facing(Choices.IsFlipped(GetShape())));
+	}
+	OutRows.Add(FKeyPanelRows::Bend(BendMetres()));
+	if (Step == ESessionStep::ChoosingEnd && bHasPlannedRequest)
+	{
+		AddEndRows(OutRows);
+	}
+}
+
+void FCurveSession::AddEndRows(TArray<FKeyPanelRow>& OutRows) const
+{
+	if (PlannedRequest.FormsArch())
+	{
+		const FPieceSize& Size = Piece.GetSize();
+		OutRows.Add(FKeyPanelRows::ArchSpan(FMath::Abs(PlannedRequest.EndDrop) + Size.ClampedThickness()));
+		OutRows.Add(FKeyPanelRows::ArchHeight((PlannedRequest.ReachInPieces + 1) * Size.ClampedLength()));
+		return;
+	}
+	if (PlannedRequest.IsHorizontal())
+	{
+		OutRows.Add(FKeyPanelRows::CurveSideways(PlannedRequest.EndDrop, PlannedRequest.Placement == ECurvePlacement::HorizontalRight));
+		return;
+	}
+	OutRows.Add(FKeyPanelRows::CurveHeight(PlannedRequest.EndDrop));
+}
+
+double FCurveSession::BendMetres() const
+{
+	return FBuilderChoices::Local().GetBendSize() * Piece.GetSize().ClampedLength() / 100.0;
+}
+
+FString FCurveSession::DescribeBuild() const
+{
+	const FShapeSummary& Shape = Plan.Summary;
+	const TCHAR* PlacementName = PlannedRequest.FormsArch()
+		? TEXT("arch")
+		: PlannedRequest.Placement == ECurvePlacement::Vertical
+		? (PlannedRequest.Climbs() ? TEXT("up") : TEXT("down"))
+		: (PlannedRequest.Placement == ECurvePlacement::HorizontalRight ? TEXT("right") : TEXT("left"));
+	return FString::Printf(
+		TEXT("%s: built %d pieces of %s (%s %.0f cm, reach %d, bend %d, %d wide; %d bend pieces, largest step %.2f deg, %.3f to %.3f long)"),
+		*FBuilderChoices::NameOf(GetShape()).ToString(), Plan.Pieces.Num(), *BuildClassName(), PlacementName,
+		FMath::Abs(PlannedRequest.EndDrop), PlannedRequest.ReachInPieces, PlannedRequest.BendInPieces, PlannedRequest.LaneCount,
+		Shape.TiltedCount, Shape.LargestStepDegrees, Shape.ShortestScale, Shape.LongestScale);
+}
