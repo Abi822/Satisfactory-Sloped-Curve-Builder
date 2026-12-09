@@ -55,7 +55,6 @@ placement.
 The mouse wheel still moves the end, and the start foundation keeps its angle even with mods such as Infinite Nudge that
 rotate a locked hologram.
 
-<<<<<<< HEAD
 ## Settings
 
 Open the pause menu, then **Mods**, **Smooth Slope Builder**. Changes apply straight away.
