@@ -247,6 +247,9 @@ The code is in `Source/SlopedCurveBuilder/Private`. The only asset is the see-th
 
 ### Packaging
 
+Mods are packaged with Alpakit, the packaging tool that comes with the SML starter project. It shows up in the
+editor's **File** menu and builds the mod for the game, so you never have to run Unreal's packaging yourself.
+
 Close the game before packaging. Alpakit can't overwrite the mod while the game has it loaded.
 
 For testing, open **File > Alpakit Dev**. Under **Windows**, tick **Enabled** and **Copy to Game Path** and point it
