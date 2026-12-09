@@ -170,11 +170,11 @@ The mod stores nothing in the save.
 
 ## Building from source
 
-This is a C++ mod for SML 3.12.1. It builds inside the SML starter project with the Coffee Stain build of Unreal
-Engine. The full guide is **Getting Started** at <https://docs.ficsit.app>. The steps below are the short version
-with the exact versions this mod is built with.
+The mod is plain C++ on top of SML 3.12.1, built in the SML starter project with Coffee Stain's version of Unreal
+Engine. If you've made a Satisfactory mod before you already have all of this. If not, the **Getting Started** guide
+on <https://docs.ficsit.app> goes through it in more detail than here.
 
-### What you need
+### Tools
 
 | Tool | Version |
 | --- | --- |
@@ -186,89 +186,81 @@ with the exact versions this mod is built with.
 | SML starter project | tag `v3.12.1` of <https://github.com/satisfactorymodding/SatisfactoryModLoader> |
 | Git | any recent version |
 
-**Visual Studio.** Install these workloads:
+In the Visual Studio installer, tick the **.NET desktop development**, **Desktop development with C++** and **Game
+development with C++** workloads. Under individual components, also add **MSVC v143 - VS 2022 C++ x64/x86 build tools
+(v14.38-17.8)**, **.NET 8.0 Runtime** and **.NET Framework 4.8.1 SDK**. Visual Studio says that MSVC version is out of
+support, but the engine wants it anyway.
 
-- .NET desktop development
-- Desktop development with C++
-- Game development with C++
+The regular Unreal Engine from the Epic launcher won't work. You need the 5.6.1-CSS build, and that download is
+private. Link your GitHub account to an Epic Games account, accept the invite to the EpicGames organisation on GitHub,
+then link it at <https://linker.ficsit.app/link>. After that, grab the three `UnrealEngine-CSS-Editor-Win64-*.bin`
+files and the `.exe` from the latest release, put them in one folder and run the `.exe`. It goes to
+`C:\Program Files\Unreal Engine - CSS` unless you change it.
 
-Then add these individual components:
+Install Wwise through the Audiokinetic Launcher. Pick 2025.1.6.9117 with the Authoring and SDK (C++) packages and the
+Windows (Visual Studio 2022) platform. Don't let the launcher update it later, since the project only works with that
+version.
 
-- MSVC v143 - VS 2022 C++ x64/x86 build tools (v14.38-17.8)
-- .NET 8.0 Runtime
-- .NET Framework 4.8.1 SDK
+### Starter project
 
-The engine needs this exact MSVC version, even though Visual Studio marks it out of support.
+Clone SML and switch to the 3.12.1 tag.
 
-**Unreal Engine 5.6.1-CSS.** A normal Unreal Engine install doesn't work. The download is private, so first link your
-GitHub account to an Epic Games account and accept the invite to the EpicGames organisation. Then link it at
-<https://linker.ficsit.app/link>.
+```powershell
+git clone https://github.com/satisfactorymodding/SatisfactoryModLoader.git
+cd SatisfactoryModLoader
+git checkout v3.12.1
+```
 
-From the latest release, download the three `UnrealEngine-CSS-Editor-Win64-*.bin` files and the `.exe` into one
-folder, then run the `.exe`. It installs to `C:\Program Files\Unreal Engine - CSS` by default.
+Then hook Wwise up to it. In the Wwise Launcher, go to the **Unreal Engine** tab, click **Open other** and pick
+`FactoryGame.uproject`. Click **Integrate Wwise in Project**, choose 2025.1.6.9117 and a new Wwise project, and hit
+**Integrate**. Open the `.wproj` it made, go to the **SoundBanks** tab, right-click the top folder and choose
+**Generate Soundbank(s) for all platforms**.
 
-**Wwise.** Install the Audiokinetic Launcher. Through it, install Wwise 2025.1.6.9117 with the Authoring and SDK (C++)
-packages and the Windows (Visual Studio 2022) platform. Don't update it later, because the project only works with
-this version.
+### Adding this mod
 
-### Set up the starter project
-
-1. Clone SML and check out the 3.12.1 release:
-
-   ```powershell
-   git clone https://github.com/satisfactorymodding/SatisfactoryModLoader.git
-   cd SatisfactoryModLoader
-   git checkout v3.12.1
-   ```
-
-2. In the Wwise Launcher, open the **Unreal Engine** tab, choose **Open other** and pick `FactoryGame.uproject`.
-   Click **Integrate Wwise in Project**, choose version 2025.1.6.9117 and a new Wwise project, and click
-   **Integrate**.
-3. Open the new `.wproj` in Wwise. On the **SoundBanks** tab, right-click the top folder and choose
-   **Generate Soundbank(s) for all platforms**.
-
-### Add this mod
-
-Clone this repository into the starter project's `Mods` folder. The folder must be named `SlopedCurveBuilder`, the
-same as the `.uplugin` file:
+Clone this repo into the starter project's `Mods` folder. The folder has to be called `SlopedCurveBuilder` to match
+the `.uplugin`.
 
 ```powershell
 cd SatisfactoryModLoader\Mods
 git clone https://github.com/Abi822/Satisfactory-Sloped-Curve-Builder.git SlopedCurveBuilder
 ```
 
-If you keep the repository somewhere else, link it in instead:
+I keep my copy somewhere else and link it in with a junction, which works just as well.
 
 ```powershell
 cmd /c mklink /J "SatisfactoryModLoader\Mods\SlopedCurveBuilder" "path\to\Satisfactory-Sloped-Curve-Builder"
 ```
 
-### Build
+### Building
 
-1. Right-click `FactoryGame.uproject` and choose **Generate Visual Studio project files**. On Windows 11 it is under
-   **Show more options**.
-2. Open `FactoryGame.sln`. Set the configuration to **Development Editor** and the platform to **Win64**.
-3. In Solution Explorer, right-click **Games > FactoryGame** and choose **Build**. Don't use Build Solution. The first
-   build compiles the whole game module and takes a while. Later builds only recompile what changed.
-4. Open `FactoryGame.uproject` to start the editor. If it asks which engine to use, pick 5.6.1-CSS.
+Right-click `FactoryGame.uproject` and pick **Generate Visual Studio project files**. On Windows 11 it's hidden under
+**Show more options**.
 
-All of the mod's code is in `Source/SlopedCurveBuilder/Private`. It has no Blueprints or assets that need the editor.
+Open `FactoryGame.sln`, set it to **Development Editor** and **Win64**, then right-click **Games > FactoryGame** in
+Solution Explorer and choose **Build**. Don't use Build Solution. The first build takes a long time because it
+compiles the whole game module. After that it only rebuilds what you changed.
 
-### Package and test
+Once it's built, open `FactoryGame.uproject` to start the editor. If it asks which engine to use, pick 5.6.1-CSS.
 
-Close the game first, because Alpakit can't replace a mod the game has loaded.
+Everything lives in `Source/SlopedCurveBuilder/Private`. There are no Blueprints or assets, so you don't need to touch
+anything in the editor apart from packaging.
 
-**To test.** In the editor, open **File > Alpakit Dev**. Under **Windows**, tick **Enabled** and **Copy to Game Path**,
-and pick your game folder, for example `C:\Program Files (x86)\Steam\steamapps\common\Satisfactory`. Then click
-**Alpakit!** next to **SlopedCurveBuilder**. It builds the mod, copies it to `FactoryGame\Mods\SlopedCurveBuilder`,
-and can start the game for you.
+### Packaging
 
-**To release.** Open **File > Alpakit Release** and tick the **Windows** target. Tick **Windows Server** and
-**Linux Server** too if the mod should run on dedicated servers. Linux needs Epic's clang cross-compile toolchain.
-Click **Alpakit!** next to **SlopedCurveBuilder**. The zip lands in
-`SatisfactoryModLoader\Saved\ArchivedPlugins\SlopedCurveBuilder\SlopedCurveBuilder.zip`, ready to upload to a
-GitHub release or to <https://ficsit.app>.
+Close the game before packaging. Alpakit can't overwrite the mod while the game has it loaded.
 
-**If something goes wrong.** **File > Alpakit Log** shows the full output. Most build errors come from the wrong MSVC
-version, or from a project that hasn't been regenerated after files were added or removed. Run step 1 of
-**Build** again.
+For testing, open **File > Alpakit Dev**. Under **Windows**, tick **Enabled** and **Copy to Game Path** and point it
+at your game folder, something like `C:\Program Files (x86)\Steam\steamapps\common\Satisfactory`. Click **Alpakit!**
+next to **SlopedCurveBuilder**. It builds the mod, copies it into `FactoryGame\Mods\SlopedCurveBuilder` and can
+launch the game for you.
+
+For a release, open **File > Alpakit Release** and tick **Windows**. If you want it on dedicated servers, tick
+**Windows Server** and **Linux Server** too. Linux also needs Epic's clang cross-compile toolchain. Click
+**Alpakit!** next to **SlopedCurveBuilder** and the zip shows up in
+`SatisfactoryModLoader\Saved\ArchivedPlugins\SlopedCurveBuilder\SlopedCurveBuilder.zip`. That's the file to upload to
+GitHub or <https://ficsit.app>.
+
+If a build fails, **File > Alpakit Log** has the full output. Usually it's the wrong MSVC version, or the project
+files are stale after adding or removing source files. Regenerating the Visual Studio project files fixes the second
+one.
