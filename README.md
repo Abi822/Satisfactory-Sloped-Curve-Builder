@@ -173,7 +173,7 @@ version of Unreal Engine. If you've made a Satisfactory mod before you already h
 | --- | --- |
 | Satisfactory | Steam or Epic, started at least once |
 | Visual Studio | 2022 (17.14), not 2026 |
-| MSVC build tools | v143 v14.38-17.8 |
+| MSVC build tools | v143 v14.44 (VS 2022 17.14) |
 | Unreal Engine | 5.6.1-CSS from <https://github.com/satisfactorymodding/UnrealEngine/releases/latest> |
 | Wwise | 2025.1.6.9117 |
 | SatisfactoryModLoader | tag `v3.12.1` of <https://github.com/satisfactorymodding/SatisfactoryModLoader> |
@@ -181,8 +181,8 @@ version of Unreal Engine. If you've made a Satisfactory mod before you already h
 
 In the Visual Studio installer, tick the **.NET desktop development**, **Desktop development with C++** and **Game
 development with C++** workloads. Under individual components, also add **MSVC v143 - VS 2022 C++ x64/x86 build tools
-(v14.38-17.8)**, **.NET 8.0 Runtime** and **.NET Framework 4.8.1 SDK**. Visual Studio says that MSVC version is out of
-support, but the engine needs that one.
+(Latest)**, which is 14.44 on Visual Studio 2022 17.14, plus **.NET 8.0 Runtime** and **.NET Framework 4.8.1 SDK**.
+The ficsit.app guide asks for 14.38, but 14.44 builds the mod fine. If you have both installed, Unreal picks 14.38.
 
 The regular Unreal Engine from the Epic launcher won't work. You need the 5.6.1-CSS build, and that download is
 private. Link your GitHub account to an Epic Games account, accept the invite to the EpicGames organisation on GitHub,
