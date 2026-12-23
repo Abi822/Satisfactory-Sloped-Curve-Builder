@@ -23,6 +23,7 @@ private:
 	};
 
 	static FRegistryState &State();
+	static FBuildModeSession *OnlyPlayerSession(FBuildModeSession *Session);
 	static FBuildModeSession *SyncWithBuildMode(AFGHologram &Hologram);
 	static void ForgetDestroyedHolograms();
 	static void EndAndForget(const AFGHologram &Hologram);

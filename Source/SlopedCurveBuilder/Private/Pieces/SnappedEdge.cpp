@@ -46,7 +46,7 @@ TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport &Supp
 	}
 	const FVector WallPivot = VanillaWall.GetLocation();
 	const FVector Outward = FVector::DotProduct(WallPivot - Support.GetLocation(), Facing) >= 0.0 ? Facing : -Facing;
-	TOptional<FSupportEdge> Edge = Support.EdgeFacing(Outward, true);
+	TOptional<FSupportEdge> Edge = Support.EdgeLeaving(Outward);
 	if (!Edge)
 	{
 		return {};
@@ -65,7 +65,7 @@ TOptional<FSnappedEdge> FSnappedEdge::UnderVanillaWall(const FAimedSupport &Supp
 TOptional<FSnappedEdge> FSnappedEdge::NearAim(const FAimedSupport &Support, double ExtentAlongEdge, const FBuildPiece &Piece)
 {
 	const FVector Outward = Support.LeavingDirectionNearAim();
-	TOptional<FSupportEdge> Edge = Support.EdgeFacing(Outward, true);
+	TOptional<FSupportEdge> Edge = Support.EdgeLeaving(Outward);
 	if (!Edge)
 	{
 		return {};

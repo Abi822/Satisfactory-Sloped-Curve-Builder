@@ -21,41 +21,34 @@ FLaneLayout::FLaneOffsets FLaneLayout::Offsets(int32 LaneCount, double LaneWidth
 	return LaneOffsets;
 }
 
-FLaneLayout::FLaneOffsets FLaneLayout::StackedOffsets(int32 LaneCount, double LaneHeight)
-{
-	FLaneOffsets LaneOffsets;
-	for (int32 Lane = 0; Lane < ClampedLaneCount(LaneCount); ++Lane)
-	{
-		LaneOffsets.Add(Lane * LaneHeight);
-	}
-	return LaneOffsets;
-}
-
 int32 FLaneLayout::PlacedLaneIndex(int32 LaneCount)
 {
 	return (ClampedLaneCount(LaneCount) - 1) / 2;
 }
 
-void FLaneLayout::SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector &Right, TArray<FPlannedPiece> &OutPieces)
+TArray<FTransform> FLaneLayout::LevelRow(const FTransform &First, const FVector &Direction, double PieceLength, int32 PieceCount)
 {
-	CopyAcross(PlacedLane, Offsets(LaneCount, LaneWidth), Right, OutPieces);
-}
-
-void FLaneLayout::StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, TArray<FPlannedPiece> &OutPieces)
-{
-	CopyAcross(PlacedLane, StackedOffsets(LaneCount, LaneHeight), FVector::UpVector, OutPieces);
-}
-
-void FLaneLayout::CopyAcross(TConstArrayView<FTransform> PlacedLane, TConstArrayView<double> LaneOffsets, const FVector &Across, TArray<FPlannedPiece> &OutPieces)
-{
-	OutPieces.Reserve(OutPieces.Num() + PlacedLane.Num() * LaneOffsets.Num());
-	for (int32 Lane = 0; Lane < LaneOffsets.Num(); ++Lane)
+	TArray<FTransform> Row;
+	Row.Reserve(PieceCount);
+	for (int32 Index = 0; Index < PieceCount; ++Index)
 	{
-		for (int32 Index = 0; Index < PlacedLane.Num(); ++Index)
-		{
-			FTransform Transform = PlacedLane[Index];
-			Transform.AddToTranslation(Across * LaneOffsets[Lane]);
-			OutPieces.Add(FPlannedPiece{Transform, Index % 2 == 1});
-		}
+		Row.Add(FTransform(First.GetRotation(), First.GetLocation() + Direction * (Index * PieceLength)));
+	}
+	return Row;
+}
+
+void FLaneLayout::SpreadAcross(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneWidth, const FVector &Right, FBuildPlan &OutPlan)
+{
+	for (const double LaneOffset : Offsets(LaneCount, LaneWidth))
+	{
+		OutPlan.AddLane(PlacedLane, Right * LaneOffset);
+	}
+}
+
+void FLaneLayout::StackUp(TConstArrayView<FTransform> PlacedLane, int32 LaneCount, double LaneHeight, FBuildPlan &OutPlan)
+{
+	for (int32 Lane = 0; Lane < ClampedLaneCount(LaneCount); ++Lane)
+	{
+		OutPlan.AddLane(PlacedLane, FVector::UpVector * (Lane * LaneHeight));
 	}
 }

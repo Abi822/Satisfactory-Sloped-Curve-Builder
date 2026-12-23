@@ -12,6 +12,7 @@ struct FPlacedStartRequest
 	FPieceSize PieceSize;
 
 	FVector Direction() const;
+	FTransform StartTransform() const;
 	double StartTopHeight() const { return StartPivot.Z + 0.5 * PieceSize.ClampedThickness(); }
 
 protected:

@@ -13,6 +13,9 @@ struct FSlopeRequest : FPlacedStartRequest
 	double RampTiltDegrees = 0.0;
 	double MaxTiltDegrees = FBuildLimits::DefaultPeakTiltDegrees;
 
+	bool Climbs() const { return EndDrop < 0.0; }
+	bool IsLevelRow() const;
+	double EndEdgeDistance() const;
 	bool IsWithinLimits() const;
 
 	bool operator==(const FSlopeRequest &Other) const;

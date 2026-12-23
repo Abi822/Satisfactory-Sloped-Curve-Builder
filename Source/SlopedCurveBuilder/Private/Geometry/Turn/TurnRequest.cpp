@@ -3,7 +3,7 @@
 
 bool FTurnRequest::IsWithinLimits() const
 {
-	return IsStartWithinLimits() && AheadCount >= 1 && AheadCount <= FBuildLimits::MaxTurnSizeInPieces && AsideCount >= 1 && AsideCount <= FBuildLimits::MaxTurnSizeInPieces;
+	return IsStartWithinLimits() && FBuildLimits::IsCountWithin(AheadCount, FBuildLimits::MaxTurnSizeInPieces) && FBuildLimits::IsCountWithin(AsideCount, FBuildLimits::MaxTurnSizeInPieces);
 }
 
 bool FTurnRequest::operator==(const FTurnRequest &Other) const

@@ -5,6 +5,7 @@
 #include "BuilderConfiguration.generated.h"
 
 struct FBuilderConfigEntry;
+struct FBuilderConfigSection;
 
 UCLASS()
 class UBuilderConfiguration : public UModConfiguration
@@ -18,7 +19,7 @@ public:
 	void DescribeSettings();
 
 private:
-	UConfigPropertySection *SectionFor(const TCHAR *Section);
+	UConfigPropertySection *SectionFor(const FBuilderConfigSection &Section);
 	static void ListDownward(UConfigPropertySection &Section, const FText &Header);
-	UConfigProperty *MakeProperty(UObject &Outer, const FBuilderConfigEntry &Entry) const;
+	static UConfigProperty *MakeProperty(UObject &Outer, const FBuilderConfigEntry &Entry);
 };

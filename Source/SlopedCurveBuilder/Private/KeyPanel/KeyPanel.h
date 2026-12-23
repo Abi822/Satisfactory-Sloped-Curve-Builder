@@ -24,6 +24,7 @@ private:
 	void AttachTo(UWorld &World);
 	void ShowRows(TConstArrayView<FKeyPanelRow> Rows);
 	TSharedRef<SWidget> MakeRow(const FKeyPanelRow &Row) const;
+	static TSharedRef<SWidget> MakeTextBox(const FText &Text, const FSlateFontInfo &Font, const FSlateBrush &Background, const FMargin &Padding);
 	bool IsMenuOpen() const;
 	EVisibility CurrentVisibility() const;
 

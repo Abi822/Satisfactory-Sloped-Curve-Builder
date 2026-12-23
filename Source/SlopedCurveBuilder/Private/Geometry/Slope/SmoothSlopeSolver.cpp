@@ -1,5 +1,20 @@
 #include "Geometry/Slope/SmoothSlopeSolver.h"
 #include "Geometry/Common/BuildLimits.h"
+#include "Geometry/Common/RootSearch.h"
+
+namespace SmoothSlopeSolverLimits
+{
+	constexpr double LandingTolerance = 1.e-4;
+	constexpr int32 MostExtraPieces = 2;
+	constexpr int32 FewestMiddlePieces = 2;
+}
+
+FSmoothSlopeSolver::FSmoothSlopeSolver(const FSideViewGap &InGap)
+	: Gap(InGap)
+{
+	Gap.StartTilt = FMath::Max(Gap.StartTilt, 0.0);
+	Gap.EndTilt = FMath::Max(Gap.EndTilt, 0.0);
+}
 
 double FSmoothSlopeSolver::MiddleDipFor(double EaseInStep, double EaseOutStep)
 {
@@ -61,124 +76,104 @@ FSmoothSlopeSolver::FLanding FSmoothSlopeSolver::MeasureLanding(const FTiltShape
 
 bool FSmoothSlopeSolver::SolvePeakTilt(FSlopeShape &Shape) const
 {
-	const auto MissAt = [this, &Shape](double Peak)
+	const auto MissAt = [this, &Shape](double Peak) -> TOptional<double>
 	{
 		Shape.PeakTilt = Peak;
 		return MeasureLanding(Shape).Miss;
 	};
-
-	double Low = 0.0;
-	double High = Gap.HighestPeakTilt;
-	double MissLow = MissAt(Low);
-	double MissHigh = MissAt(High);
-	if ((MissLow > 0.0) == (MissHigh > 0.0))
+	const TOptional<double> Peak = FRootSearch::Between(MissAt, 0.0, Gap.HighestPeakTilt, SmoothSlopeSolverLimits::LandingTolerance);
+	if (!Peak)
 	{
 		return false;
 	}
 
-	double Peak = Low;
-	int32 LastMovedSide = 0;
-	for (int32 Iteration = 0; Iteration < 60; ++Iteration)
-	{
-		Peak = (Low * MissHigh - High * MissLow) / (MissHigh - MissLow);
-		const double Miss = MissAt(Peak);
-		if (FMath::Abs(Miss) < 1.e-4 || High - Low < 1.e-12)
-		{
-			break;
-		}
-		if ((Miss > 0.0) == (MissLow > 0.0))
-		{
-			Low = Peak;
-			MissLow = Miss;
-			if (LastMovedSide == -1)
-			{
-				MissHigh *= 0.5;
-			}
-			LastMovedSide = -1;
-		}
-		else
-		{
-			High = Peak;
-			MissHigh = Miss;
-			if (LastMovedSide == 1)
-			{
-				MissLow *= 0.5;
-			}
-			LastMovedSide = 1;
-		}
-	}
-
-	Shape.PeakTilt = Peak;
+	Shape.PeakTilt = *Peak;
 	const FLanding Landing = MeasureLanding(Shape);
 	Shape.HiddenSpare = Landing.Spare;
 	Shape.LargestStep = Landing.LargestStep;
 	return Landing.bEndsTuckUnder && Landing.Spare >= 0.0 && Landing.Spare <= Gap.PieceLength;
 }
 
-TOptional<FSlopeShape> FSmoothSlopeSolver::FindGentlestShape() const
+int32 FSmoothSlopeSolver::LikelyEaseInSteps(int32 EaseSteps) const
 {
-	const int32 FewestPieces = FMath::Max(FMath::FloorToInt(Gap.Span / Gap.PieceLength + 1.e-6) + 1, 2);
-	const double MeanGrade = FMath::Atan2(Gap.Drop, Gap.Span);
-	const double SteeperEnd = FMath::Max(Gap.StartTilt, Gap.EndTilt);
-	const double LikelyPeak = FMath::Max(MeanGrade, SteeperEnd);
+	const double LikelyPeak = FMath::Max3(Gap.StraightTilt(), Gap.StartTilt, Gap.EndTilt);
 	const double EaseInWeight = FMath::Abs(LikelyPeak - Gap.StartTilt);
 	const double EaseOutWeight = FMath::Abs(Gap.EndTilt - LikelyPeak);
+	const double EaseInShare = EaseSteps * EaseInWeight / FMath::Max(EaseInWeight + EaseOutWeight, 1.e-9);
+	return FMath::Clamp(FMath::RoundToInt(EaseInShare), 1, EaseSteps - 1);
+}
 
-	TOptional<FSlopeShape> Best;
-	for (int32 PieceCount = FewestPieces; PieceCount <= FewestPieces + 2; ++PieceCount)
+double FSmoothSlopeSolver::SmallestPossibleStep(int32 EaseInSteps, int32 EaseOutSteps) const
+{
+	const double MeanTilt = Gap.StraightTilt();
+	const double EvenStep = FMath::Abs(Gap.EndTilt - Gap.StartTilt) / (EaseInSteps + EaseOutSteps);
+	if (MeanTilt <= FMath::Max(Gap.StartTilt, Gap.EndTilt))
 	{
-		for (int32 MiddleCount = 2; MiddleCount <= PieceCount; ++MiddleCount)
-		{
-			const int32 Steps = PieceCount - MiddleCount + 2;
-			const double LikelyEaseInShare = Steps * EaseInWeight / FMath::Max(EaseInWeight + EaseOutWeight, 1.e-9);
-			const int32 LikelyEaseIn = FMath::Clamp(FMath::RoundToInt(LikelyEaseInShare), 1, Steps - 1);
-			bool bTriedAny = false;
-			for (int32 Attempt = 0; Attempt < 2 * Steps; ++Attempt)
-			{
-				const int32 EaseInSteps = LikelyEaseIn + ((Attempt & 1) ? -(Attempt + 1) / 2 : Attempt / 2);
-				if (EaseInSteps < 1 || EaseInSteps > Steps - 1)
-				{
-					continue;
-				}
-				const int32 EaseOutSteps = Steps - EaseInSteps;
-				double LowestLargestStep = FMath::Abs(Gap.EndTilt - Gap.StartTilt) / Steps;
-				if (MeanGrade > SteeperEnd)
-				{
-					LowestLargestStep = FMath::Max3(
-						LowestLargestStep,
-						(MeanGrade - Gap.StartTilt) / EaseInSteps,
-						(MeanGrade - Gap.EndTilt) / EaseOutSteps);
-				}
-				if (Best && LowestLargestStep >= Best->LargestStep)
-				{
-					continue;
-				}
-				bTriedAny = true;
+		return EvenStep;
+	}
+	return FMath::Max3(EvenStep, (MeanTilt - Gap.StartTilt) / EaseInSteps, (MeanTilt - Gap.EndTilt) / EaseOutSteps);
+}
 
-				FSlopeShape Candidate;
-				Candidate.PieceCount = PieceCount;
-				Candidate.MiddleCount = MiddleCount;
-				Candidate.EaseInSteps = EaseInSteps;
-				if (SolvePeakTilt(Candidate) && (!Best || Candidate.LargestStep < Best->LargestStep))
-				{
-					Best = Candidate;
-				}
-			}
-			if (Best && !bTriedAny)
-			{
-				break;
-			}
-		}
-		if (Best)
+bool FSmoothSlopeSolver::ImproveWithMiddle(int32 PieceCount, int32 MiddleCount, TOptional<FSlopeShape> &Best) const
+{
+	const int32 EaseSteps = PieceCount - MiddleCount + 2;
+	const int32 LikelyEaseIn = LikelyEaseInSteps(EaseSteps);
+	bool bTriedAny = false;
+	for (int32 Attempt = 0; Attempt < 2 * EaseSteps; ++Attempt)
+	{
+		const int32 StepsAway = (Attempt + 1) / 2;
+		const int32 EaseInSteps = Attempt % 2 == 1 ? LikelyEaseIn - StepsAway : LikelyEaseIn + StepsAway;
+		if (EaseInSteps < 1 || EaseInSteps > EaseSteps - 1)
 		{
-			return Best;
+			continue;
+		}
+		if (Best && SmallestPossibleStep(EaseInSteps, EaseSteps - EaseInSteps) >= Best->LargestStep)
+		{
+			continue;
+		}
+		bTriedAny = true;
+
+		FSlopeShape Candidate;
+		Candidate.PieceCount = PieceCount;
+		Candidate.MiddleCount = MiddleCount;
+		Candidate.EaseInSteps = EaseInSteps;
+		if (SolvePeakTilt(Candidate) && (!Best || Candidate.LargestStep < Best->LargestStep))
+		{
+			Best = Candidate;
+		}
+	}
+	return bTriedAny;
+}
+
+TOptional<FSlopeShape> FSmoothSlopeSolver::GentlestShapeOf(int32 PieceCount) const
+{
+	TOptional<FSlopeShape> Best;
+	for (int32 MiddleCount = SmoothSlopeSolverLimits::FewestMiddlePieces; MiddleCount <= PieceCount; ++MiddleCount)
+	{
+		const bool bTriedAny = ImproveWithMiddle(PieceCount, MiddleCount, Best);
+		if (Best && !bTriedAny)
+		{
+			break;
 		}
 	}
 	return Best;
 }
 
-FSideProfile FSmoothSlopeSolver::ProfileOf(const FSlopeShape &Shape) const
+TOptional<FSlopeShape> FSmoothSlopeSolver::FindGentlestShape() const
+{
+	const int32 FewestPieces = FMath::Max(FMath::FloorToInt(Gap.Span / Gap.PieceLength + 1.e-6) + 1, SmoothSlopeSolverLimits::FewestMiddlePieces);
+	for (int32 ExtraPieces = 0; ExtraPieces <= SmoothSlopeSolverLimits::MostExtraPieces; ++ExtraPieces)
+	{
+		if (const TOptional<FSlopeShape> Shape = GentlestShapeOf(FewestPieces + ExtraPieces))
+		{
+			return Shape;
+		}
+	}
+	return {};
+}
+
+FSideLayout FSmoothSlopeSolver::LayOut(const FSlopeShape &Shape) const
 {
 	const double MiddleDip = MiddleDipFor(Shape.EaseInStep(Gap), Shape.EaseOutStep(Gap));
-	return FSideProfile::WholePieces(Shape.PieceTilts(Gap, MiddleDip), Gap, Shape.SpareJoint(), Shape.HiddenSpare);
+	return FSideProfile::WholePieces(Shape.PieceTilts(Gap, MiddleDip), Gap, Shape.SpareJoint(), Shape.HiddenSpare).Lay();
 }

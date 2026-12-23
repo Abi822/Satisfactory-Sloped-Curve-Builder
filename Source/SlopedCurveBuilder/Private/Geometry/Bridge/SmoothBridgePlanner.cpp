@@ -8,6 +8,11 @@
 #include "Geometry/Common/StretchedPieceSolver.h"
 #include "Geometry/Common/VerticalFrame.h"
 
+namespace SmoothBridgeLimits
+{
+	constexpr double ShortestSpan = 1.0;
+}
+
 FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest &Request)
 {
 	FBuildPlan PlacedLane = PlanLane(Request);
@@ -25,10 +30,9 @@ FBuildPlan FSmoothBridgePlanner::Plan(const FBridgeRequest &Request)
 	{
 		PlacedTransforms.Add(PlannedPiece.Transform);
 	}
-	FBuildPlan Plan;
-	Plan.Summary = PlacedLane.Summary;
-	FLaneLayout::SpreadAcross(PlacedTransforms, Request.LaneCount, Request.PieceSize.ClampedWidth(), FLevelDirections::RightOf(Request.Direction()), Plan.Pieces);
-	return Plan;
+	PlacedLane.Pieces.Reset();
+	FLaneLayout::SpreadAcross(PlacedTransforms, Request.LaneCount, Request.PieceSize.ClampedWidth(), FLevelDirections::RightOf(Request.Direction()), PlacedLane);
+	return PlacedLane;
 }
 
 FBuildPlan FSmoothBridgePlanner::PlanConcentricLanes(const FBridgeRequest &Request, FBuildPlan PlacedLane)
@@ -52,7 +56,8 @@ FBuildPlan FSmoothBridgePlanner::PlanConcentricLanes(const FBridgeRequest &Reque
 			return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 		}
 		PlacedLane.Pieces.Append(LanePlan.Pieces);
-		PlacedLane.Summary.NoteScalesOf(LanePlan.Summary);
+		PlacedLane.Summary.NoteScale(LanePlan.Summary.ShortestScale);
+		PlacedLane.Summary.NoteScale(LanePlan.Summary.LongestScale);
 	}
 	return PlacedLane;
 }
@@ -79,8 +84,7 @@ FBuildPlan FSmoothBridgePlanner::PlanArch(const FBridgeRequest &Request)
 		return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 	}
 	const double MiddleHeight = Stretch.Origin.Z - *EvenMiddleDrop + Request.MiddleLiftSteps * FBuildLimits::EndHeightStep;
-	const TOptional<FBridgeStretch> Arch = WithBowedShape(Stretch, MiddleHeight, 1);
-	return Arch ? LayStretch(Request, *Arch) : FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
+	return PlanStretch(Request, WithBowedShape(Stretch, MiddleHeight, 1));
 }
 
 FBuildPlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest &Request)
@@ -90,17 +94,12 @@ FBuildPlan FSmoothBridgePlanner::PlanOverGap(const FBridgeRequest &Request)
 		return FBuildPlan::Failed(EBuildProblem::BridgeEndNotAimed);
 	}
 	const TOptional<FBridgeStretch> Plain = PlainStretch(Request);
-	if (!Plain)
+	if (!Plain || Request.MiddleLiftSteps == 0)
 	{
-		return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
-	}
-	if (Request.MiddleLiftSteps == 0)
-	{
-		return LayStretch(Request, *Plain);
+		return PlanStretch(Request, Plain);
 	}
 	const double MiddleHeight = Plain->MiddleHeight() + Request.MiddleLiftSteps * FBuildLimits::EndHeightStep;
-	const TOptional<FBridgeStretch> Bowed = BowedStretch(Request, *Plain, MiddleHeight);
-	return Bowed ? LayStretch(Request, *Bowed) : FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
+	return PlanStretch(Request, BowedStretch(Request, *Plain, MiddleHeight));
 }
 
 TOptional<FBridgeStretch> FSmoothBridgePlanner::PlainStretch(const FBridgeRequest &Request)
@@ -144,7 +143,7 @@ TOptional<FBridgeStretch> FSmoothBridgePlanner::WithPlainShape(FBridgeStretch St
 	{
 		return {};
 	}
-	TOptional<FSideShape> Shape = PlainShapeOver(Stretch.Gap);
+	TOptional<FSideShape> Shape = FStretchedPieceSolver(Stretch.Gap).FindLandingShape();
 	if (!Shape)
 	{
 		return {};
@@ -160,7 +159,7 @@ TOptional<FBridgeStretch> FSmoothBridgePlanner::WithBowedShape(FBridgeStretch St
 		return {};
 	}
 	TOptional<FSideShape> Shape = FBowedPieceSolver(Stretch.Gap, Stretch.Origin.Z - MiddleHeight).FindSmoothestShape(FewestPieces);
-	if (!Shape || !Shape->LayOver(Stretch.Gap).LandsOn(Stretch.Gap.EndPoint(), 1.0))
+	if (!Shape || !Shape->LayOver(Stretch.Gap).LandsOn(Stretch.Gap.EndPoint()))
 	{
 		return {};
 	}
@@ -168,42 +167,43 @@ TOptional<FBridgeStretch> FSmoothBridgePlanner::WithBowedShape(FBridgeStretch St
 	return Stretch;
 }
 
-FBridgeStretch FSmoothBridgePlanner::LeavingFlat(const FBridgeRequest &Request)
+FBridgeStretch FSmoothBridgePlanner::StretchFrom(const FBridgeRequest &Request, const FVector &Origin)
 {
 	FBridgeStretch Stretch;
-	Stretch.Origin = Request.Start.TopEdge;
-	Stretch.Gap = GapFrom(Request, Stretch.Origin);
+	Stretch.Origin = Origin;
+	Stretch.Gap = GapFrom(Request, Origin);
 	return Stretch;
+}
+
+FBridgeStretch FSmoothBridgePlanner::LeavingFlat(const FBridgeRequest &Request)
+{
+	return StretchFrom(Request, Request.Start.TopEdge);
 }
 
 FBridgeStretch FSmoothBridgePlanner::LeavingVertically(const FBridgeRequest &Request, bool bLeavesUpward)
 {
 	const double Thickness = Request.PieceSize.ClampedThickness();
 	const double OriginShift = bLeavesUpward ? -(Request.UprightInset + 0.5 * Thickness) : Thickness;
-	FBridgeStretch Stretch;
-	Stretch.Origin = Request.Start.TopEdge + Request.Direction() * OriginShift;
-	Stretch.Gap = GapFrom(Request, Stretch.Origin);
-	Stretch.Gap.StartTilt = (bLeavesUpward ? -1.0 : 1.0) * UE_DOUBLE_HALF_PI;
-	Stretch.Gap.StartFaceLean = Stretch.Gap.StartTilt;
-	Stretch.Gap.LowestPeakTilt = FMath::Min(Stretch.Gap.StartTilt, Stretch.Gap.EndTilt);
-	Stretch.Gap.HighestPeakTilt = FMath::Max(Stretch.Gap.StartTilt, Stretch.Gap.EndTilt);
-	Stretch.Gap.LargestAllowedStartStep = FMath::DegreesToRadians(FBuildLimits::BridgeVerticalLeaveMaxStartStepDegrees);
+	FBridgeStretch Stretch = StretchFrom(Request, Request.Start.TopEdge + Request.Direction() * OriginShift);
 	Stretch.bLeavesVertically = true;
+	FSideViewGap &Gap = Stretch.Gap;
+	Gap.StartTilt = bLeavesUpward ? -UE_DOUBLE_HALF_PI : UE_DOUBLE_HALF_PI;
+	Gap.StartFaceLean = Gap.StartTilt;
+	Gap.LowestPeakTilt = FMath::Min(Gap.StartTilt, Gap.EndTilt);
+	Gap.HighestPeakTilt = FMath::Max(Gap.StartTilt, Gap.EndTilt);
+	Gap.LargestAllowedStartStep = FMath::DegreesToRadians(FBuildLimits::BridgeVerticalLeaveMaxStartStepDegrees);
 	return Stretch;
 }
 
 FBridgeStretch FSmoothBridgePlanner::Arching(const FBridgeRequest &Request)
 {
-	FBridgeStretch Stretch;
-	Stretch.Origin = Request.Start.TopEdge;
-	Stretch.Gap = GapFrom(Request, Stretch.Origin);
-	Stretch.Gap.StartTilt = -UE_DOUBLE_HALF_PI;
-	Stretch.Gap.StartFaceLean = -UE_DOUBLE_HALF_PI;
-	Stretch.Gap.EndTilt = UE_DOUBLE_HALF_PI;
-	Stretch.Gap.EndFaceLean = UE_DOUBLE_HALF_PI;
-	Stretch.Gap.LowestPeakTilt = -UE_DOUBLE_HALF_PI;
-	Stretch.Gap.HighestPeakTilt = UE_DOUBLE_HALF_PI;
+	FBridgeStretch Stretch = LeavingFlat(Request);
 	Stretch.bLeavesVertically = true;
+	FSideViewGap &Gap = Stretch.Gap;
+	Gap.EndInQuarterTurn();
+	Gap.StartTilt = -UE_DOUBLE_HALF_PI;
+	Gap.StartFaceLean = -UE_DOUBLE_HALF_PI;
+	Gap.LowestPeakTilt = -UE_DOUBLE_HALF_PI;
 	return Stretch;
 }
 
@@ -223,15 +223,22 @@ FSideViewGap FSmoothBridgePlanner::GapFrom(const FBridgeRequest &Request, const 
 
 bool FSmoothBridgePlanner::SpanFits(const FSideViewGap &Gap)
 {
-	return Gap.Span >= 1.0 && Gap.Span <= FBuildLimits::MaxLengthInPieces * Gap.PieceLength;
+	return Gap.Span >= SmoothBridgeLimits::ShortestSpan && Gap.Span <= FBuildLimits::MaxLengthInPieces * Gap.PieceLength;
 }
 
-FBuildPlan FSmoothBridgePlanner::LayStretch(const FBridgeRequest &Request, const FBridgeStretch &Stretch)
+FBuildPlan FSmoothBridgePlanner::PlanStretch(const FBridgeRequest &Request, const TOptional<FBridgeStretch> &Stretch)
 {
-	const FVerticalFrame Frame(Stretch.Origin, Request.Direction(), FRotator(0.0, Request.YawDegrees, 0.0).Quaternion());
-	const double PieceLength = Stretch.Gap.PieceLength;
-	return LayShape(Stretch.Gap, Stretch.Shape, [&Frame, PieceLength](const FSidePose &Pose)
-					{ return Frame.Place(Pose, PieceLength); });
+	if (!Stretch)
+	{
+		return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
+	}
+	const FVerticalFrame Frame(Stretch->Origin, Request.Direction(), FLevelDirections::Heading(Request.YawDegrees));
+	TArray<FTransform> Lane;
+	for (const FSidePose &Pose : Stretch->Shape.LayOver(Stretch->Gap).Poses)
+	{
+		Lane.Add(Frame.Place(Pose, Stretch->Gap.PieceLength));
+	}
+	return PlanOneLane(Stretch->Shape, Lane);
 }
 
 FBuildPlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest &Request)
@@ -245,72 +252,58 @@ FBuildPlan FSmoothBridgePlanner::PlanSideBend(const FBridgeRequest &Request)
 
 	const FVector Direction = Request.Direction();
 	const FVector Right = FLevelDirections::RightOf(Direction);
-	const double PieceLength = Request.PieceSize.ClampedLength();
-	const double PieceWidth = Request.PieceSize.ClampedWidth();
 	const double Aside = FVector::DotProduct(Between, Right);
-	const bool bTurnsCorner = Request.EndQuarterTurns != 0;
-	const double TurnSign = bTurnsCorner ? static_cast<double>(Request.EndQuarterTurns) : (Aside >= 0.0 ? 1.0 : -1.0);
-	const double CornerReach = bTurnsCorner ? 0.5 * PieceWidth : 0.0;
-
-	FSideViewGap Gap;
-	Gap.PieceLength = PieceLength;
-	Gap.PieceThickness = PieceWidth;
-	Gap.Span = FVector::DotProduct(Between, Direction) + CornerReach;
-	Gap.Drop = TurnSign * Aside + CornerReach;
-	Gap.bSharesSagOverlap = true;
-	if (bTurnsCorner)
+	double TurnSign = Request.EndQuarterTurns;
+	if (Request.EndQuarterTurns == 0)
 	{
-		Gap.EndTilt = UE_DOUBLE_HALF_PI;
-		Gap.EndFaceLean = UE_DOUBLE_HALF_PI;
-		Gap.LowestPeakTilt = 0.0;
-		Gap.HighestPeakTilt = UE_DOUBLE_HALF_PI;
+		TurnSign = Aside >= 0.0 ? 1.0 : -1.0;
 	}
-	else
-	{
-		Gap.LargestAllowedStep = FMath::DegreesToRadians(FBuildLimits::BridgeSideShiftMaxStepDegrees);
-	}
-	if (Gap.Span < 1.0 || Gap.Drop < 1.0 || Gap.Span > FBuildLimits::MaxLengthInPieces * PieceLength)
+	const FSideViewGap Gap = SideBendGap(Request, FVector::DotProduct(Between, Direction), TurnSign * Aside);
+	if (!SpanFits(Gap) || Gap.Drop < SmoothBridgeLimits::ShortestSpan)
 	{
 		return FBuildPlan::Failed(EBuildProblem::BridgeEndNotAimed);
 	}
-
-	const FVector OuterCorner = Request.Start.TopEdge - Right * (TurnSign * 0.5 * PieceWidth) - FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
-	const TOptional<FSideShape> Shape = PlainShapeOver(Gap);
+	const TOptional<FSideShape> Shape = FStretchedPieceSolver(Gap).FindLandingShape();
 	if (!Shape)
 	{
 		return FBuildPlan::Failed(EBuildProblem::BridgeTooSharp);
 	}
+
+	const FVector StartCentre = Request.Start.TopEdge - FVector::UpVector * (0.5 * Request.PieceSize.ClampedThickness());
+	const FVector OuterCorner = StartCentre - Right * (TurnSign * 0.5 * Request.PieceSize.ClampedWidth());
 	const FLevelFrame Frame = FLevelFrame::Turning(OuterCorner, Direction, TurnSign);
-	return LayShape(Gap, *Shape, [&Frame, PieceLength](const FSidePose &Pose)
-					{ return Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, PieceLength); });
+	TArray<FTransform> Lane;
+	for (const FSidePose &Pose : Shape->LayOver(Gap).Poses)
+	{
+		Lane.Add(Frame.Place(Pose.Pivot, Pose.Tilt, Pose.Length, Gap.PieceLength));
+	}
+	return PlanOneLane(*Shape, Lane);
 }
 
-TOptional<FSideShape> FSmoothBridgePlanner::PlainShapeOver(const FSideViewGap &Gap)
+FSideViewGap FSmoothBridgePlanner::SideBendGap(const FBridgeRequest &Request, double Ahead, double Outward)
 {
-	const FStretchedPieceSolver Solver(Gap);
-	const TOptional<FStretchedShape> Shape = Solver.FindGentlestShape();
-	if (!Shape || Shape->LargestStep > Gap.LargestAllowedStep + 1.e-9)
+	const double PieceWidth = Request.PieceSize.ClampedWidth();
+	FSideViewGap Gap;
+	Gap.PieceLength = Request.PieceSize.ClampedLength();
+	Gap.PieceThickness = PieceWidth;
+	Gap.Span = Ahead;
+	Gap.Drop = Outward;
+	Gap.bSharesSagOverlap = true;
+	if (Request.EndQuarterTurns == 0)
 	{
-		return {};
+		Gap.LargestAllowedStep = FMath::DegreesToRadians(FBuildLimits::BridgeSideShiftMaxStepDegrees);
+		return Gap;
 	}
-	FSideShape SideShape = Solver.SideShapeOf(*Shape);
-	if (!SideShape.LayOver(Gap).LandsOn(Gap.EndPoint(), 1.0))
-	{
-		return {};
-	}
-	return SideShape;
+	Gap.Span += 0.5 * PieceWidth;
+	Gap.Drop += 0.5 * PieceWidth;
+	Gap.EndInQuarterTurn();
+	return Gap;
 }
 
-FBuildPlan FSmoothBridgePlanner::LayShape(const FSideViewGap &Gap, const FSideShape &Shape, TFunctionRef<FTransform(const FSidePose &)> PlacePose)
+FBuildPlan FSmoothBridgePlanner::PlanOneLane(const FSideShape &Shape, TConstArrayView<FTransform> Lane)
 {
-	const FSideLayout Layout = Shape.LayOver(Gap);
 	FBuildPlan Plan;
 	Plan.Summary = Shape.Summary;
-	for (int32 Index = 0; Index < Layout.Poses.Num(); ++Index)
-	{
-		const FTransform Transform = PlacePose(Layout.Poses[Index]);
-		Plan.Pieces.Add(FPlannedPiece{Transform, Index % 2 == 1});
-		Plan.Summary.NoteScaleOf(Transform);
-	}
+	Plan.AddLane(Lane);
 	return Plan;
 }

@@ -5,6 +5,7 @@
 
 struct FBuilderConfigEntry;
 class UConfigProperty;
+class UConfigPropertySection;
 
 struct FBuilderConfig
 {
@@ -25,6 +26,7 @@ struct FBuilderConfig
 
 private:
 	static const UConfigProperty *Find(const FBuilderConfigEntry &Entry);
+	static const UConfigProperty *FindIn(const UConfigPropertySection *Section, const TCHAR *Name);
 	static FKey KeyOf(const FBuilderConfigEntry &Entry);
 	static bool ToggleOf(const FBuilderConfigEntry &Entry);
 	static float NumberOf(const FBuilderConfigEntry &Entry);

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Geometry/Common/SideProfile.h"
 #include "Geometry/Common/SideShape.h"
 #include "Geometry/Common/SideView.h"
 
@@ -21,11 +20,12 @@ class FStretchedPieceSolver
 public:
 	explicit FStretchedPieceSolver(const FSideViewGap &InGap) : Gap(InGap) {}
 
-	TOptional<FStretchedShape> FindGentlestShape() const;
-	FSideProfile ProfileOf(const FStretchedShape &Shape) const;
-	FSideShape SideShapeOf(const FStretchedShape &Shape) const;
+	TOptional<FSideShape> FindLandingShape() const;
 
 private:
+	TOptional<FStretchedShape> FindGentlestShape() const;
+	TOptional<FStretchedShape> GentlestShapeOf(int32 PieceCount) const;
+	bool EndsTuckUnder(double FirstTilt, double LastTilt) const;
 	FVector2D ReachPerLength(const FTiltShape &Shape) const;
 	TOptional<FStretchedShape> SolvePeakTilt(int32 PieceCount, int32 MiddleCount, int32 EaseInSteps) const;
 

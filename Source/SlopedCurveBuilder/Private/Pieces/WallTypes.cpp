@@ -1,13 +1,13 @@
 #include "Pieces/WallTypes.h"
 #include "Buildables/FGBuildableWall.h"
 
-const AFGBuildableWall *FWallTypes::StraightWallDefaults(const UClass *BuildableClass)
+const AFGBuildableWall *FWallTypes::StraightWallDefaults(UClass *BuildableClass)
 {
 	if (!BuildableClass || !BuildableClass->IsChildOf(AFGBuildableWall::StaticClass()))
 	{
 		return nullptr;
 	}
-	const AFGBuildableWall *Defaults = GetDefault<AFGBuildableWall>(const_cast<UClass *>(BuildableClass));
+	const AFGBuildableWall *Defaults = GetDefault<AFGBuildableWall>(BuildableClass);
 	if (!Defaults)
 	{
 		return nullptr;

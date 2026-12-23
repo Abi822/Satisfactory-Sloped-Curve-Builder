@@ -6,6 +6,10 @@
 
 struct FSupportEdgePiece
 {
-	static FTransform Lying(const FSupportEdge &Edge, const FVector &PathDirection, bool bAheadOfEdge, const FPieceSize &Size);
+	static FTransform LyingAhead(const FSupportEdge &Edge, const FVector &PathDirection, const FPieceSize &Size);
+	static FTransform LyingBehind(const FSupportEdge &Edge, const FVector &PathDirection, const FPieceSize &Size);
 	static FTransform StandingUp(const FSnappedEdge &Edge, const FPieceSize &Size);
+
+private:
+	static FTransform LyingAt(const FSupportEdge &Edge, const FVector &PathDirection, double AheadSign, const FPieceSize &Size);
 };

@@ -25,7 +25,8 @@ struct FSideLayout
 	TArray<FSidePose> Poses;
 	FVector2D End = FVector2D::ZeroVector;
 
-	bool LandsOn(const FVector2D &Target, double Tolerance) const;
+	bool LandsOn(const FVector2D &Target) const;
+	void AddPiece(const FSidePiece &Piece, double PieceThickness);
 	void ContinueStraight(double Tilt, double StraightLength, int32 StraightCount, double PieceThickness);
 };
 
@@ -39,6 +40,10 @@ public:
 
 private:
 	FSideProfile(TConstArrayView<double> Tilts, const FSideViewGap &Gap);
+
+	void TuckUnderStart(const FSideViewGap &Gap);
+	void TuckUnderEnd(const FSideViewGap &Gap);
+	static void TuckAtJoint(FSidePiece &Before, FSidePiece &After, const FSideViewGap &Gap);
 
 	TArray<FSidePiece> Pieces;
 	double PieceThickness = 100.0;

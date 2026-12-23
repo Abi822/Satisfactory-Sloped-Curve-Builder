@@ -12,11 +12,11 @@ public:
 	virtual void SerializeRequest(FArchive &Archive) override
 	{
 		Archive << PlannedRequest;
-		bool bWidthAlongPath = Piece.LiesWidthAlongPath();
+		bool bWidthAlongPath = Piece.HasWidthAlongPath();
 		Archive << bWidthAlongPath;
 		if (Archive.IsLoading())
 		{
-			LayPieceWidthAlongPath(bWidthAlongPath);
+			TurnPiece(bWidthAlongPath);
 			PlannedRequest.PieceSize = Piece.GetSize();
 		}
 	}

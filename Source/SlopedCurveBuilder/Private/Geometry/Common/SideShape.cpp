@@ -28,6 +28,16 @@ double FSideShape::LargestStep(const FSideViewGap &Gap) const
 	return FMath::Max(Largest, FMath::Abs(Gap.EndTilt - PreviousTilt));
 }
 
+double FSideShape::SteepestTilt() const
+{
+	double Steepest = 0.0;
+	for (const double Tilt : Tilts)
+	{
+		Steepest = FMath::Max(Steepest, FMath::Abs(Tilt));
+	}
+	return Steepest;
+}
+
 double FSideShape::FirstStep(const FSideViewGap &Gap) const
 {
 	return Tilts.IsEmpty() ? 0.0 : FMath::Abs(Tilts[0] - Gap.StartTilt);

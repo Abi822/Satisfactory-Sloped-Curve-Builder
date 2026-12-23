@@ -29,8 +29,10 @@ EBuildProblem FCurveRequest::TooShortProblem() const
 
 bool FCurveRequest::IsWithinLimits() const
 {
-	const double MaxEndDrop = FBuildLimits::MaxEndHeightSteps * FBuildLimits::EndHeightStep + 1.0;
-	return IsStartWithinLimits() && BendInPieces >= 1 && BendInPieces <= FBuildLimits::MaxBendInPieces && ReachInPieces >= BendInPieces && ReachInPieces <= FBuildLimits::MaxLengthInPieces && FMath::IsFinite(EndDrop) && FMath::Abs(EndDrop) <= MaxEndDrop && static_cast<uint8>(Placement) <= static_cast<uint8>(ECurvePlacement::HorizontalRight);
+	const bool bUsableBend = FBuildLimits::IsCountWithin(BendInPieces, FBuildLimits::MaxBendInPieces);
+	const bool bUsableReach = ReachInPieces >= BendInPieces && ReachInPieces <= FBuildLimits::MaxLengthInPieces;
+	const bool bKnownPlacement = Placement <= ECurvePlacement::HorizontalRight;
+	return IsStartWithinLimits() && bUsableBend && bUsableReach && FBuildLimits::IsFiniteWithin(EndDrop, FBuildLimits::MaxEndDrop) && bKnownPlacement;
 }
 
 bool FCurveRequest::operator==(const FCurveRequest &Other) const

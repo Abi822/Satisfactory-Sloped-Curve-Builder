@@ -1,5 +1,13 @@
 #include "Geometry/Common/SideView.h"
 
+void FSideViewGap::EndInQuarterTurn()
+{
+	EndTilt = UE_DOUBLE_HALF_PI;
+	EndFaceLean = UE_DOUBLE_HALF_PI;
+	LowestPeakTilt = 0.0;
+	HighestPeakTilt = UE_DOUBLE_HALF_PI;
+}
+
 FVector2D FSideDirection::SumAlongSteps(double FromTilt, double Step, int32 Count)
 {
 	if (Count <= 0)
@@ -8,9 +16,8 @@ FVector2D FSideDirection::SumAlongSteps(double FromTilt, double Step, int32 Coun
 	}
 	const double HalfStep = 0.5 * Step;
 	const double SinHalfStep = FMath::Sin(HalfStep);
-	const double Factor = FMath::Abs(SinHalfStep) < 1.e-12
-							  ? static_cast<double>(Count)
-							  : FMath::Sin(Count * HalfStep) / SinHalfStep;
+	const bool bRunsStraight = FMath::Abs(SinHalfStep) < 1.e-12;
+	const double Factor = bRunsStraight ? Count : FMath::Sin(Count * HalfStep) / SinHalfStep;
 	return Factor * Along(FromTilt + (Count + 1) * HalfStep);
 }
 

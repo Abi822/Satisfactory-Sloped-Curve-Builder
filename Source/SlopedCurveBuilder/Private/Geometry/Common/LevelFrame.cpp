@@ -19,6 +19,6 @@ FVector FLevelFrame::Locate(const FVector2D &Point) const
 
 FTransform FLevelFrame::Place(const FVector2D &Centre, double Heading, double Length, double PieceLength) const
 {
-	const FRotator Rotation(0.0, AlongYawDegrees + TurnSign * FMath::RadiansToDegrees(Heading), 0.0);
-	return FTransform(Rotation.Quaternion(), Locate(Centre), FVector(Length / PieceLength, 1.0, 1.0));
+	const FQuat Rotation = FLevelDirections::Heading(AlongYawDegrees + TurnSign * FMath::RadiansToDegrees(Heading));
+	return FTransform(Rotation, Locate(Centre), FVector(Length / PieceLength, 1.0, 1.0));
 }

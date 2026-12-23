@@ -21,5 +21,4 @@ struct FBuilderConfigEntries
 	static const FBuilderConfigEntry &KeyPanelTop();
 
 	static TArray<const FBuilderConfigEntry *> All();
-	static FText SectionName(const TCHAR *Section);
 };

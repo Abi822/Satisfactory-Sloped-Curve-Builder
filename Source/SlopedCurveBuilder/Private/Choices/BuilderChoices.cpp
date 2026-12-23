@@ -1,7 +1,8 @@
 #include "Choices/BuilderChoices.h"
-#include "Algo/Find.h"
 #include "Geometry/Common/BuildLimits.h"
 #include "Pieces/BuildPiece.h"
+
+#define LOCTEXT_NAMESPACE "SlopedCurveBuilder"
 
 namespace BuilderShapes
 {
@@ -25,15 +26,15 @@ FText FBuilderChoices::NameOf(EBuildShape Shape)
 	switch (Shape)
 	{
 	case EBuildShape::SmoothSlope:
-		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Slope", "Slope");
+		return LOCTEXT("Shape.Slope", "Slope");
 	case EBuildShape::JCurve:
-		return NSLOCTEXT("SlopedCurveBuilder", "Shape.JCurve", "J Curve");
+		return LOCTEXT("Shape.JCurve", "J Curve");
 	case EBuildShape::CCurve:
-		return NSLOCTEXT("SlopedCurveBuilder", "Shape.CCurve", "C Curve");
+		return LOCTEXT("Shape.CCurve", "C Curve");
 	case EBuildShape::SmoothTurn:
-		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Turn", "Turn");
+		return LOCTEXT("Shape.Turn", "Turn");
 	case EBuildShape::SmoothBridge:
-		return NSLOCTEXT("SlopedCurveBuilder", "Shape.Bridge", "Bridge");
+		return LOCTEXT("Shape.Bridge", "Bridge");
 	default:
 		return FText::GetEmpty();
 	}
@@ -45,10 +46,14 @@ EBuildShape FBuilderChoices::ShapeFor(const FBuildPiece &Piece) const
 	{
 		return ChosenShape;
 	}
-	const EBuildShape *FirstSupported = Algo::FindByPredicate(BuilderShapes::InCycleOrder,
-															  [&Piece](EBuildShape Candidate)
-															  { return Piece.SupportsShape(Candidate); });
-	return FirstSupported ? *FirstSupported : EBuildShape::SmoothSlope;
+	for (const EBuildShape Candidate : BuilderShapes::InCycleOrder)
+	{
+		if (Piece.SupportsShape(Candidate))
+		{
+			return Candidate;
+		}
+	}
+	return EBuildShape::SmoothSlope;
 }
 
 void FBuilderChoices::NextShape(const FBuildPiece &Piece)
@@ -108,3 +113,5 @@ void FBuilderChoices::LimitBridgeMiddleLift(int32 MaxSteps)
 {
 	BridgeMiddleLift = FMath::Clamp(BridgeMiddleLift, -MaxSteps, MaxSteps);
 }
+
+#undef LOCTEXT_NAMESPACE

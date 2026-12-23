@@ -21,18 +21,7 @@ struct FShapeSummary
 	double ShortestScale = 1.0;
 	double LongestScale = 1.0;
 
-	void NoteScaleOf(const FTransform &Transform)
-	{
-		const double Scale = Transform.GetScale3D().X;
-		ShortestScale = FMath::Min(ShortestScale, Scale);
-		LongestScale = FMath::Max(LongestScale, Scale);
-	}
-
-	void NoteScalesOf(const FShapeSummary &Other)
-	{
-		ShortestScale = FMath::Min(ShortestScale, Other.ShortestScale);
-		LongestScale = FMath::Max(LongestScale, Other.LongestScale);
-	}
+	void NoteScale(double Scale);
 };
 
 struct FBuildPlan
@@ -41,12 +30,8 @@ struct FBuildPlan
 	TArray<FPlannedPiece> Pieces;
 	FShapeSummary Summary;
 
-	bool CanBuild() const { return Problem == EBuildProblem::None && Pieces.Num() > 0; }
+	static FBuildPlan Failed(EBuildProblem Problem);
 
-	static FBuildPlan Failed(EBuildProblem Problem)
-	{
-		FBuildPlan Plan;
-		Plan.Problem = Problem;
-		return Plan;
-	}
+	bool CanBuild() const { return Problem == EBuildProblem::None && Pieces.Num() > 0; }
+	void AddLane(TConstArrayView<FTransform> Lane, const FVector &Offset = FVector::ZeroVector);
 };

@@ -21,6 +21,7 @@ struct FKeyPanelRows
 	static FKeyPanelRow ArchHeight(double Height);
 
 private:
+	static bool IsAboutLevel(double Distance);
 	static FText HeightLabel(double EndDrop);
 	static FText WholeMetres(double Distance);
 	static FText AimOrScroll();

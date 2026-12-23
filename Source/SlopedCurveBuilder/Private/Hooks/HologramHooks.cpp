@@ -98,6 +98,15 @@ namespace HologramPlacementHooks
 
 void FHologramHooks::Install()
 {
+	InstallPlacement();
+	InstallInput();
+	InstallCost();
+	InstallConstruction();
+	UE_LOG(LogSlopedCurveBuilder, Log, TEXT("Sloped Curve Builder: Slope Curve build mode added to foundations, pillars and walls"));
+}
+
+void FHologramHooks::InstallPlacement()
+{
 	AFGFoundationHologram *SampleHologram = GetMutableDefault<AFGFoundationHologram>();
 	AFGWallHologram *SampleWall = GetMutableDefault<AFGWallHologram>();
 	HologramPlacementHooks::InstallFor(SampleHologram);
@@ -113,7 +122,10 @@ void FHologramHooks::Install()
 										   Session->RefreshPreview(Hit);
 									   }
 								   });
+}
 
+void FHologramHooks::InstallInput()
+{
 	SUBSCRIBE_METHOD_VIRTUAL(UFGBuildGunStateBuild::SecondaryFire_Implementation, GetMutableDefault<UFGBuildGunStateBuild>(),
 							 [](auto &Scope, UFGBuildGunStateBuild *Self)
 							 {
@@ -123,7 +135,11 @@ void FHologramHooks::Install()
 									 Scope.Cancel();
 								 }
 							 });
+}
 
+void FHologramHooks::InstallCost()
+{
+	AFGFoundationHologram *SampleHologram = GetMutableDefault<AFGFoundationHologram>();
 	SUBSCRIBE_METHOD_VIRTUAL(AFGHologram::GetBaseCostMultiplier, SampleHologram,
 							 [](auto &Scope, const AFGHologram *Self)
 							 {
@@ -141,7 +157,11 @@ void FHologramHooks::Install()
 								   Session->UpdatePlacementMessages();
 							   }
 						   });
+}
 
+void FHologramHooks::InstallConstruction()
+{
+	AFGFoundationHologram *SampleHologram = GetMutableDefault<AFGFoundationHologram>();
 	SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableHologram::Construct, SampleHologram,
 							 [](auto &Scope, AFGBuildableHologram *Self, TArray<AActor *> &OutChildren, FNetConstructionID ConstructionId)
 							 {
@@ -163,6 +183,4 @@ void FHologramHooks::Install()
 										   FConstructMessage::Serialize(Archive, *Self);
 									   }
 								   });
-
-	UE_LOG(LogSlopedCurveBuilder, Log, TEXT("Sloped Curve Builder: Slope Curve build mode added to foundations, pillars and walls"));
 }

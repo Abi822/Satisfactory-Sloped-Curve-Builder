@@ -7,41 +7,44 @@
 #include "Pieces/SnappedEdge.h"
 #include "Pieces/SupportEdgePiece.h"
 
-FPlacedStart FPlacedStart::TakeFrom(AFGBuildableHologram &Hologram, const FHitResult &Aim, const FBuildPiece &Piece)
+FPlacedStart FPlacedStart::TakeFrom(const AFGBuildableHologram &Hologram, const FHitResult &Aim, const FBuildPiece &Piece)
 {
-	const FTransform HologramTransform = Hologram.GetActorTransform();
-	const double Yaw = HologramTransform.Rotator().Yaw;
-
+	const double Yaw = Hologram.GetActorRotation().Yaw;
 	FPlacedStart Start;
-	Start.Transform = FTransform(FRotator(0.0, Yaw, 0.0), HologramTransform.GetLocation());
-	Start.SideFacingAway = SideFacingAwayFrom(Yaw, Aim, Piece);
+	Start.Transform = FTransform(FLevelDirections::Heading(Yaw), Hologram.GetActorLocation());
+	Start.ViewDirection = ViewDirectionOf(Aim);
+	if (!Start.ViewDirection.IsZero())
+	{
+		Start.SideFacingAway = Piece.ExitSideToward(FLevelDirections::GridAround(Yaw), Start.ViewDirection);
+	}
 	return Start;
 }
 
-TOptional<FPlacedStart> FPlacedStart::OnSupportEdgeNearAim(const FHitResult &Aim, const FBuildPiece &Piece, EStartPose Pose, const TOptional<FTransform> &VanillaWall)
+TOptional<FPlacedStart> FPlacedStart::OnEdgeNearAim(const FHitResult &Aim, const FBuildPiece &Piece, EStartPose Pose, const TOptional<FTransform> &VanillaWall)
 {
-	if (!Piece.SnapsToFoundationEdges())
-	{
-		return {};
-	}
-	const TOptional<FAimedSupport> Support = FAimedSupport::FromHit(Aim);
-	if (!Support || (Support->IsRamp() && !Support->IsAimedAtTop()))
+	const TOptional<FAimedSupport> Support = Piece.IsWall() ? FAimedSupport::FromHit(Aim) : TOptional<FAimedSupport>();
+	if (!Support || !Support->CanStandOnTop())
 	{
 		return {};
 	}
 	const FPieceSize &Size = Piece.GetSize();
-	const TOptional<FSnappedEdge> Snapped = FSnappedEdge::On(*Support, VanillaWall, Pose == EStartPose::OnEdge ? Size.ClampedLength() : Size.ClampedWidth(), Piece);
-	if (!Snapped)
+	const double ExtentAlongEdge = Pose == EStartPose::OnEdge ? Size.ClampedLength() : Size.ClampedWidth();
+	const TOptional<FSnappedEdge> Edge = FSnappedEdge::On(*Support, VanillaWall, ExtentAlongEdge, Piece);
+	if (!Edge)
 	{
 		return {};
 	}
 
 	FPlacedStart Start;
-	Start.SnappedEdge = Snapped;
-	Start.ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
-	Start.Transform = OnEdge(*Snapped, Start.ViewDirection, Piece, Pose);
-	Start.bLeavesFixedSide = true;
+	Start.SnappedEdge = Edge;
+	Start.ViewDirection = ViewDirectionOf(Aim);
+	Start.FitTo(Piece, Pose);
 	return Start;
+}
+
+FVector FPlacedStart::ViewDirectionOf(const FHitResult &Aim)
+{
+	return FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
 }
 
 FTransform FPlacedStart::OnEdge(const FSnappedEdge &Edge, const FVector &ViewDirection, const FBuildPiece &Piece, EStartPose Pose)
@@ -53,7 +56,7 @@ FTransform FPlacedStart::OnEdge(const FSnappedEdge &Edge, const FVector &ViewDir
 		PathDirection = FVector::DotProduct(ViewDirection, AlongEdge) >= 0.0 ? AlongEdge : -AlongEdge;
 	}
 	const FVector StartPivot = Edge.CentreOfPiece(Pose, Piece.GetSize()) - FVector::UpVector * Piece.StartLift(Pose);
-	return FTransform(FRotator(0.0, FLevelDirections::YawOf(PathDirection), 0.0), StartPivot);
+	return FTransform(FLevelDirections::Heading(FLevelDirections::YawOf(PathDirection)), StartPivot);
 }
 
 void FPlacedStart::MoveBy(const FVector &Offset)
@@ -78,40 +81,14 @@ void FPlacedStart::FitTo(const FBuildPiece &Piece, EStartPose Pose)
 	}
 }
 
-FVector FPlacedStart::LaneRight() const
+void FPlacedStart::AddLanesBeside(const FTransform &Hologram, int32 LaneCount, const FBuildPiece &Piece, TArray<FTransform> &OutWorldTransforms) const
 {
-	return FLevelDirections::RightOf(FLevelDirections::OfGridSide(Transform.Rotator().Yaw, SideFacingAway));
-}
-
-int32 FPlacedStart::SideFacingAwayFrom(double YawDegrees, const FHitResult &Aim, const FBuildPiece &Piece)
-{
-	const FVector ViewDirection = FLevelDirections::LevelPart(Aim.TraceEnd - Aim.TraceStart);
-	if (ViewDirection.IsZero())
-	{
-		return 0;
-	}
-	return Piece.ExitSideToward(FLevelDirections::GridAround(YawDegrees), ViewDirection);
-}
-
-void FPlacedStart::CollectLanesBeside(const AFGBuildableHologram &Hologram, const FHitResult &Aim, int32 LaneCount, const FBuildPiece &Piece, TArray<FTransform> &OutWorldTransforms)
-{
-	const FTransform HologramTransform = Hologram.GetActorTransform();
-	const double Yaw = HologramTransform.Rotator().Yaw;
-	const FVector Right = FLevelDirections::RightOf(FLevelDirections::OfGridSide(Yaw, SideFacingAwayFrom(Yaw, Aim, Piece)));
-	CollectLanesBeside(HologramTransform, Right, LaneCount, Piece, OutWorldTransforms);
-}
-
-void FPlacedStart::CollectLanesBeside(const FTransform &PlacedTransform, const FVector &Right, int32 LaneCount, const FBuildPiece &Piece, TArray<FTransform> &OutWorldTransforms)
-{
-	if (LaneCount <= 1)
-	{
-		return;
-	}
+	const FVector Right = FLevelDirections::RightOf(FLevelDirections::OfGridSide(Transform.Rotator().Yaw, SideFacingAway));
 	for (const double LaneOffset : FLaneLayout::Offsets(LaneCount, Piece.GetSize().ClampedWidth()))
 	{
 		if (!FMath::IsNearlyZero(LaneOffset))
 		{
-			OutWorldTransforms.Add(FTransform(PlacedTransform.GetRotation(), PlacedTransform.GetLocation() + Right * LaneOffset));
+			OutWorldTransforms.Add(FTransform(Hologram.GetRotation(), Hologram.GetLocation() + Right * LaneOffset));
 		}
 	}
 }

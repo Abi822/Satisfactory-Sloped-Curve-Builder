@@ -6,6 +6,6 @@ class AFGBuildableWall;
 
 struct FWallTypes
 {
-	static const AFGBuildableWall *StraightWallDefaults(const UClass *BuildableClass);
+	static const AFGBuildableWall *StraightWallDefaults(UClass *BuildableClass);
 	static double Thickness(const AFGBuildableWall &Defaults);
 };

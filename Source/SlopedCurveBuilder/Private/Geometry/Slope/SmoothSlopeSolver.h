@@ -14,12 +14,10 @@ struct FSlopeShape : FTiltShape
 class FSmoothSlopeSolver
 {
 public:
-	explicit FSmoothSlopeSolver(const FSideViewGap &InGap) : Gap(InGap) {}
+	explicit FSmoothSlopeSolver(const FSideViewGap &InGap);
 
 	TOptional<FSlopeShape> FindGentlestShape() const;
-	FSideProfile ProfileOf(const FSlopeShape &Shape) const;
-
-	static double MiddleDipFor(double EaseInStep, double EaseOutStep);
+	FSideLayout LayOut(const FSlopeShape &Shape) const;
 
 private:
 	struct FLanding
@@ -30,8 +28,13 @@ private:
 		bool bEndsTuckUnder = true;
 	};
 
+	static double MiddleDipFor(double EaseInStep, double EaseOutStep);
 	FLanding MeasureLanding(const FTiltShape &Shape) const;
 	bool SolvePeakTilt(FSlopeShape &Shape) const;
+	int32 LikelyEaseInSteps(int32 EaseSteps) const;
+	double SmallestPossibleStep(int32 EaseInSteps, int32 EaseOutSteps) const;
+	bool ImproveWithMiddle(int32 PieceCount, int32 MiddleCount, TOptional<FSlopeShape> &Best) const;
+	TOptional<FSlopeShape> GentlestShapeOf(int32 PieceCount) const;
 
 	FSideViewGap Gap;
 };

@@ -7,6 +7,7 @@
 #include "Geometry/Common/BuildPlan.h"
 #include "KeyPanel/KeyPanelRow.h"
 #include "Pieces/BuildPiece.h"
+#include "Preview/HiddenHologramMeshes.h"
 #include "Sessions/PlacedStart.h"
 
 class AActor;
@@ -50,7 +51,7 @@ public:
 	void UpdatePlacementMessages();
 	AActor *Construct(TArray<AActor *> &OutChildren, FNetConstructionID ConstructionId);
 	void AcceptReceivedRequest(FArchive &Archive);
-	virtual void End();
+	void End();
 
 	virtual EBuildShape GetShape() const = 0;
 	virtual void SerializeRequest(FArchive &Archive) = 0;
@@ -62,7 +63,7 @@ protected:
 	virtual void ScrollWhileChoosingEnd(int32 Delta) {}
 	virtual int32 PiecesBeforeStartIsChosen() const = 0;
 	virtual bool FollowLockedHologram() { return false; }
-	virtual bool LaysWidthAlongPath() const { return false; }
+	virtual bool WantsWidthAlongPath() const { return false; }
 	virtual void ApplyPlacementMessages() = 0;
 	virtual bool IsRequestWithinLimits() const = 0;
 	virtual FBuildPlan PlanRequest() const = 0;
@@ -70,26 +71,36 @@ protected:
 
 	AFGBuildableHologram *GetHologram() const { return Hologram.Get(); }
 	FString BuildClassName() const;
+	bool IsChoosingStart() const;
+	bool IsChoosingEnd() const;
 	bool ShowsWholePlan() const;
 	bool IsHeldInPlace() const;
-	void ReleaseHologramLock();
 	TOptional<FTransform> VanillaSnapThisFrame() const;
 	void PinHologramAt(const FTransform &Transform);
 	FVector NudgeSincePinned() const;
+	bool FollowEndNudge();
 	void ResetPlan(EBuildProblem Problem);
-	void ReturnToStart();
-	void LayPieceWidthAlongPath(bool bLaysWidthAlongPath);
+	void TurnPiece(bool bWidthAlongPath);
+	void HideHologram();
+	void ShowHologram();
+	void AddPlannedPieces(TArray<FTransform> &OutWorldTransforms) const;
+	void AddPlacementRows(TArray<FKeyPanelRow> &OutRows) const;
 
 	FBuildPiece Piece;
 	ESessionStep Step = ESessionStep::ChoosingStart;
 	FHitResult LastHit;
 	FVector AimPoint = FVector::ZeroVector;
+	FVector EndNudge = FVector::ZeroVector;
 	int32 EndHeightSteps = 0;
 	FBuildPlan Plan;
 	bool bHasPlannedRequest = false;
 
 private:
+	static void ReturnPlayerSessionToStart(TWeakObjectPtr<AFGBuildableHologram> WeakHologram);
 	void RememberAim(const FHitResult &Hit);
+	void StartChoosingEnd();
+	void ReturnToStart();
+	void ReleaseHologramLock();
 	void ShowPreview();
 	void FollowWhileHeld();
 	void KeepPinnedRotation() const;
@@ -98,6 +109,7 @@ private:
 
 	FBuildPiece PieceAsBuilt;
 	TWeakObjectPtr<AFGBuildableHologram> Hologram;
+	FHiddenHologramMeshes HiddenMeshes;
 	bool bBuildRequested = false;
 	bool bReceivedFromClient = false;
 	bool bReceivedRequestPlanned = false;

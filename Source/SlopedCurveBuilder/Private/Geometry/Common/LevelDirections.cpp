@@ -6,6 +6,11 @@ FVector FLevelDirections::FromYaw(double YawDegrees)
 	return FVector(FMath::Cos(Radians), FMath::Sin(Radians), 0.0);
 }
 
+FQuat FLevelDirections::Heading(double YawDegrees)
+{
+	return FRotator(0.0, YawDegrees, 0.0).Quaternion();
+}
+
 double FLevelDirections::YawOf(const FVector &Direction)
 {
 	return FMath::RadiansToDegrees(FMath::Atan2(Direction.Y, Direction.X));

@@ -24,10 +24,9 @@ public:
 	const FPieceSize &GetSize() const { return Size; }
 	double GetGridStep() const { return GridStep; }
 	bool FollowsPathHeading() const { return Kind != EPieceKind::SquareFoundation; }
-	bool SnapsToFoundationEdges() const { return Kind == EPieceKind::Wall; }
-	bool CanLieWidthAlongPath() const { return Kind == EPieceKind::Wall; }
-	bool LiesWidthAlongPath() const { return bWidthAlongPath; }
-	FBuildPiece LaidWidthAlongPath(bool bLaysWidthAlongPath) const;
+	bool IsWall() const { return Kind == EPieceKind::Wall; }
+	bool HasWidthAlongPath() const { return bWidthAlongPath; }
+	FBuildPiece Turned(bool bWantsWidthAlongPath) const;
 	bool SupportsShape(EBuildShape Shape) const;
 	int32 ExitSideToward(TConstArrayView<FVector> GridSides, const FVector &LevelDirection) const;
 	double StartLift(EStartPose Pose) const;
@@ -36,19 +35,19 @@ public:
 	FTransform FillingBox(const FTransform &Box, const FVector &BoxSize) const;
 
 private:
-	static TOptional<FBuildPiece> FromFoundation(const UClass *BuildClass);
-	static TOptional<FBuildPiece> FromPillar(const UClass *BuildClass);
-	static TOptional<FBuildPiece> FromWall(const UClass *BuildClass);
+	static TOptional<FBuildPiece> FromFoundation(UClass *BuildClass);
+	static TOptional<FBuildPiece> FromPillar(UClass *BuildClass);
+	static TOptional<FBuildPiece> FromWall(UClass *BuildClass);
 	static TOptional<FBuildPiece> FromHologramClass(const AFGHologram &Hologram);
 
 	bool LeavesOnlyAlongLength() const;
 	double PivotHeightAboveBase() const;
-	double OwnLength() const { return bWidthAlongPath ? Size.Width : Size.Length; }
-	double OwnWidth() const { return bWidthAlongPath ? Size.Length : Size.Width; }
+	double RestingHeight(EStartPose Pose) const;
+	double BuildableHeight() const { return bWidthAlongPath ? Size.Width : Size.Length; }
+	double BuildableWidth() const { return bWidthAlongPath ? Size.Length : Size.Width; }
 	FVector BuildableSize() const;
-	FTransform TurnedSoWidthRunsAlongPath(const FTransform &PieceTransform) const;
-	FTransform OwnPieceToBuildable(const FTransform &OwnPieceTransform) const;
-	FTransform HeightLaidAlongPath(const FTransform &PieceTransform) const;
+	FTransform TurnedWidthAlongPath(const FTransform &PieceTransform) const;
+	FTransform TurnedHeightAlongPath(const FTransform &PieceTransform) const;
 
 	EPieceKind Kind = EPieceKind::SquareFoundation;
 	FPieceSize Size;

@@ -7,9 +7,14 @@ FVector FPlacedStartRequest::Direction() const
 	return FLevelDirections::OfGridSide(YawDegrees, ExitSide);
 }
 
+FTransform FPlacedStartRequest::StartTransform() const
+{
+	return FTransform(FLevelDirections::Heading(YawDegrees), StartPivot);
+}
+
 bool FPlacedStartRequest::IsStartWithinLimits() const
 {
-	return LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount && ExitSide >= 0 && ExitSide <= 3 && FMath::IsFinite(YawDegrees) && !StartPivot.ContainsNaN() && StartPivot.GetAbsMax() < FBuildLimits::MaxCoordinate;
+	return FBuildLimits::IsCountWithin(LaneCount, FBuildLimits::MaxLaneCount) && ExitSide >= 0 && ExitSide <= 3 && FMath::IsFinite(YawDegrees) && FBuildLimits::IsUsableLocation(StartPivot);
 }
 
 bool FPlacedStartRequest::HasSameStartAs(const FPlacedStartRequest &Other) const

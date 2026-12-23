@@ -1,13 +1,21 @@
 #include "Geometry/Slope/SlopeRequest.h"
 
+bool FSlopeRequest::IsLevelRow() const
+{
+	return !bEndsOnRamp && FMath::Abs(EndDrop) < 0.5;
+}
+
+double FSlopeRequest::EndEdgeDistance() const
+{
+	return bEndsOnRamp ? RampEdgeDistance : (LengthInPieces - 0.5) * PieceSize.ClampedLength();
+}
+
 bool FSlopeRequest::IsWithinLimits() const
 {
-	const double MaxEndDrop = bEndsOnRamp
-								  ? FBuildLimits::MaxRampDrop
-								  : FBuildLimits::MaxEndHeightSteps * FBuildLimits::EndHeightStep + 1.0;
-	const double MaxRampEdgeDistance = FBuildLimits::MaxLengthInPieces * PieceSize.Length;
-
-	return IsStartWithinLimits() && LengthInPieces >= 1 && LengthInPieces <= FBuildLimits::MaxLengthInPieces && FMath::IsFinite(EndDrop) && FMath::Abs(EndDrop) <= MaxEndDrop && FMath::IsFinite(RampEdgeDistance) && RampEdgeDistance >= 0.0 && RampEdgeDistance <= MaxRampEdgeDistance && FMath::IsFinite(RampTiltDegrees) && FMath::Abs(RampTiltDegrees) <= FBuildLimits::MaxRampTiltDegrees && FMath::IsFinite(MaxTiltDegrees) && MaxTiltDegrees > 0.0 && MaxTiltDegrees <= FBuildLimits::SteepestPeakTiltDegrees;
+	const bool bUsableEnd = FBuildLimits::IsCountWithin(LengthInPieces, FBuildLimits::MaxLengthInPieces) && FBuildLimits::IsFiniteWithin(EndDrop, bEndsOnRamp ? FBuildLimits::MaxRampDrop : FBuildLimits::MaxEndDrop);
+	const bool bUsableRamp = RampEdgeDistance >= 0.0 && FBuildLimits::IsFiniteWithin(RampEdgeDistance, FBuildLimits::MaxLengthInPieces * PieceSize.Length) && FBuildLimits::IsFiniteWithin(RampTiltDegrees, FBuildLimits::MaxRampTiltDegrees);
+	const bool bUsableTilt = MaxTiltDegrees > 0.0 && FBuildLimits::IsFiniteWithin(MaxTiltDegrees, FBuildLimits::SteepestPeakTiltDegrees);
+	return IsStartWithinLimits() && bUsableEnd && bUsableRamp && bUsableTilt;
 }
 
 bool FSlopeRequest::operator==(const FSlopeRequest &Other) const

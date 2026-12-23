@@ -43,6 +43,47 @@ bool FBuilderKeys::FPressDetector::WasPressed(const APlayerController &Controlle
 	return bPressed;
 }
 
+FBuilderKeys::FPressedKeys FBuilderKeys::ReadPressedKeys(const APlayerController &Controller)
+{
+	FPressedKeys Pressed;
+	Pressed.bShape = ShapePress.WasPressed(Controller, FBuilderConfig::ShapeKey());
+	Pressed.bWider = WiderPress.WasPressed(Controller, FBuilderConfig::WiderKey());
+	Pressed.bNarrower = NarrowerPress.WasPressed(Controller, FBuilderConfig::NarrowerKey());
+	Pressed.bPlacement = PlacementPress.WasPressed(Controller, FBuilderConfig::PlacementKey());
+	Pressed.bSide = SidePress.WasPressed(Controller, FBuilderConfig::SideKey());
+	Pressed.bFlip = FlipPress.WasPressed(Controller, FBuilderConfig::FlipKey());
+	return Pressed;
+}
+
+void FBuilderKeys::Apply(const FPressedKeys &Pressed, const FBuildPiece &Piece, FBuilderChoices &Choices)
+{
+	if (Pressed.bShape)
+	{
+		Choices.NextShape(Piece);
+	}
+	const EBuildShape Shape = Choices.ShapeFor(Piece);
+	if (Pressed.bPlacement && FBuilderChoices::HasPlacement(Shape))
+	{
+		Choices.TogglePlacement(Shape);
+	}
+	if (Pressed.bSide && FBuilderChoices::HasPlacement(Shape) && Piece.IsWall())
+	{
+		Choices.ToggleOnItsSide(Shape);
+	}
+	if (Pressed.bFlip && FBuilderChoices::CanFlip(Shape) && !Choices.IsHorizontal(Shape))
+	{
+		Choices.ToggleFlip(Shape);
+	}
+	if (Pressed.bWider)
+	{
+		Choices.ChangeWidth(1);
+	}
+	if (Pressed.bNarrower)
+	{
+		Choices.ChangeWidth(-1);
+	}
+}
+
 void FBuilderKeys::Poll(const APlayerController &Controller, bool bHologramIsLocked, const FBuildPiece &Piece, FBuilderChoices &Choices)
 {
 	if (LastPolledFrame == GFrameCounter)
@@ -52,45 +93,15 @@ void FBuilderKeys::Poll(const APlayerController &Controller, bool bHologramIsLoc
 	const bool bMissedFrames = LastPolledFrame + 1 < GFrameCounter;
 	LastPolledFrame = GFrameCounter;
 
-	const EBuildShape ShapeBeforeKeys = Choices.ShapeFor(Piece);
-	if (FBuilderChoices::HasBend(ShapeBeforeKeys) && IsBendKeyHeld(Controller))
+	const EBuildShape Shape = Choices.ShapeFor(Piece);
+	if (FBuilderChoices::HasBend(Shape) && IsBendKeyHeld(Controller))
 	{
-		Choices.ChangeBend(ShapeBeforeKeys, WheelStepsThisFrame(Controller));
+		Choices.ChangeBend(Shape, WheelStepsThisFrame(Controller));
 	}
 
-	const bool bShapePressed = ShapePress.WasPressed(Controller, FBuilderConfig::ShapeKey());
-	const bool bWiderPressed = WiderPress.WasPressed(Controller, FBuilderConfig::WiderKey());
-	const bool bNarrowerPressed = NarrowerPress.WasPressed(Controller, FBuilderConfig::NarrowerKey());
-	const bool bPlacementPressed = PlacementPress.WasPressed(Controller, FBuilderConfig::PlacementKey());
-	const bool bSidePressed = SidePress.WasPressed(Controller, FBuilderConfig::SideKey());
-	const bool bFlipPressed = FlipPress.WasPressed(Controller, FBuilderConfig::FlipKey());
-	if (bMissedFrames || bHologramIsLocked)
+	const FPressedKeys Pressed = ReadPressedKeys(Controller);
+	if (!bMissedFrames && !bHologramIsLocked)
 	{
-		return;
-	}
-	if (bShapePressed)
-	{
-		Choices.NextShape(Piece);
-	}
-	const EBuildShape Shape = Choices.ShapeFor(Piece);
-	if (bPlacementPressed && FBuilderChoices::HasPlacement(Shape))
-	{
-		Choices.TogglePlacement(Shape);
-	}
-	if (bSidePressed && FBuilderChoices::HasPlacement(Shape) && Piece.CanLieWidthAlongPath())
-	{
-		Choices.ToggleOnItsSide(Shape);
-	}
-	if (bFlipPressed && FBuilderChoices::CanFlip(Shape) && !Choices.IsHorizontal(Shape))
-	{
-		Choices.ToggleFlip(Shape);
-	}
-	if (bWiderPressed)
-	{
-		Choices.ChangeWidth(1);
-	}
-	if (bNarrowerPressed)
-	{
-		Choices.ChangeWidth(-1);
+		Apply(Pressed, Piece, Choices);
 	}
 }

@@ -10,10 +10,9 @@ FTurnRequest FSmoothTurnSession::RequestTowardsAim()
 	const FVector ToAim = LevelOffsetToAim();
 	const double Ahead = FVector::DotProduct(ToAim, Direction);
 	const double Aside = FVector::DotProduct(ToAim, FLevelDirections::RightOf(Direction));
-	const int32 MaxCount = FBuildLimits::MaxTurnSizeInPieces;
 	Request.bTurnsRight = Aside >= 0.0;
-	Request.AheadCount = FMath::Clamp(FMath::RoundToInt(Ahead / PieceLength), 1, MaxCount);
-	Request.AsideCount = FMath::Clamp(FMath::RoundToInt(FMath::Abs(Aside) / PieceLength), 1, MaxCount);
+	Request.AheadCount = FMath::Clamp(FMath::RoundToInt(Ahead / PieceLength), 1, FBuildLimits::MaxTurnSizeInPieces);
+	Request.AsideCount = FMath::Clamp(FMath::RoundToInt(FMath::Abs(Aside) / PieceLength), 1, FBuildLimits::MaxTurnSizeInPieces);
 	return Request;
 }
 

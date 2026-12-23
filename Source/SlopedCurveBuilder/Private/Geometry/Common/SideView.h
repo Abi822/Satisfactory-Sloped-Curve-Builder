@@ -6,6 +6,8 @@
 
 struct FSideViewGap
 {
+	static constexpr double AngleTolerance = 1.e-9;
+
 	double Span = 0.0;
 	double Drop = 0.0;
 	double StartTilt = 0.0;
@@ -21,12 +23,15 @@ struct FSideViewGap
 	double LargestAllowedStartStep = UE_DOUBLE_PI;
 
 	FVector2D EndPoint() const { return FVector2D(Span, Drop); }
+	double StraightDistance() const { return FMath::Sqrt(Span * Span + Drop * Drop); }
+	double StraightTilt() const { return FMath::Atan2(Drop, Span); }
+	void EndInQuarterTurn();
 
 	double TuckLength(double OpeningAngle) const { return PieceThickness * FMath::Tan(OpeningAngle); }
 	double OpeningAtStart(double FirstTilt) const { return StartFaceLean - FirstTilt; }
 	double OpeningAtEnd(double LastTilt) const { return LastTilt - EndFaceLean; }
-	bool CanTuckUnderStart(double FirstTilt) const { return FirstTilt <= StartTilt + 1.e-9; }
-	bool CanTuckUnderEnd(double LastTilt) const { return LastTilt >= EndTilt - 1.e-9; }
+	bool CanTuckUnderStart(double FirstTilt) const { return FirstTilt <= StartTilt + AngleTolerance; }
+	bool CanTuckUnderEnd(double LastTilt) const { return LastTilt >= EndTilt - AngleTolerance; }
 };
 
 struct FSideDirection
@@ -48,7 +53,7 @@ struct FTiltShape
 	double EaseInStep(const FSideViewGap &Gap) const { return (PeakTilt - Gap.StartTilt) / EaseInSteps; }
 	double EaseOutStep(const FSideViewGap &Gap) const { return (Gap.EndTilt - PeakTilt) / EaseOutSteps(); }
 	int32 MiddleAtPeakCount() const { return (MiddleCount + 1) / 2; }
-	bool StartsGentlyEnough(const FSideViewGap &Gap) const { return FMath::Abs(EaseInStep(Gap)) <= Gap.LargestAllowedStartStep + 1.e-9; }
+	bool StartsGentlyEnough(const FSideViewGap &Gap) const { return FMath::Abs(EaseInStep(Gap)) <= Gap.LargestAllowedStartStep + FSideViewGap::AngleTolerance; }
 
 	TArray<double> PieceTilts(const FSideViewGap &Gap, double MiddleDip) const;
 	FShapeSummary Summarize() const;

@@ -20,6 +20,40 @@ namespace BuilderConfigurationWidgets
 		UClass *WidgetClass = LoadClass<PropertyType>(nullptr, WidgetClassPath);
 		return NewObject<PropertyType>(&Outer, WidgetClass ? WidgetClass : PropertyType::StaticClass(), Name);
 	}
+
+	template <typename PropertyType, typename ValueType>
+	PropertyType *MakeWithDefault(UObject &Outer, const TCHAR *WidgetClassPath, const TCHAR *Name, const ValueType &Default)
+	{
+		PropertyType *Property = Make<PropertyType>(Outer, WidgetClassPath, Name);
+		Property->DefaultValue = Default;
+		Property->Value = Default;
+		return Property;
+	}
+
+	UConfigProperty *MakeSlider(UObject &Outer, const FBuilderConfigEntry &Entry)
+	{
+		UConfigPropertyFloat *Property = MakeWithDefault<UConfigPropertyFloat>(Outer, Number, Entry.Name, Entry.DefaultNumber);
+		if (UCP_Float *Slider = Cast<UCP_Float>(Property))
+		{
+			Slider->WidgetType = ECP_FloatWidgetType::CPF_Slider;
+			Slider->MinValue = Entry.LowestNumber;
+			Slider->MaxValue = Entry.HighestNumber;
+		}
+		return Property;
+	}
+
+	UConfigProperty *MakeFor(UObject &Outer, const FBuilderConfigEntry &Entry)
+	{
+		switch (Entry.Type)
+		{
+		case EBuilderConfigType::Key:
+			return MakeWithDefault<UConfigPropertyString>(Outer, Text, Entry.Name, Entry.DefaultKey);
+		case EBuilderConfigType::Toggle:
+			return MakeWithDefault<UConfigPropertyBool>(Outer, Toggle, Entry.Name, Entry.bDefaultToggle);
+		default:
+			return MakeSlider(Outer, Entry);
+		}
+	}
 }
 
 UBuilderConfiguration::UBuilderConfiguration()
@@ -48,17 +82,17 @@ void UBuilderConfiguration::DescribeSettings()
 	}
 }
 
-UConfigPropertySection *UBuilderConfiguration::SectionFor(const TCHAR *Section)
+UConfigPropertySection *UBuilderConfiguration::SectionFor(const FBuilderConfigSection &Section)
 {
-	if (TObjectPtr<UConfigProperty> *Existing = RootSection->SectionProperties.Find(Section))
+	if (TObjectPtr<UConfigProperty> *Existing = RootSection->SectionProperties.Find(Section.Name))
 	{
 		return CastChecked<UConfigPropertySection>(*Existing);
 	}
-	UConfigPropertySection *Made = BuilderConfigurationWidgets::Make<UConfigPropertySection>(*RootSection, BuilderConfigurationWidgets::Section, Section);
-	Made->DisplayName = FBuilderConfigEntries::SectionName(Section);
-	ListDownward(*Made, Made->DisplayName);
-	RootSection->SectionProperties.Add(Section, Made);
-	return Made;
+	UConfigPropertySection *Property = BuilderConfigurationWidgets::Make<UConfigPropertySection>(*RootSection, BuilderConfigurationWidgets::Section, Section.Name);
+	Property->DisplayName = Section.DisplayName;
+	ListDownward(*Property, Section.DisplayName);
+	RootSection->SectionProperties.Add(Section.Name, Property);
+	return Property;
 }
 
 void UBuilderConfiguration::ListDownward(UConfigPropertySection &Section, const FText &Header)
@@ -71,43 +105,10 @@ void UBuilderConfiguration::ListDownward(UConfigPropertySection &Section, const 
 	}
 }
 
-UConfigProperty *UBuilderConfiguration::MakeProperty(UObject &Outer, const FBuilderConfigEntry &Entry) const
+UConfigProperty *UBuilderConfiguration::MakeProperty(UObject &Outer, const FBuilderConfigEntry &Entry)
 {
-	UConfigProperty *Made = nullptr;
-	switch (Entry.Type)
-	{
-	case EBuilderConfigType::Key:
-	{
-		UConfigPropertyString *Key = BuilderConfigurationWidgets::Make<UConfigPropertyString>(Outer, BuilderConfigurationWidgets::Text, Entry.Name);
-		Key->DefaultValue = Entry.DefaultKey;
-		Key->Value = Entry.DefaultKey;
-		Made = Key;
-		break;
-	}
-	case EBuilderConfigType::Toggle:
-	{
-		UConfigPropertyBool *Toggle = BuilderConfigurationWidgets::Make<UConfigPropertyBool>(Outer, BuilderConfigurationWidgets::Toggle, Entry.Name);
-		Toggle->DefaultValue = Entry.bDefaultToggle;
-		Toggle->Value = Entry.bDefaultToggle;
-		Made = Toggle;
-		break;
-	}
-	default:
-	{
-		UConfigPropertyFloat *Number = BuilderConfigurationWidgets::Make<UConfigPropertyFloat>(Outer, BuilderConfigurationWidgets::Number, Entry.Name);
-		Number->DefaultValue = Entry.DefaultNumber;
-		Number->Value = Entry.DefaultNumber;
-		if (UCP_Float *Slider = Cast<UCP_Float>(Number))
-		{
-			Slider->WidgetType = ECP_FloatWidgetType::CPF_Slider;
-			Slider->MinValue = Entry.LowestNumber;
-			Slider->MaxValue = Entry.HighestNumber;
-		}
-		Made = Number;
-		break;
-	}
-	}
-	Made->DisplayName = Entry.DisplayName;
-	Made->Tooltip = Entry.Tooltip;
-	return Made;
+	UConfigProperty *Property = BuilderConfigurationWidgets::MakeFor(Outer, Entry);
+	Property->DisplayName = Entry.DisplayName;
+	Property->Tooltip = Entry.Tooltip;
+	return Property;
 }

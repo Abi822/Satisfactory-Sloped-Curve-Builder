@@ -14,14 +14,21 @@ namespace BowedPieceLimits
 
 TOptional<double> FBowedPieceSolver::EvenlyTurningMiddleDrop(const FSideViewGap &Gap)
 {
-	const double ChordLength = FMath::Sqrt(Gap.Span * Gap.Span + Gap.Drop * Gap.Drop);
-	const double TurnedPathLength = ChordLength * FMath::Max(1.0, 0.5 * FMath::Abs(Gap.EndTilt - Gap.StartTilt));
-	const int32 PieceCount = FMath::Clamp(
-		FMath::Max(FMath::RoundToInt(TurnedPathLength / Gap.PieceLength), BowedPieceLimits::FewestStartingPieces),
-		1,
-		FBuildLimits::MaxLengthInPieces);
-	const TOptional<FSideShape> Shape = FBowedPieceSolver(Gap, 0.0).ShapeWithRise(PieceCount, 0.0);
-	return Shape ? TOptional<double>(Shape->DropAt(0.5 * Gap.Span)) : TOptional<double>();
+	const FBowedPieceSolver Solver(Gap, 0.0);
+	const double PathLength = Gap.StraightDistance() * FMath::Max(1.0, 0.5 * FMath::Abs(Gap.EndTilt - Gap.StartTilt));
+	const TOptional<FSideShape> Shape = Solver.ShapeWithRise(Solver.StartingPieceCount(PathLength, 1), 0.0);
+	if (!Shape)
+	{
+		return {};
+	}
+	return Shape->DropAt(0.5 * Gap.Span);
+}
+
+int32 FBowedPieceSolver::StartingPieceCount(double PathLength, int32 FewestPieces) const
+{
+	const int32 NaturalCount = FMath::RoundToInt(PathLength / Gap.PieceLength);
+	const int32 PieceCount = FMath::Max3<int32>(FewestPieces, NaturalCount, BowedPieceLimits::FewestStartingPieces);
+	return FMath::Min(PieceCount, FBuildLimits::MaxLengthInPieces);
 }
 
 TArray<double> FBowedPieceSolver::TiltsOf(int32 PieceCount, double Rise, double Sag) const
@@ -41,15 +48,15 @@ TArray<double> FBowedPieceSolver::TiltsOf(int32 PieceCount, double Rise, double 
 
 TOptional<double> FBowedPieceSolver::SagReachingEnd(int32 PieceCount, double Rise) const
 {
-	const double TargetAngle = FMath::Atan2(Gap.Drop, Gap.Span);
-	const auto AimErrorAt = [this, PieceCount, Rise, TargetAngle](double Sag) -> TOptional<double>
+	const double TargetTilt = Gap.StraightTilt();
+	const auto AimErrorAt = [this, PieceCount, Rise, TargetTilt](double Sag) -> TOptional<double>
 	{
 		FVector2D Reach = FVector2D::ZeroVector;
 		for (const double Tilt : TiltsOf(PieceCount, Rise, Sag))
 		{
 			Reach += FSideDirection::Along(Tilt);
 		}
-		return FMath::Atan2(Reach.Y, Reach.X) - TargetAngle;
+		return FMath::Atan2(Reach.Y, Reach.X) - TargetTilt;
 	};
 	return FRootSearch::Between(AimErrorAt, -BowedPieceLimits::FarthestBend, BowedPieceLimits::FarthestBend, BowedPieceLimits::AimTolerance);
 }
@@ -82,7 +89,11 @@ TOptional<FSideShape> FBowedPieceSolver::ShapeThroughMiddle(int32 PieceCount) co
 	const auto MiddleErrorAt = [this, PieceCount, MiddleAlong](double Rise) -> TOptional<double>
 	{
 		const TOptional<FSideShape> Shape = ShapeWithRise(PieceCount, Rise);
-		return Shape ? TOptional<double>(Shape->DropAt(MiddleAlong) - MiddleDrop) : TOptional<double>();
+		if (!Shape)
+		{
+			return {};
+		}
+		return Shape->DropAt(MiddleAlong) - MiddleDrop;
 	};
 	const TOptional<double> StraightError = MiddleErrorAt(0.0);
 	if (!StraightError)
@@ -91,7 +102,11 @@ TOptional<FSideShape> FBowedPieceSolver::ShapeThroughMiddle(int32 PieceCount) co
 	}
 	const double FirstStep = *StraightError > 0.0 ? BowedPieceLimits::FirstRiseStep : -BowedPieceLimits::FirstRiseStep;
 	const TOptional<double> Rise = FRootSearch::OutwardFrom(MiddleErrorAt, 0.0, FirstStep, BowedPieceLimits::FarthestBend, BowedPieceLimits::MiddleTolerance);
-	return Rise ? ShapeWithRise(PieceCount, *Rise) : TOptional<FSideShape>();
+	if (!Rise)
+	{
+		return {};
+	}
+	return ShapeWithRise(PieceCount, *Rise);
 }
 
 int32 FBowedPieceSolver::SmoothPieceCount(const FSideShape &Shape) const
@@ -108,52 +123,54 @@ int32 FBowedPieceSolver::SmoothPieceCount(const FSideShape &Shape) const
 	return FMath::Clamp(CountForTargetStep, NaturalCount, MostPieces);
 }
 
-TOptional<FSideShape> FBowedPieceSolver::FindSmoothestShape(int32 FewestPieces) const
+TOptional<FSideShape> FBowedPieceSolver::ShapeWithEnoughPieces(int32 PieceCount) const
 {
-	const double RoughPathLength = FMath::Sqrt(Gap.Span * Gap.Span + Gap.Drop * Gap.Drop) + 2.0 * FMath::Abs(MiddleDrop - 0.5 * Gap.Drop);
-	int32 PieceCount = FMath::Clamp(
-		FMath::Max3<int32>(FewestPieces, FMath::RoundToInt(RoughPathLength / Gap.PieceLength), BowedPieceLimits::FewestStartingPieces),
-		1,
-		FBuildLimits::MaxLengthInPieces);
-
-	TOptional<FSideShape> Shape;
-	int32 Pass = 0;
-	while (true)
+	TOptional<FSideShape> Shape = ShapeThroughMiddle(PieceCount);
+	while (!Shape && PieceCount < FBuildLimits::MaxLengthInPieces)
 	{
+		PieceCount = FMath::Min(2 * PieceCount, FBuildLimits::MaxLengthInPieces);
 		Shape = ShapeThroughMiddle(PieceCount);
+	}
+	return Shape;
+}
+
+TOptional<FSideShape> FBowedPieceSolver::ShapeWithSmoothCount(int32 PieceCount) const
+{
+	TOptional<FSideShape> Shape;
+	for (int32 Pass = 0; Pass < BowedPieceLimits::PieceCountPasses; ++Pass)
+	{
+		Shape = ShapeWithEnoughPieces(PieceCount);
 		if (!Shape)
 		{
-			if (PieceCount >= FBuildLimits::MaxLengthInPieces)
-			{
-				return {};
-			}
-			PieceCount = FMath::Min(2 * PieceCount, FBuildLimits::MaxLengthInPieces);
-			continue;
+			return {};
 		}
-		if (++Pass >= BowedPieceLimits::PieceCountPasses)
+		PieceCount = SmoothPieceCount(*Shape);
+		if (PieceCount == Shape->Tilts.Num())
 		{
 			break;
 		}
-		const int32 SmoothCount = SmoothPieceCount(*Shape);
-		if (SmoothCount == PieceCount)
-		{
-			break;
-		}
-		PieceCount = SmoothCount;
 	}
+	return Shape;
+}
 
-	const double LargestStep = Shape->LargestStep(Gap);
-	if (LargestStep > Gap.LargestAllowedStep + 1.e-9 || Shape->FirstStep(Gap) > Gap.LargestAllowedStartStep + 1.e-9)
+TOptional<FSideShape> FBowedPieceSolver::FindSmoothestShape(int32 FewestPieces) const
+{
+	const double RoughPathLength = Gap.StraightDistance() + 2.0 * FMath::Abs(MiddleDrop - 0.5 * Gap.Drop);
+	TOptional<FSideShape> Shape = ShapeWithSmoothCount(StartingPieceCount(RoughPathLength, FewestPieces));
+	if (!Shape)
 	{
 		return {};
 	}
-	double SteepestTilt = 0.0;
-	for (const double Tilt : Shape->Tilts)
+
+	const double LargestStep = Shape->LargestStep(Gap);
+	const bool bStepsGently = LargestStep <= Gap.LargestAllowedStep + FSideViewGap::AngleTolerance;
+	const bool bStartsGently = Shape->FirstStep(Gap) <= Gap.LargestAllowedStartStep + FSideViewGap::AngleTolerance;
+	if (!bStepsGently || !bStartsGently)
 	{
-		SteepestTilt = FMath::Max(SteepestTilt, FMath::Abs(Tilt));
+		return {};
 	}
 	Shape->Summary.TiltedCount = Shape->Tilts.Num();
 	Shape->Summary.LargestStepDegrees = FMath::RadiansToDegrees(LargestStep);
-	Shape->Summary.PeakTiltDegrees = FMath::RadiansToDegrees(SteepestTilt);
+	Shape->Summary.PeakTiltDegrees = FMath::RadiansToDegrees(Shape->SteepestTilt());
 	return Shape;
 }

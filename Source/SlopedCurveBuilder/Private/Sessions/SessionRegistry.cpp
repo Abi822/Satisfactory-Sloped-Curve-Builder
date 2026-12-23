@@ -36,13 +36,16 @@ FBuildModeSession *FSessionRegistry::Find(const AFGHologram *Hologram)
 
 FBuildModeSession *FSessionRegistry::FindPlayerSession(const AFGHologram *Hologram)
 {
-	FBuildModeSession *Session = Find(Hologram);
-	return Session && !Session->WasReceivedFromClient() ? Session : nullptr;
+	return OnlyPlayerSession(Find(Hologram));
 }
 
 FBuildModeSession *FSessionRegistry::SyncPlayerSession(AFGHologram *Hologram)
 {
-	FBuildModeSession *Session = Hologram ? SyncWithBuildMode(*Hologram) : nullptr;
+	return OnlyPlayerSession(Hologram ? SyncWithBuildMode(*Hologram) : nullptr);
+}
+
+FBuildModeSession *FSessionRegistry::OnlyPlayerSession(FBuildModeSession *Session)
+{
 	return Session && !Session->WasReceivedFromClient() ? Session : nullptr;
 }
 
@@ -56,13 +59,10 @@ FBuildModeSession *FSessionRegistry::SyncWithBuildMode(AFGHologram &Hologram)
 	}
 
 	const TOptional<FBuildPiece> Piece = FBuildPiece::BuiltBy(&Hologram);
-	AFGBuildableHologram *EligibleHologram = Piece ? Cast<AFGBuildableHologram>(&Hologram) : nullptr;
-	if (!EligibleHologram || !USlopeCurveBuildMode::IsActiveOn(Hologram))
+	AFGBuildableHologram *BuildableHologram = Cast<AFGBuildableHologram>(&Hologram);
+	if (!Piece || !BuildableHologram || !USlopeCurveBuildMode::IsActiveOn(Hologram))
 	{
-		if (Existing)
-		{
-			EndAndForget(Hologram);
-		}
+		EndAndForget(Hologram);
 		return nullptr;
 	}
 	const EBuildShape Shape = FBuilderChoices::Local().ShapeFor(*Piece);
@@ -72,20 +72,13 @@ FBuildModeSession *FSessionRegistry::SyncWithBuildMode(AFGHologram &Hologram)
 	}
 
 	const FSessionCarryOver CarryOver = Existing ? Existing->CarryOver() : FSessionCarryOver();
-	if (Existing)
-	{
-		EndAndForget(Hologram);
-	}
-	TUniquePtr<FBuildModeSession> &Session = State().Sessions.Add(&Hologram, CreateSession(Shape, *EligibleHologram, CarryOver));
-	return Session.Get();
+	EndAndForget(Hologram);
+	return State().Sessions.Add(&Hologram, CreateSession(Shape, *BuildableHologram, CarryOver)).Get();
 }
 
 void FSessionRegistry::AdoptReceived(AFGHologram &Hologram, TUniquePtr<FBuildModeSession> Session)
 {
-	if (Find(&Hologram))
-	{
-		EndAndForget(Hologram);
-	}
+	EndAndForget(Hologram);
 	State().Sessions.Add(&Hologram, MoveTemp(Session));
 }
 
@@ -127,9 +120,9 @@ void FSessionRegistry::ForgetDestroyedHolograms()
 
 void FSessionRegistry::EndAndForget(const AFGHologram &Hologram)
 {
-	if (TUniquePtr<FBuildModeSession> *Session = State().Sessions.Find(&Hologram))
+	if (FBuildModeSession *Session = Find(&Hologram))
 	{
-		(*Session)->End();
+		Session->End();
+		State().Sessions.Remove(&Hologram);
 	}
-	State().Sessions.Remove(&Hologram);
 }

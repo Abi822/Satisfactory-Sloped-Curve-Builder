@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Config/BuilderConfigSection.h"
 
 enum class EBuilderConfigType : uint8
 {
@@ -11,7 +12,7 @@ enum class EBuilderConfigType : uint8
 
 struct FBuilderConfigEntry
 {
-	const TCHAR *Section;
+	FBuilderConfigSection Section;
 	const TCHAR *Name;
 	EBuilderConfigType Type;
 	FText DisplayName;

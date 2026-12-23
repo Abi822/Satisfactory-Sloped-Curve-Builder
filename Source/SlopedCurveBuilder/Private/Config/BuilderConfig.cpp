@@ -23,10 +23,13 @@ float FBuilderConfig::KeyPanelTop() { return NumberOf(FBuilderConfigEntries::Key
 
 const UConfigProperty *FBuilderConfig::Find(const FBuilderConfigEntry &Entry)
 {
-	const UConfigPropertySection *Root = UBuilderConfigRegistrar::CurrentSettings();
-	const TObjectPtr<UConfigProperty> *Section = Root ? Root->SectionProperties.Find(Entry.Section) : nullptr;
-	const UConfigPropertySection *SectionProperty = Section ? Cast<UConfigPropertySection>(*Section) : nullptr;
-	const TObjectPtr<UConfigProperty> *Property = SectionProperty ? SectionProperty->SectionProperties.Find(Entry.Name) : nullptr;
+	const UConfigProperty *Section = FindIn(UBuilderConfigRegistrar::CurrentSettings(), Entry.Section.Name);
+	return FindIn(Cast<UConfigPropertySection>(Section), Entry.Name);
+}
+
+const UConfigProperty *FBuilderConfig::FindIn(const UConfigPropertySection *Section, const TCHAR *Name)
+{
+	const TObjectPtr<UConfigProperty> *Property = Section ? Section->SectionProperties.Find(Name) : nullptr;
 	return Property ? Property->Get() : nullptr;
 }
 

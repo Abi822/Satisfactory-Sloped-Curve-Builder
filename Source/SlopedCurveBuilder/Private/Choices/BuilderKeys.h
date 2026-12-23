@@ -16,9 +16,6 @@ public:
 	void Poll(const APlayerController &Controller, bool bHologramIsLocked, const FBuildPiece &Piece, FBuilderChoices &Choices);
 
 private:
-	static bool IsCapsLockHeldOnKeyboard();
-	static int32 WheelStepsThisFrame(const APlayerController &Controller);
-
 	class FPressDetector
 	{
 	public:
@@ -27,6 +24,21 @@ private:
 	private:
 		bool bWasDown = true;
 	};
+
+	struct FPressedKeys
+	{
+		bool bShape = false;
+		bool bWider = false;
+		bool bNarrower = false;
+		bool bPlacement = false;
+		bool bSide = false;
+		bool bFlip = false;
+	};
+
+	static bool IsCapsLockHeldOnKeyboard();
+	static int32 WheelStepsThisFrame(const APlayerController &Controller);
+	static void Apply(const FPressedKeys &Pressed, const FBuildPiece &Piece, FBuilderChoices &Choices);
+	FPressedKeys ReadPressedKeys(const APlayerController &Controller);
 
 	FPressDetector ShapePress;
 	FPressDetector WiderPress;

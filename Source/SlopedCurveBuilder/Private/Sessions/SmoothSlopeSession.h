@@ -22,6 +22,7 @@ protected:
 private:
 	void RememberAimedRamp();
 	bool TryEndOnAimedRamp(FSlopeRequest &Request) const;
+	bool IsRampOnALane(double RampAcross, const FVector &Right) const;
 
 	TOptional<FAimedSupport> AimedRamp;
 };

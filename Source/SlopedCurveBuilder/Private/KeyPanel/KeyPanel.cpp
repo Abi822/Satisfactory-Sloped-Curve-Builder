@@ -95,7 +95,29 @@ void FKeyPanel::ShowRows(TConstArrayView<FKeyPanelRow> Rows)
 
 TSharedRef<SWidget> FKeyPanel::MakeRow(const FKeyPanelRow &Row) const
 {
-	return SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(Style.LabelBackground()).Padding(FKeyPanelStyle::LabelPadding).HAlign(HAlign_Center)[SNew(STextBlock).Text(Row.Label).Font(Style.LabelFont()).ColorAndOpacity(FKeyPanelStyle::TextColor)]] + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FKeyPanelStyle::KeySlotPadding)[SNew(SBorder).BorderImage(Style.KeyBackground()).Padding(FKeyPanelStyle::KeyPadding)[SNew(STextBlock).Text(Row.Keys).Font(Style.KeyFont()).ColorAndOpacity(FKeyPanelStyle::TextColor)]];
+	const TSharedRef<SVerticalBox> Widget = SNew(SVerticalBox);
+	Widget->AddSlot()
+		.AutoHeight()
+			[MakeTextBox(Row.Label, Style.LabelFont(), *Style.LabelBackground(), FKeyPanelStyle::LabelPadding)];
+	Widget->AddSlot()
+		.AutoHeight()
+		.HAlign(HAlign_Center)
+		.Padding(FKeyPanelStyle::KeySlotPadding)
+			[MakeTextBox(Row.Keys, Style.KeyFont(), *Style.KeyBackground(), FKeyPanelStyle::KeyPadding)];
+	return Widget;
+}
+
+TSharedRef<SWidget> FKeyPanel::MakeTextBox(const FText &Text, const FSlateFontInfo &Font, const FSlateBrush &Background, const FMargin &Padding)
+{
+	const TSharedRef<STextBlock> TextBlock = SNew(STextBlock)
+												 .Text(Text)
+												 .Font(Font)
+												 .ColorAndOpacity(FKeyPanelStyle::TextColor);
+	return SNew(SBorder)
+		.BorderImage(&Background)
+		.Padding(Padding)
+		.HAlign(HAlign_Center)
+			[TextBlock];
 }
 
 bool FKeyPanel::IsMenuOpen() const

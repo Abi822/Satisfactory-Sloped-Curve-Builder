@@ -2,22 +2,16 @@
 #include "Geometry/Common/BuildLimits.h"
 #include "Geometry/Common/LevelDirections.h"
 
-namespace BridgeRequestChecks
-{
-	bool IsUsableAngle(double Degrees)
-	{
-		return FMath::IsFinite(Degrees) && FMath::Abs(Degrees) <= FBuildLimits::MaxBridgeEndAngleDegrees;
-	}
-}
-
 bool FBridgeEnd::IsWithinLimits() const
 {
-	return !TopEdge.ContainsNaN() && TopEdge.GetAbsMax() < FBuildLimits::MaxCoordinate && BridgeRequestChecks::IsUsableAngle(TiltDegrees) && BridgeRequestChecks::IsUsableAngle(FaceLeanDegrees);
+	const bool bUsableTilt = FBuildLimits::IsFiniteWithin(TiltDegrees, FBuildLimits::MaxBridgeEndAngleDegrees);
+	const bool bUsableFaceLean = FBuildLimits::IsFiniteWithin(FaceLeanDegrees, FBuildLimits::MaxBridgeEndAngleDegrees);
+	return FBuildLimits::IsUsableLocation(TopEdge) && bUsableTilt && bUsableFaceLean;
 }
 
 bool FBridgeEnd::IsLevel() const
 {
-	return FMath::Abs(TiltDegrees) <= FBuildLimits::BridgeLevelTiltDegrees && FMath::Abs(FaceLeanDegrees) <= FBuildLimits::BridgeLevelTiltDegrees;
+	return FMath::Max(FMath::Abs(TiltDegrees), FMath::Abs(FaceLeanDegrees)) <= FBuildLimits::BridgeLevelTiltDegrees;
 }
 
 bool FBridgeEnd::operator==(const FBridgeEnd &Other) const
@@ -46,7 +40,12 @@ FVector FBridgeRequest::EntryDirection() const
 
 bool FBridgeRequest::IsWithinLimits() const
 {
-	return FMath::IsFinite(YawDegrees) && Start.IsWithinLimits() && End.IsWithinLimits() && EndQuarterTurns >= -1 && EndQuarterTurns <= 1 && (bBendsSideways || EndQuarterTurns == 0) && !(bArches && bBendsSideways) && LaneCount >= 1 && LaneCount <= FBuildLimits::MaxLaneCount && FMath::Abs(MiddleLiftSteps) <= FBuildLimits::MaxBridgeMiddleLiftSteps && FMath::IsFinite(UprightInset) && FMath::Abs(UprightInset) <= FBuildLimits::MaxBridgeUprightInset && FVector::Dist(Start.TopEdge, End.TopEdge) <= FBuildLimits::MaxLengthInPieces * PieceSize.Length;
+	const bool bUsableEnds = FMath::IsFinite(YawDegrees) && Start.IsWithinLimits() && End.IsWithinLimits() && FVector::Dist(Start.TopEdge, End.TopEdge) <= FBuildLimits::MaxLengthInPieces * PieceSize.Length;
+	const bool bUsableTurn = EndQuarterTurns == 0 || (bBendsSideways && FMath::Abs(EndQuarterTurns) == 1);
+	const bool bUsableShape = bUsableTurn && !(bArches && bBendsSideways);
+	const bool bUsableLift = MiddleLiftSteps >= -FBuildLimits::MaxBridgeMiddleLiftSteps && MiddleLiftSteps <= FBuildLimits::MaxBridgeMiddleLiftSteps;
+	const bool bUsableInset = FBuildLimits::IsFiniteWithin(UprightInset, FBuildLimits::MaxBridgeUprightInset);
+	return bUsableEnds && bUsableShape && bUsableLift && bUsableInset && FBuildLimits::IsCountWithin(LaneCount, FBuildLimits::MaxLaneCount);
 }
 
 bool FBridgeRequest::operator==(const FBridgeRequest &Other) const

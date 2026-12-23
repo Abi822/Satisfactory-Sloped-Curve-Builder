@@ -9,6 +9,7 @@ struct FBuildLimits
 	static constexpr int32 MaxLaneCount = 32;
 	static constexpr double EndHeightStep = 100.0;
 	static constexpr int32 MaxEndHeightSteps = 200;
+	static constexpr double MaxEndDrop = MaxEndHeightSteps * EndHeightStep + 1.0;
 	static constexpr double DefaultPeakTiltDegrees = 40.0;
 	static constexpr double SteepestPeakTiltDegrees = 60.0;
 	static constexpr double MiddleDipDegrees = 0.05;
@@ -35,5 +36,8 @@ struct FBuildLimits
 	static constexpr int32 MaxBendInPieces = 16;
 	static constexpr double MaxCoordinate = 1.e7;
 
+	static bool IsCountWithin(int32 Count, int32 Largest) { return Count >= 1 && Count <= Largest; }
+	static bool IsFiniteWithin(double Value, double Largest) { return FMath::IsFinite(Value) && FMath::Abs(Value) <= Largest; }
+	static bool IsUsableLocation(const FVector &Location) { return !Location.ContainsNaN() && Location.GetAbsMax() < MaxCoordinate; }
 	static int32 ClampEndHeightSteps(int32 Steps) { return FMath::Clamp(Steps, -MaxEndHeightSteps, MaxEndHeightSteps); }
 };
